@@ -1,0 +1,39 @@
+{
+  "description": "Upcoming health appointments and examinations",
+  "last_updated": "YYYY-MM-DD",
+
+  "upcoming": [
+    {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "type": "Blood Work / PT / Doctor Visit / Dental / Other",
+      "provider": "Provider name",
+      "location": "Address or facility name",
+      "reason": "Purpose of appointment",
+      "preparation": ["Fasting 12 hours", "Bring PT progress notes", "etc"],
+      "reminder_sent": false,
+      "status": "Scheduled / Confirmed / Completed / Cancelled"
+    }
+  ],
+
+  "recurring": [
+    {
+      "frequency": "Annual / Every 6 months / Quarterly",
+      "type": "Physical Therapy / Blood Work / Checkup",
+      "provider": "Provider name",
+      "last_completed": "YYYY-MM-DD",
+      "next_due": "YYYY-MM-DD",
+      "auto_schedule": true
+    }
+  ],
+
+  "completed": [
+    {
+      "date": "YYYY-MM-DD",
+      "type": "Appointment type",
+      "provider": "Provider name",
+      "outcome": "Brief summary",
+      "exam_record": "Link to exam record file"
+    }
+  ]
+}

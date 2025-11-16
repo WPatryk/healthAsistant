@@ -1,0 +1,64 @@
+{
+  "week_of": "YYYY-MM-DD",
+  "phase": "Base Building / Build / Peak / Recovery",
+  "daily_targets": {
+    "calories": 2800,
+    "protein_g": 150,
+    "carbs_g": 350,
+    "fat_g": 90
+  },
+  "notes": "Brief note about this week's nutrition focus",
+
+  "monday": {
+    "training_summary": "AM: Swim 60min easy, PM: Strength 45min",
+    "daily_calories": 2800,
+    "breakfast": {
+      "time": "07:00",
+      "foods": ["Oatmeal with berries", "2 eggs", "Coffee"],
+      "macros": {"calories": 520, "protein": 28, "carbs": 62, "fat": 16}
+    },
+    "pre_workout_snack": {
+      "time": "06:30",
+      "foods": ["Banana", "Small coffee"],
+      "macros": {"calories": 105, "protein": 1, "carbs": 27, "fat": 0}
+    },
+    "post_workout": {
+      "time": "08:30",
+      "foods": ["Protein shake", "Apple"],
+      "macros": {"calories": 250, "protein": 25, "carbs": 35, "fat": 2}
+    },
+    "lunch": {
+      "time": "12:30",
+      "foods": ["Quinoa bowl with chickpeas and roasted vegetables", "Tahini dressing"],
+      "macros": {"calories": 650, "protein": 24, "carbs": 85, "fat": 24}
+    },
+    "snack": {
+      "time": "15:30",
+      "foods": ["Greek yogurt with granola"],
+      "macros": {"calories": 280, "protein": 18, "carbs": 38, "fat": 6}
+    },
+    "dinner": {
+      "time": "18:30",
+      "foods": ["Baked salmon", "Sweet potato", "Broccoli"],
+      "macros": {"calories": 650, "protein": 45, "carbs": 55, "fat": 22}
+    },
+    "evening_snack": {
+      "time": "20:30",
+      "foods": ["Handful of almonds", "Piece of dark chocolate"],
+      "macros": {"calories": 200, "protein": 6, "carbs": 15, "fat": 15}
+    },
+    "daily_total": {"calories": 2655, "protein": 147, "carbs": 317, "fat": 85}
+  },
+
+  "tuesday": {
+    "training_summary": "AM: Bike 90min Z2",
+    "daily_calories": 3000,
+    "note": "Higher carbs for longer bike session"
+  },
+
+  "wednesday": {},
+  "thursday": {},
+  "friday": {},
+  "saturday": {},
+  "sunday": {}
+}

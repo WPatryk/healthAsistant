@@ -1,0 +1,58 @@
+{
+  "description": "Shared memory space where agents can leave notes for each other",
+  "last_updated": "YYYY-MM-DD",
+
+  "agent_notes": [
+    {
+      "date": "YYYY-MM-DD",
+      "agent": "Agent Name",
+      "category": "Observation / Decision / User Feedback",
+      "content": "Note content here",
+      "visibility": "All agents / Specific agents",
+      "priority": "Low / Medium / High"
+    }
+  ],
+
+  "user_preferences": {
+    "training": {
+      "preferred_training_times": "Morning",
+      "dislikes": ["Running in heat", "Early swim sessions"],
+      "loves": ["Long bike rides", "Technique work"]
+    },
+    "nutrition": {
+      "favorite_recipes": ["Mediterranean Power Bowl", "Salmon with sweet potato"],
+      "dislikes": ["Too-sweet breakfast options"],
+      "practical_notes": ["Sunday meal prep works well", "Batch cooking is key"]
+    },
+    "communication": {
+      "preferred_detail_level": "Detailed explanations",
+      "motivational_style": "Data-driven and encouraging"
+    }
+  },
+
+  "recurring_patterns": {
+    "training": [
+      "User tends to overtrain if not monitored - coaches should watch volume",
+      "Swims are most consistent, runs are hardest to schedule",
+      "Weekend long rides are a highlight"
+    ],
+    "nutrition": [
+      "Breakfast adherence is excellent",
+      "Dinners sometimes improvised - needs simpler recipes",
+      "Loves batch cooking, struggles with daily cooking"
+    ],
+    "health": [
+      "Knee feels best in morning, sometimes stiff in evening",
+      "User is very conscientious about ACL rehab protocols"
+    ]
+  },
+
+  "milestones": [
+    {
+      "date": "YYYY-MM-DD",
+      "type": "ACL Recovery / Training / Nutrition / Health",
+      "milestone": "Description of achievement",
+      "agents_involved": ["Medical Trainer", "Triathlon Coach"]
+    }
+  ]
+}

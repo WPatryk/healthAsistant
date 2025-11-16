@@ -1,0 +1,90 @@
+{
+  "week_of": "YYYY-MM-DD",
+  "phase": "Base / Build / Peak / Taper / Recovery",
+  "week_number": 1,
+  "total_planned_hours": 10.0,
+  "focus": "Brief description of week's training focus",
+
+  "monday": {
+    "day_type": "Training / Recovery / Off",
+    "sessions": [
+      {
+        "time": "06:00",
+        "type": "Swim",
+        "duration_minutes": 60,
+        "intensity": "Easy / Moderate / Hard / Zone X",
+        "description": "Main set: 10 x 100m @ steady pace, rest 20s",
+        "warm_up": "400m easy mixed strokes",
+        "main_set": "10 x 100m @ steady, rest 20s. Focus on technique.",
+        "cool_down": "200m easy",
+        "equipment_needed": ["Pull buoy", "Paddles"],
+        "notes": "Focus on high elbow catch",
+        "completed": false,
+        "actual_duration_minutes": null,
+        "completion_notes": ""
+      },
+      {
+        "time": "17:00",
+        "type": "Strength",
+        "duration_minutes": 45,
+        "intensity": "Moderate",
+        "description": "Lower body + core",
+        "exercises": [
+          {"name": "Box Squat", "sets": 3, "reps": 10, "load": "Bodyweight", "rest_sec": 90},
+          {"name": "Single-leg Step-up", "sets": 3, "reps": 8, "load": "10kg DBs", "rest_sec": 60},
+          {"name": "Plank", "sets": 3, "duration_sec": 60, "rest_sec": 45}
+        ],
+        "acl_focus": ["Terminal knee extensions", "Balance work"],
+        "notes": "Monitor knee for any discomfort during squats",
+        "completed": false
+      }
+    ],
+    "total_duration_minutes": 105,
+    "nutrition_notes": "Higher carbs - moderate training day"
+  },
+
+  "tuesday": {
+    "day_type": "Training",
+    "sessions": [
+      {
+        "time": "06:00",
+        "type": "Bike",
+        "duration_minutes": 90,
+        "intensity": "Zone 2 (Easy-Moderate)",
+        "description": "Endurance ride - flat route",
+        "power_target": "140-160W (if using power meter)",
+        "hr_target": "130-145 bpm",
+        "route": "River path loop x 2",
+        "notes": "Focus on cadence 85-95 rpm, stay comfortable",
+        "completed": false
+      }
+    ]
+  },
+
+  "wednesday": {
+    "day_type": "Recovery",
+    "sessions": [
+      {
+        "time": "12:00",
+        "type": "Swim",
+        "duration_minutes": 45,
+        "intensity": "Easy",
+        "description": "Recovery swim - technique focus",
+        "completed": false
+      }
+    ]
+  },
+
+  "thursday": {},
+  "friday": {},
+  "saturday": {},
+  "sunday": {},
+
+  "week_summary": {
+    "planned_hours": 10.0,
+    "actual_hours": 0,
+    "adherence_percent": 0,
+    "missed_sessions": [],
+    "notes": ""
+  }
+}

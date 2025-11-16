@@ -1,0 +1,88 @@
+{
+  "exam_id": "YYYY-MM-exam-type",
+  "date": "YYYY-MM-DD",
+  "type": "Blood Work / Physical Exam / PT Session / Imaging / Other",
+  "provider": "Provider name or facility",
+  "location": "Clinic or lab location",
+  "reason": "Reason for exam (routine, specific concern, follow-up)",
+
+  "results": {
+    "status": "Pending / Completed / Partial",
+    "received_date": "YYYY-MM-DD",
+    "summary": "Brief overall summary of findings",
+
+    "biomarkers": {
+      "complete_blood_count": {
+        "hemoglobin": {
+          "value": 14.5,
+          "unit": "g/dL",
+          "reference_range": "13.5-17.5",
+          "status": "NORMAL / HIGH / LOW"
+        },
+        "hematocrit": {
+          "value": 42,
+          "unit": "%",
+          "reference_range": "38-50",
+          "status": "NORMAL"
+        }
+      },
+
+      "athlete_specific": {
+        "iron": {
+          "value": 45,
+          "unit": "ug/dL",
+          "reference_range": "60-170",
+          "status": "LOW",
+          "note": "May affect endurance performance"
+        },
+        "ferritin": {
+          "value": 22,
+          "unit": "ng/mL",
+          "reference_range": "30-400",
+          "status": "LOW"
+        },
+        "vitamin_d": {
+          "value": 28,
+          "unit": "ng/mL",
+          "reference_range": "30-100",
+          "status": "LOW"
+        }
+      },
+
+      "metabolic_panel": {
+        "glucose": {
+          "value": 88,
+          "unit": "mg/dL",
+          "reference_range": "70-100",
+          "status": "NORMAL"
+        }
+      }
+    }
+  },
+
+  "action_items": [
+    "Action item 1 (e.g., Start iron supplement)",
+    "Action item 2 (e.g., Retest in 8 weeks)",
+    "Action item 3"
+  ],
+
+  "follow_up": {
+    "next_test_date": "YYYY-MM-DD",
+    "next_appointment": "YYYY-MM-DD with Provider",
+    "monitoring_needed": ["Iron levels", "Vitamin D"]
+  },
+
+  "impact_on_training": {
+    "affects": ["Triathlon Coach", "Nutritionist"],
+    "recommendations": "Low iron may cause fatigue - monitor performance",
+    "restrictions": "None / List any activity restrictions"
+  },
+
+  "files_attached": [
+    "path/to/lab-results.pdf",
+    "path/to/doctor-notes.pdf"
+  ],
+
+  "notes": "Any additional notes or context",
+  "logged_at": "YYYY-MM-DDTHH:MM:SSZ"
+}
