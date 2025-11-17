@@ -276,39 +276,52 @@ function saveWorkoutData(data: WeekData, weekStartDate: string): string | null {
  * Main entry point
  */
 async function main() {
-  const args = process.argv.slice(2);
+  try {
+    const args = process.argv.slice(2);
 
-  if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: npm run scrape <week_start_date> [options]');
-    console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <week_start_date> [options]');
-    console.log('\nExample: npm run scrape 2025-11-18');
-    console.log('\nweek_start_date should be a Monday in format YYYY-MM-DD');
-    console.log('\nOptions:');
-    console.log('  --headless        Run browser in background (default)');
-    console.log('  --no-headless     Show browser window (useful for debugging)');
-    process.exit(args.includes('--help') ? 0 : 1);
-  }
+    if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
+      console.log('Usage: npm run scrape <week_start_date> [options]');
+      console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <week_start_date> [options]');
+      console.log('\nExample: npm run scrape 2025-11-18');
+      console.log('\nweek_start_date should be a Monday in format YYYY-MM-DD');
+      console.log('\nOptions:');
+      console.log('  --headless        Run browser in background (default)');
+      console.log('  --no-headless     Show browser window (useful for debugging)');
+      process.exit(args.includes('--help') ? 0 : 1);
+    }
 
-  const weekStartDate = args[0];
-  const headless = !args.includes('--no-headless');
+    const weekStartDate = args[0];
+    const headless = !args.includes('--no-headless');
 
-  console.log(`Scraping TrainingPeaks for week starting: ${weekStartDate}`);
-  console.log(`Headless mode: ${headless}\n`);
+    console.log(`Scraping TrainingPeaks for week starting: ${weekStartDate}`);
+    console.log(`Headless mode: ${headless}\n`);
 
-  const data = await scrapeTrainingPeaks(weekStartDate, headless);
+    const data = await scrapeTrainingPeaks(weekStartDate, headless);
 
-  if (data) {
-    saveWorkoutData(data, weekStartDate);
-    console.log('\n✓ Done!');
-  } else {
-    console.log('\n✗ Scraping failed');
+    if (data) {
+      saveWorkoutData(data, weekStartDate);
+      console.log('\n✓ Done!');
+    } else {
+      console.log('\n✗ Scraping failed');
+      process.exit(1);
+    }
+  } catch (error) {
+    console.error('\n' + '='.repeat(70));
+    console.error('FATAL ERROR:');
+    console.error('='.repeat(70));
+    console.error(error);
+    console.error('='.repeat(70) + '\n');
     process.exit(1);
   }
 }
 
 // Run if called directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  main().catch((error) => {
+    console.error('\nUnhandled error:');
+    console.error(error);
+    process.exit(1);
+  });
 }
 
 export { scrapeTrainingPeaks, loadCredentials, getWeekDates, formatDate };

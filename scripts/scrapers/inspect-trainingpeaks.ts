@@ -156,12 +156,26 @@ function waitForEnter(): Promise<void> {
  * Main entry point
  */
 async function main() {
-  await inspectTrainingPeaks();
+  try {
+    console.log('Starting TrainingPeaks inspector...\n');
+    await inspectTrainingPeaks();
+  } catch (error) {
+    console.error('\n' + '='.repeat(70));
+    console.error('FATAL ERROR:');
+    console.error('='.repeat(70));
+    console.error(error);
+    console.error('='.repeat(70) + '\n');
+    process.exit(1);
+  }
 }
 
 // Run if called directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  main().catch((error) => {
+    console.error('\nUnhandled error:');
+    console.error(error);
+    process.exit(1);
+  });
 }
 
 export { inspectTrainingPeaks };
