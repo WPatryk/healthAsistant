@@ -1,0 +1,34 @@
+{
+  "source": "Real Coach via TrainingPeaks",
+  "coach_name": "",
+  "week_start_date": "YYYY-MM-DD",
+  "week_end_date": "YYYY-MM-DD",
+  "training_phase": "Base / Build / Peak / Taper / Recovery",
+  "weekly_summary": {
+    "total_hours": 0,
+    "swim_hours": 0,
+    "bike_hours": 0,
+    "run_hours": 0,
+    "strength_hours": 0,
+    "high_intensity_sessions": 0,
+    "easy_sessions": 0,
+    "rest_days": 0
+  },
+  "workouts": [
+    {
+      "day": "Monday",
+      "discipline": "Swim / Bike / Run / Strength / Rest",
+      "type": "Easy / Endurance / Tempo / Intervals / Recovery / Technique / Long",
+      "duration_minutes": 0,
+      "description": "Full workout description from trainer",
+      "intensity": "Easy / Moderate / Hard / Recovery",
+      "zones": "Z2, Z3, Z4, etc. or null",
+      "trainer_notes": "Any specific notes from coach"
+    }
+  ],
+  "coach_context": {
+    "weekly_focus": "What is the main focus this week",
+    "key_session": "Most important workout of the week",
+    "notes": "Additional coach notes or context"
+  }
+}
