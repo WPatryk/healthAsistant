@@ -35,6 +35,21 @@
 ### Agent Notes & Decisions
 *Agents: Add dated notes here when making decisions that affect other agents*
 
+#### 2025-11-17 - Real Coach Integration
+- **Status**: System modified to integrate real triathlon coach's plans
+- **Key Changes**:
+  - User works with real triathlon coach via TrainingPeaks
+  - New tool: `/import-trainer-plan` to import weekly plans
+  - AI Triathlon Coach now in ANALYSIS/COMPARISON mode (not primary plan creator)
+  - Nutritionist bases all calculations on real coach's training volume
+  - Strength Coach schedules around real coach's key sessions
+  - Plan-week workflow prioritizes imported trainer plans
+- **Affects**: All agents
+- **Action Required**:
+  - Always check `data/training/plans/trainer-plan-*.json` FIRST
+  - Use real coach's plan as PRIMARY training source
+  - AI agents support and coordinate around real coach's programming
+
 #### 2025-11-17 - System Initialization
 - **Status**: User profile completed
 - **Key Information**:
@@ -62,25 +77,29 @@
 ## Pending Cross-Agent Tasks
 *Coordination needed between multiple agents*
 
-- [ ] **Task**: Initial nutrition plan for fat loss during competition phase
-  - **Agents**: Nutritionist (lead), Triathlon Coach (training volume), Strength Coach (muscle preservation)
-  - **Deadline**: ASAP
+- [ ] **Task**: Import first week's training plan from TrainingPeaks
+  - **Tool**: `/import-trainer-plan`
+  - **User Action Required**: Paste weekly plan from TrainingPeaks
+  - **Deadline**: Before first weekly planning session
   - **Status**: Pending
 
-- [ ] **Task**: Weekly training structure optimization
-  - **Agents**: Triathlon Coach (lead), Strength Coach (coordination)
-  - **Deadline**: ASAP
-  - **Status**: Pending
+- [ ] **Task**: Initial nutrition plan for fat loss during competition phase
+  - **Agents**: Nutritionist (lead), uses imported trainer plan for volume
+  - **Deadline**: After first trainer plan is imported
+  - **Status**: Pending - waiting for trainer plan import
 
 - [ ] **Task**: Preventive strength program design
   - **Agents**: Strength Coach (lead), Medical Trainer (knee maintenance recommendations)
-  - **Deadline**: ASAP
+  - **Coordination**: Schedule around imported trainer plan
+  - **Deadline**: After first trainer plan is imported
   - **Status**: Pending
 
 ---
 
 ## User Feedback & Adjustments
 *Important user feedback that all agents should know*
+
+- **2025-11-17**: User works with a real triathlon coach who provides weekly plans via TrainingPeaks. This is the PRIMARY training source. AI Triathlon Coach provides analysis and education only, not primary programming.
 
 - **2025-11-17**: User is fully rehabilitated from ACL surgery (2023) and competing at elite level. No restrictions, but agents should emphasize preventive care to maintain knee health given history of two reconstructions on same knee.
 

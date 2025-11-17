@@ -15,11 +15,13 @@ This is a comprehensive health management system built for Claude Code that uses
 
 ## System Philosophy
 
-1. **Integrated Care**: Health, training, and nutrition are interconnected and managed holistically
-2. **Safety First**: Medical oversight (Medical Trainer) has veto power, especially for ACL injury recovery
-3. **Agent Autonomy with Coordination**: Each agent is expert in their domain but coordinates through shared context
-4. **Privacy & Local Control**: All health data stored locally, user maintains full control
-5. **Practical Over Perfect**: System designed for real-world use, not rigid protocols
+1. **Real Coach First**: User's real triathlon coach provides primary training plans via TrainingPeaks
+2. **AI Support & Coordination**: AI agents analyze, explain, and coordinate around the real coach's programming
+3. **Integrated Care**: Health, training, and nutrition are interconnected and managed holistically
+4. **Safety First**: Medical oversight (Medical Trainer) has veto power, especially for ACL injury recovery
+5. **Agent Autonomy with Coordination**: Each agent is expert in their domain but coordinates through shared context
+6. **Privacy & Local Control**: All health data stored locally, user maintains full control
+7. **Practical Over Perfect**: System designed for real-world use, not rigid protocols
 
 ## Directory Structure
 
@@ -28,16 +30,17 @@ This is a comprehensive health management system built for Claude Code that uses
 ├── commands/
 │   ├── agents/                    # 6 specialized agents
 │   │   ├── medical-trainer.md     # ACL injury specialist (HIGHEST AUTHORITY on safety)
-│   │   ├── triathlon-coach.md     # Swim/bike/run programming
+│   │   ├── triathlon-coach.md     # Analysis & comparison mode (NOT primary plan creator)
 │   │   ├── strength-coach.md      # Strength training & injury prevention
 │   │   ├── nutritionist.md        # Sports nutrition planning
 │   │   ├── cook.md                # Practical meal prep & recipes
 │   │   └── exam-manager.md        # Health data tracking
 │   ├── workflows/                 # Multi-agent coordinators
-│   │   ├── plan-week.md           # Weekly integrated planning
+│   │   ├── plan-week.md           # Weekly integrated planning (uses imported trainer plan)
 │   │   ├── injury-check.md        # Medical assessment workflow
 │   │   └── health-review.md       # Comprehensive progress review
 │   └── tools/                     # Quick logging commands
+│       ├── import-trainer-plan.md # Import TrainingPeaks weekly plan (NEW)
 │       ├── log-workout.md         # Training session logging
 │       ├── log-meal.md            # Nutrition tracking
 │       └── log-exam.md            # Health data entry
@@ -60,13 +63,17 @@ data/
 │   ├── recipes/                   # Recipe database (Cook manages)
 │   └── logs/                      # Meal logging data
 ├── training/
-│   ├── plans/                     # Workout plans (Coaches create)
+│   ├── plans/                     # Workout plans
+│   │   ├── trainer-plan-*.json    # Real coach's imported plans (PRIMARY SOURCE)
+│   │   ├── ai-coach-*.json        # AI-generated plans (backup/comparison)
+│   │   └── week-*-integrated.md   # Full integrated weekly plans
 │   ├── workouts/                  # Completed sessions
 │   └── logs/                      # Training logs
 └── shared/
     └── agent-memory.json          # Persistent agent notes & user preferences
 
 templates/                         # JSON templates for data entry
+├── trainer-plan-template.json     # For importing TrainingPeaks data (NEW)
 ├── meal-plan-template.json
 ├── workout-template.json
 └── exam-record-template.json
@@ -83,9 +90,10 @@ scripts/
 - **Medical Trainer**: Final say on injury-related decisions, can veto any activity
 
 **Tier 2 - High Authority (Domain Expertise)**
-- **Triathlon Coach**: Endurance training programming (must respect Medical Trainer)
-- **Strength Coach**: Resistance training (must respect Medical Trainer)
-- **Nutritionist**: Nutrition strategy (adapts to training volume)
+- **Real Triathlon Coach (Human)**: PRIMARY training source via TrainingPeaks
+- **AI Triathlon Coach**: Analysis, education, comparison (SECONDARY ROLE)
+- **Strength Coach**: Resistance training (must respect Medical Trainer and coordinate with real coach's plan)
+- **Nutritionist**: Nutrition strategy (adapts to real coach's training volume)
 
 **Tier 3 - Medium Authority (Support)**
 - **Cook**: Practical implementation of nutrition plans
@@ -148,13 +156,13 @@ Nutritionist reads update → increases calories if needed
 
 When training volume changes:
 ```
-Triathlon Coach creates weekly plan
+User imports real coach's plan via /import-trainer-plan
     ↓
-Updates shared-context.md with volume
+Stored as trainer-plan-*.json with volume breakdown
     ↓
-Nutritionist reads volume → calculates calorie needs
+Nutritionist reads real coach's plan → calculates calorie needs
     ↓
-Creates meal plan matching training
+Creates meal plan matching real coach's training
     ↓
 Cook reads meal plan → provides recipes
 ```
@@ -177,12 +185,14 @@ Coaches see it → monitor for fatigue
 Workflows coordinate multiple agents for complex tasks:
 
 ### `/plan-week` Flow
-1. Medical Trainer: Verify restrictions
-2. Triathlon + Strength Coaches: Create coordinated training plan
-3. Nutritionist: Build nutrition matching training volume
-4. Cook: Provide practical recipes
-5. Exam Manager: Note appointments
-6. Coordinator: Integrate into single weekly plan
+1. Check for imported trainer plan (if not present, prompt user to import)
+2. Medical Trainer: Verify restrictions
+3. AI Triathlon Coach: Analyze and explain real coach's plan
+4. Strength Coach: Create sessions around real coach's key workouts
+5. Nutritionist: Build nutrition matching real coach's training volume
+6. Cook: Provide practical recipes
+7. Exam Manager: Note appointments
+8. Coordinator: Integrate into single weekly plan
 
 ### `/injury-check` Flow
 1. Medical Trainer: Assess symptoms
@@ -202,8 +212,9 @@ Workflows coordinate multiple agents for complex tasks:
 ### Data Ownership
 
 Each agent "owns" specific data files:
+- Real Coach (via user): `data/training/plans/trainer-plan-*` (PRIMARY SOURCE)
 - Medical Trainer: `data/health/medical/*`
-- Triathlon Coach: `data/training/plans/triathlon-*`
+- AI Triathlon Coach: `data/training/plans/ai-coach-*` (backup/comparison only)
 - Strength Coach: `data/training/plans/strength-*`
 - Nutritionist: `data/nutrition/plans/*`
 - Cook: `data/nutrition/recipes/*`
@@ -276,7 +287,8 @@ When agents disagree:
 - `/log-meal` - Throughout day (optional, useful when testing new plan)
 
 ### Weekly Usage
-- `/plan-week` - Sunday evening for upcoming week
+- `/import-trainer-plan` - Import next week's plan from TrainingPeaks
+- `/plan-week` - Sunday evening for upcoming week (integrates imported plan with nutrition, strength, etc.)
 
 ### As-Needed
 - Individual agents - When specific questions arise
@@ -335,10 +347,13 @@ Users can customize:
 2. Fill out `.claude/context/user/acl-injury-history.md`
 3. Set current phase in `.claude/context/user/current-phase.md`
 4. Run `/medical-trainer` to establish baseline
-5. Run `/plan-week` for first integrated plan
+5. Run `/import-trainer-plan` to import your real coach's weekly plan from TrainingPeaks
+6. Run `/plan-week` for first integrated plan
 
 ### Weekly Routine
-1. Sunday: `/plan-week` for upcoming week
+1. Sunday:
+   - `/import-trainer-plan` - Import next week's TrainingPeaks plan
+   - `/plan-week` - Integrate with nutrition, strength, appointments
 2. Daily: `/log-workout` after sessions
 3. As needed: Individual agents for questions
 4. If issues: `/injury-check` immediately
@@ -435,11 +450,13 @@ This is a personal health management system. To modify:
 When working with this codebase:
 
 **ALWAYS READ FIRST**:
+- `data/training/plans/trainer-plan-*.json` (real coach's plan - PRIMARY SOURCE)
 - `.claude/context/agents/shared-context.md` (current state)
 - `.claude/context/user/acl-injury-history.md` (safety critical)
 - `.claude/context/user/current-phase.md` (current goals)
 
 **AGENT AUTHORITY**:
+- Real Coach's training plan > AI Triathlon Coach (training programming)
 - Medical Trainer > All others on safety
 - Domain experts have final say in their area
 - User always has ultimate authority
