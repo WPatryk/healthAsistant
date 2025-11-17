@@ -50,10 +50,19 @@ interface WeekData {
  * Load TrainingPeaks credentials from config file
  */
 function loadCredentials(): Credentials {
+  console.log(`Looking for credentials at: ${CONFIG_FILE}`);
+
   if (!existsSync(CONFIG_FILE)) {
-    console.error(`ERROR: Credentials file not found at ${CONFIG_FILE}`);
-    console.error('Please copy config/trainingpeaks.json.template to config/trainingpeaks.json');
-    console.error('and fill in your credentials.');
+    console.error('\n' + '='.repeat(70));
+    console.error('ERROR: Credentials file not found!');
+    console.error('='.repeat(70));
+    console.error(`\nExpected location: ${CONFIG_FILE}`);
+    console.error('\nPlease follow these steps:');
+    console.error('1. Copy the template:');
+    console.error('   cp config/trainingpeaks.json.template config/trainingpeaks.json');
+    console.error('\n2. Edit config/trainingpeaks.json with your TrainingPeaks credentials');
+    console.error('\n3. Run this command again');
+    console.error('='.repeat(70) + '\n');
     process.exit(1);
   }
 
