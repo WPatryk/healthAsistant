@@ -14,14 +14,67 @@ Import structured training data from the user's coach (via TrainingPeaks) and st
 Before importing:
 1. `.claude/context/user/current-phase.md` - Current training phase
 2. `data/training/plans/` - Check what week we're planning for
+3. `config/trainingpeaks.json` - Check if credentials are configured (for automatic mode)
+
+## Import Modes
+
+### Option A: Automatic Import (RECOMMENDED)
+Uses Playwright to automatically scrape TrainingPeaks calendar.
+
+**Requirements:**
+- TrainingPeaks credentials configured in `config/trainingpeaks.json`
+- Playwright installed (automatic on first use)
+
+**How it works:**
+1. User provides week start date (Monday)
+2. Script logs into TrainingPeaks
+3. Navigates to calendar
+4. Scrapes workout data
+5. Saves as `trainer-plan-YYYY-MM-DD.json`
+
+**Note:** Requires initial setup - see "Setup Automatic Import" below
+
+### Option B: Manual Import (FALLBACK)
+User copy-pastes workouts from TrainingPeaks.
+
+**Use when:**
+- Automatic scraping not yet configured
+- TrainingPeaks DOM structure changed
+- Quick one-time import needed
 
 ## Import Process
 
-### Step 1: Ask for the Week
-Ask the user which week they're importing for (e.g., "Week of Nov 18-24, 2025")
+### Step 1: Choose Import Mode
 
-### Step 2: Collect Workouts
-For each day of the week, ask the user to provide their trainer's plan. Accept input in any format:
+Ask the user:
+"How would you like to import your training plan?
+1. **Automatic** (recommended) - I'll scrape TrainingPeaks automatically
+2. **Manual** - You paste the workouts
+
+Note: Automatic mode requires one-time setup. First time users should use Manual."
+
+### Step 2A: Automatic Import
+
+If user chooses automatic:
+
+1. Ask for week start date (Monday, format: YYYY-MM-DD)
+2. Check if credentials are configured:
+   ```bash
+   test -f /home/user/healthAsistant/config/trainingpeaks.json && echo "Configured" || echo "Not configured"
+   ```
+3. If not configured, guide user through setup (see "Setup Automatic Import")
+4. Run the scraper:
+   ```bash
+   python3 /home/user/healthAsistant/scripts/scrapers/trainingpeaks_scraper.py <week_start_date>
+   ```
+5. Parse the generated JSON file
+6. Confirm with user that data looks correct
+
+### Step 2B: Manual Import
+
+If user chooses manual:
+
+Ask the user to paste their trainer's plan. Accept input in any format:
 
 **Simple format examples:**
 - "Monday: Easy Run 45min"
@@ -211,6 +264,64 @@ Suggest to the user:
 - "Would you like me to create a nutrition plan based on this week's training?"
 - "Should I have the Strength Coach schedule sessions around your key workouts?"
 - "Want to see how the AI coach's plan would compare?" (optional)
+
+---
+
+## Setup Automatic Import
+
+**First-time setup (do this once):**
+
+1. **Create credentials file:**
+   ```bash
+   cp /home/user/healthAsistant/config/trainingpeaks.json.template /home/user/healthAsistant/config/trainingpeaks.json
+   ```
+
+2. **Edit credentials** (user needs to provide their TrainingPeaks login):
+   Ask user for their TrainingPeaks username and password, then update the file:
+   ```json
+   {
+     "username": "user_email@example.com",
+     "password": "their_password",
+     "base_url": "https://home.trainingpeaks.com",
+     "calendar_url": "https://home.trainingpeaks.com/athlete/calendar"
+   }
+   ```
+
+3. **Test the setup:**
+   ```bash
+   python3 /home/user/healthAsistant/scripts/scrapers/inspect_trainingpeaks.py
+   ```
+   This will open TrainingPeaks in a browser to verify login works.
+
+4. **Inspect DOM structure (IMPORTANT):**
+   The scraper needs to know the exact CSS selectors for TrainingPeaks' calendar elements.
+   - Browser will open showing your calendar
+   - Right-click on workout elements and choose "Inspect"
+   - Note the CSS classes/selectors used for:
+     - Calendar day containers
+     - Workout titles
+     - Workout descriptions
+     - Duration/intensity fields
+   - Update `/home/user/healthAsistant/scripts/scrapers/trainingpeaks_scraper.py` with the correct selectors
+
+**Note:** TrainingPeaks' DOM structure varies, so the scraper template needs customization based on the actual page structure. The inspection script helps identify the right selectors.
+
+## Troubleshooting
+
+**Automatic import fails:**
+- Check credentials are correct in `config/trainingpeaks.json`
+- Run inspector to verify login works: `python3 scripts/scrapers/inspect_trainingpeaks.py`
+- TrainingPeaks may have updated their UI - DOM selectors may need updating
+- Fallback to manual import
+
+**Credentials not found:**
+- Copy template: `cp config/trainingpeaks.json.template config/trainingpeaks.json`
+- Edit with real credentials
+- File is gitignored - won't be pushed to repository
+
+**Playwright not installed:**
+- Should auto-install on first use
+- If issues: `pip3 install playwright --break-system-packages && playwright install chromium`
 
 ---
 
