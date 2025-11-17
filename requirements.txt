@@ -1,6 +1,0 @@
-# TrainingPeaks Scraper Dependencies
-playwright==1.56.0
-
-# Future dependencies can be added here
-# beautifulsoup4  # If needed for HTML parsing
-# requests  # If TrainingPeaks API becomes available

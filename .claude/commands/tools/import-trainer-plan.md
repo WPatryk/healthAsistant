@@ -62,13 +62,17 @@ If user chooses automatic:
    ```bash
    test -f /home/user/healthAsistant/config/trainingpeaks.json && echo "Configured" || echo "Not configured"
    ```
-3. If not configured, guide user through setup (see "Setup Automatic Import")
-4. Run the scraper:
+3. Check if dependencies are installed:
    ```bash
-   python3 /home/user/healthAsistant/scripts/scrapers/trainingpeaks_scraper.py <week_start_date>
+   test -d /home/user/healthAsistant/node_modules && echo "Installed" || echo "Run npm install first"
    ```
-5. Parse the generated JSON file
-6. Confirm with user that data looks correct
+4. If not configured, guide user through setup (see "Setup Automatic Import")
+5. Run the scraper:
+   ```bash
+   cd /home/user/healthAsistant && npm run scrape <week_start_date>
+   ```
+6. Parse the generated JSON file
+7. Confirm with user that data looks correct
 
 ### Step 2B: Manual Import
 
@@ -271,12 +275,25 @@ Suggest to the user:
 
 **First-time setup (do this once):**
 
-1. **Create credentials file:**
+1. **Install dependencies:**
+   ```bash
+   cd /home/user/healthAsistant
+   npm install
+   ```
+   This installs TypeScript, Playwright, and other dependencies.
+
+2. **Install Playwright browsers:**
+   ```bash
+   cd /home/user/healthAsistant
+   npx playwright install chromium
+   ```
+
+3. **Create credentials file:**
    ```bash
    cp /home/user/healthAsistant/config/trainingpeaks.json.template /home/user/healthAsistant/config/trainingpeaks.json
    ```
 
-2. **Edit credentials** (user needs to provide their TrainingPeaks login):
+4. **Edit credentials** (user needs to provide their TrainingPeaks login):
    Ask user for their TrainingPeaks username and password, then update the file:
    ```json
    {
@@ -287,13 +304,13 @@ Suggest to the user:
    }
    ```
 
-3. **Test the setup:**
+5. **Test the setup:**
    ```bash
-   python3 /home/user/healthAsistant/scripts/scrapers/inspect_trainingpeaks.py
+   cd /home/user/healthAsistant && npm run inspect
    ```
    This will open TrainingPeaks in a browser to verify login works.
 
-4. **Inspect DOM structure (IMPORTANT):**
+6. **Inspect DOM structure (IMPORTANT):**
    The scraper needs to know the exact CSS selectors for TrainingPeaks' calendar elements.
    - Browser will open showing your calendar
    - Right-click on workout elements and choose "Inspect"
@@ -302,15 +319,19 @@ Suggest to the user:
      - Workout titles
      - Workout descriptions
      - Duration/intensity fields
-   - Update `/home/user/healthAsistant/scripts/scrapers/trainingpeaks_scraper.py` with the correct selectors
+   - Update `/home/user/healthAsistant/scripts/scrapers/trainingpeaks-scraper.ts` with the correct selectors
 
 **Note:** TrainingPeaks' DOM structure varies, so the scraper template needs customization based on the actual page structure. The inspection script helps identify the right selectors.
 
 ## Troubleshooting
 
+**Dependencies not installed:**
+- Run: `cd /home/user/healthAsistant && npm install`
+- Check Node.js version: `node --version` (need v18+)
+
 **Automatic import fails:**
 - Check credentials are correct in `config/trainingpeaks.json`
-- Run inspector to verify login works: `python3 scripts/scrapers/inspect_trainingpeaks.py`
+- Run inspector to verify login works: `cd /home/user/healthAsistant && npm run inspect`
 - TrainingPeaks may have updated their UI - DOM selectors may need updating
 - Fallback to manual import
 
@@ -319,9 +340,13 @@ Suggest to the user:
 - Edit with real credentials
 - File is gitignored - won't be pushed to repository
 
-**Playwright not installed:**
-- Should auto-install on first use
-- If issues: `pip3 install playwright --break-system-packages && playwright install chromium`
+**Playwright browsers not installed:**
+- Run: `npx playwright install chromium`
+- Or install all browsers: `npx playwright install`
+
+**TypeScript errors:**
+- Run type check: `npm run type-check`
+- Check tsconfig.json is present
 
 ---
 

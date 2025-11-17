@@ -1,13 +1,25 @@
-# TrainingPeaks Automated Scraper
+# TrainingPeaks Automated Scraper (TypeScript)
 
-Automatically import weekly training plans from TrainingPeaks.
+Automatically import weekly training plans from TrainingPeaks using TypeScript and Playwright.
 
 ## Quick Start
 
-### 1. Setup Credentials (First Time Only)
+### 1. Install Dependencies
 
 ```bash
 cd /home/user/healthAsistant
+npm install
+```
+
+This installs:
+- TypeScript
+- Playwright (browser automation)
+- tsx (TypeScript execution)
+- Type definitions
+
+### 2. Setup Credentials (First Time Only)
+
+```bash
 cp config/trainingpeaks.json.template config/trainingpeaks.json
 ```
 
@@ -23,10 +35,18 @@ Edit `config/trainingpeaks.json` with your TrainingPeaks login:
 
 **Security Note:** This file is gitignored and stays local only.
 
-### 2. Test Login
+### 3. Install Playwright Browsers
 
 ```bash
-python3 scripts/scrapers/inspect_trainingpeaks.py
+npx playwright install chromium
+```
+
+This downloads the Chromium browser for automation.
+
+### 4. Test Login
+
+```bash
+npm run inspect
 ```
 
 This will:
@@ -35,9 +55,9 @@ This will:
 - Navigate to your calendar
 - Keep browser open for inspection
 
-Press Ctrl+C when done.
+Press Enter in terminal when done.
 
-### 3. Inspect DOM Structure (IMPORTANT)
+### 5. Inspect DOM Structure (IMPORTANT)
 
 The scraper needs to know the exact CSS selectors for TrainingPeaks' calendar.
 
@@ -68,66 +88,66 @@ The scraper needs to know the exact CSS selectors for TrainingPeaks' calendar.
 '.duration', '.workout-time', 'span.time'
 ```
 
-### 4. Update Scraper with Selectors
+### 6. Update Scraper with Selectors
 
-Edit `scripts/scrapers/trainingpeaks_scraper.py`:
+Edit `scripts/scrapers/trainingpeaks-scraper.ts`:
 
-Find the section marked `# IMPORTANT: The actual scraping logic...` (around line 80)
+Find the section marked `// IMPORTANT: The actual scraping logic...` (around line 150)
 
 Replace the placeholder logic with actual DOM scraping:
 
-```python
-# Example (adjust based on actual TrainingPeaks DOM):
-for date, day_name in zip(week_dates, day_names):
-    date_str = date.strftime('%Y-%m-%d')
+```typescript
+// Example (adjust based on actual TrainingPeaks DOM):
+for (let i = 0; i < weekDates.length; i++) {
+  const date = weekDates[i];
+  const dayName = dayNames[i];
+  const dateStr = formatDate(date);
 
-    # Find the day container
-    day_element = page.locator(f'[data-date="{date_str}"]').first
+  // Find the day container
+  const dayElement = page.locator(`[data-date="${dateStr}"]`).first();
 
-    if not day_element.is_visible():
-        continue
+  if (!(await dayElement.isVisible())) {
+    continue;
+  }
 
-    # Find all workouts in this day
-    workout_elements = day_element.locator('.workout-card').all()
+  // Find all workouts in this day
+  const workoutElements = await dayElement.locator('.workout-card').all();
 
-    day_workouts = []
-    for workout_elem in workout_elements:
-        # Extract workout details
-        title = workout_elem.locator('.workout-title').inner_text()
-        description = workout_elem.locator('.workout-description').inner_text()
-        duration_text = workout_elem.locator('.duration').inner_text()
+  for (const workoutElem of workoutElements) {
+    // Extract workout details
+    const title = await workoutElem.locator('.workout-title').innerText();
+    const description = await workoutElem.locator('.workout-description').innerText();
+    const durationText = await workoutElem.locator('.duration').innerText();
 
-        # Parse duration (e.g., "1:30" -> 90 minutes)
-        # ... your parsing logic ...
+    // Parse duration (e.g., "1:30" -> 90 minutes)
+    const durationMinutes = parseDuration(durationText);
 
-        day_workouts.append({
-            'discipline': parse_discipline(title),
-            'type': parse_type(description),
-            'duration_minutes': duration_minutes,
-            'description': description,
-            # ... other fields ...
-        })
-
-    workouts.append({
-        'day': day_name,
-        'date': date_str,
-        'workouts': day_workouts
-    })
+    workouts.push({
+      day: dayName,
+      date: dateStr,
+      discipline: parseDiscipline(title),
+      type: parseType(description),
+      duration_minutes: durationMinutes,
+      description: description,
+      // ... other fields ...
+    });
+  }
+}
 ```
 
-### 5. Run the Scraper
+### 7. Run the Scraper
 
 ```bash
-python3 scripts/scrapers/trainingpeaks_scraper.py 2025-11-18
+npm run scrape 2025-11-18
 ```
 
 Replace `2025-11-18` with the Monday of the week you want to import.
 
 **Options:**
-- `--headless` or `-h`: Run browser in background (no window)
-- Without flags: Shows browser window (useful for debugging)
+- `npm run scrape 2025-11-18` - Run in headless mode (no window)
+- `npm run scrape 2025-11-18 -- --no-headless` - Show browser window (debugging)
 
-### 6. Use from Claude
+### 8. Use from Claude
 
 Once configured, use the `/import-trainer-plan` command in Claude:
 
@@ -139,35 +159,54 @@ Choose "Automatic" mode and provide the week start date.
 
 ## Files
 
-- **trainingpeaks_scraper.py**: Main scraper script
-- **inspect_trainingpeaks.py**: Helper to inspect DOM structure
+- **trainingpeaks-scraper.ts**: Main scraper script (TypeScript)
+- **inspect-trainingpeaks.ts**: Helper to inspect DOM structure (TypeScript)
 - **../../config/trainingpeaks.json**: Credentials (gitignored)
 - **../../data/training/plans/trainer-plan-*.json**: Output files
+
+## NPM Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm install` | Install all dependencies |
+| `npm run scrape <date>` | Run the scraper for a specific week |
+| `npm run inspect` | Open browser for DOM inspection |
+| `npm run build` | Compile TypeScript to JavaScript |
+| `npm run type-check` | Check TypeScript types without building |
 
 ## Troubleshooting
 
 ### Login Fails
 - Check credentials in `config/trainingpeaks.json`
-- Run inspector to verify: `python3 inspect_trainingpeaks.py`
+- Run inspector to verify: `npm run inspect`
 - TrainingPeaks may require 2FA - you'll need to handle this manually in browser
 
 ### No Workouts Scraped
 - TrainingPeaks DOM structure likely changed
-- Run inspector and update selectors in `trainingpeaks_scraper.py`
+- Run inspector and update selectors in `trainingpeaks-scraper.ts`
 - Check browser screenshot: `trainingpeaks_calendar.png`
+
+### TypeScript Errors
+- Make sure dependencies are installed: `npm install`
+- Check TypeScript version: `npx tsc --version`
+- Run type check: `npm run type-check`
+
+### Playwright Errors
+- Install browsers: `npx playwright install chromium`
+- Check Playwright version: `npx playwright --version`
 
 ### Import Errors
 - Make sure week_start_date is a Monday in format YYYY-MM-DD
-- Check Python and Playwright are installed
+- Check that Node.js is installed: `node --version` (need v18+)
 - Try manual import as fallback
 
 ## Current Status
 
 ⚠️ **Scraper Template**: The scraper currently logs in and navigates to the calendar but uses placeholder logic for extracting workouts. You need to:
 
-1. Run the inspector
+1. Run the inspector: `npm run inspect`
 2. Identify the correct CSS selectors for your TrainingPeaks calendar
-3. Update the scraping logic in `trainingpeaks_scraper.py`
+3. Update the scraping logic in `trainingpeaks-scraper.ts`
 
 This is necessary because TrainingPeaks' DOM structure varies by account type and updates frequently.
 
@@ -181,6 +220,39 @@ If automatic scraping is too complex, you can always use manual import:
 4. Choose "Manual" mode
 5. Paste the workouts
 
+## Development
+
+### Project Structure
+```
+scripts/scrapers/
+├── trainingpeaks-scraper.ts   # Main scraper
+├── inspect-trainingpeaks.ts   # DOM inspector
+└── README.md                   # This file
+
+config/
+├── trainingpeaks.json          # Credentials (gitignored)
+└── trainingpeaks.json.template # Template
+
+package.json                    # Dependencies
+tsconfig.json                   # TypeScript config
+```
+
+### Adding Features
+
+The scraper is written in TypeScript with full type safety. To add features:
+
+1. Edit the TypeScript files
+2. Run `npm run type-check` to verify types
+3. Test with `npm run scrape <date> -- --no-headless`
+4. Build if needed: `npm run build`
+
+### Type Definitions
+
+Key interfaces in `trainingpeaks-scraper.ts`:
+- `Credentials` - TrainingPeaks login config
+- `Workout` - Individual workout structure
+- `WeekData` - Complete week with all workouts
+
 ## Future Enhancements
 
 - [ ] Add TrainingPeaks API support (requires API access approval)
@@ -188,6 +260,8 @@ If automatic scraping is too complex, you can always use manual import:
 - [ ] Auto-detect workout types from description text
 - [ ] Handle completed vs planned workouts differently
 - [ ] Export back to TrainingPeaks (log completed workouts)
+- [ ] Add unit tests with Jest
+- [ ] Create helper functions for common parsing tasks
 
 ## Need Help?
 
@@ -195,3 +269,12 @@ If you're stuck on DOM selectors, you can:
 1. Share a screenshot of the Inspect Element view
 2. Use manual import mode as a workaround
 3. Check TrainingPeaks API documentation (requires commercial approval)
+
+## TypeScript Benefits
+
+Using TypeScript gives you:
+- ✅ Full type safety and autocomplete
+- ✅ Better IDE support
+- ✅ Catch errors before runtime
+- ✅ Modern JavaScript features (async/await, modules)
+- ✅ Easy debugging with source maps
