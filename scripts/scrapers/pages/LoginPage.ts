@@ -19,9 +19,9 @@ export class LoginPage {
     this.page = page;
 
     // Define all locators for login page
-    this.usernameInput = page.locator('input[type="email"], input[name="username"]');
-    this.passwordInput = page.locator('input[type="password"], input[name="password"]');
-    this.loginButton = page.locator('button[type="submit"], input[type="submit"], button:has-text("Log In")');
+    this.usernameInput = page.locator('input[id="Username"]');
+    this.passwordInput = page.locator('input[id="Password"]');
+    this.loginButton = page.locator('button[id="btnSubmit"]');
 
     // Cookie consent banner
     // TODO: Update with actual selector after inspecting TrainingPeaks

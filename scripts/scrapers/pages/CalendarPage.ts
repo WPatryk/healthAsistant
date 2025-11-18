@@ -35,18 +35,22 @@ export class CalendarPage {
   constructor(page: Page) {
     this.page = page;
 
-    // Main calendar container
-    // TODO: Replace with actual selector from TrainingPeaks
-    this.calendarContainer = page.locator('.calendar, #calendar, [data-testid="calendar"]');
+    // Main calendar container - the "calendars" div that contains the calendar view
+    this.calendarContainer = page.locator('.calendars');
   }
 
   /**
    * Navigate to calendar page
+   * Waits for the calendar container to appear instead of networkidle
    */
   async navigate(calendarUrl: string): Promise<void> {
     console.log('Navigating to calendar...');
-    await this.page.goto(calendarUrl, { waitUntil: 'networkidle' });
-    await this.page.waitForTimeout(3000);
+    await this.page.goto(calendarUrl, { waitUntil: 'domcontentloaded' });
+
+    console.log('Waiting for calendar to appear...');
+    // Wait for the calendar container to be visible - better than networkidle
+    await this.calendarContainer.waitFor({ state: 'visible', timeout: 30000 });
+    console.log('Calendar loaded successfully');
   }
 
   /**
