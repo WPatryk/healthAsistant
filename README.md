@@ -93,25 +93,71 @@ Quick logging commands:
 /log-exam - Record medical tests and appointments
 ```
 
-## Available Agents
+## Commands at a Glance
 
-### Individual Agents
-- `/medical-trainer` - ACL injury specialist, activity clearance
-- `/triathlon-coach` - Swim/bike/run training plans
-- `/strength-coach` - Strength training, injury prevention
-- `/nutritionist` - Sports nutrition, meal planning
-- `/cook` - Recipes, meal prep, practical cooking
-- `/exam-manager` - Health tracking, appointment scheduling
+### Agents (Individual Specialists)
+- `/medical-trainer` - ACL injury specialist, activity clearance, recovery protocols
+- `/triathlon-coach` - Swim/bike/run training plans (comparison mode with real coach)
+- `/strength-coach` - Strength training, injury prevention, ACL rehab exercises
+- `/nutritionist` - Sports nutrition, meal planning, macro calculations
+- `/cook` - Recipes, meal prep, practical cooking guidance
+- `/exam-manager` - Health tracking, appointment scheduling, biomarker monitoring
 
-### Workflows (Multi-Agent)
-- `/plan-week` - Comprehensive weekly planning
-- `/injury-check` - Medical assessment with training modifications
-- `/health-review` - Complete progress review
+### Workflows (Multi-Agent Coordination)
+- `/plan-week` - Comprehensive weekly planning (training + nutrition + health)
+- `/injury-check` - Medical assessment with automatic training modifications
+- `/health-review` - Complete monthly progress review across all areas
 
-### Quick Tools
-- `/log-workout` - Log training sessions
-- `/log-meal` - Track meals
-- `/log-exam` - Record health data
+### Tools (Quick Actions)
+- `/import-trainer-plan` - Import weekly plan from TrainingPeaks (automatic or manual)
+- `/log-workout` - Log completed training sessions
+- `/log-meal` - Track nutrition and meals
+- `/log-exam` - Record medical tests and appointments
+
+---
+
+## TrainingPeaks Integration
+
+The system includes automated scraping to import your real coach's training plans from TrainingPeaks.
+
+### Why This Matters
+If you work with a human coach who provides plans via TrainingPeaks, their plan becomes the **PRIMARY** training source. The AI triathlon coach shifts to analysis/comparison mode, and all other agents (nutritionist, strength coach, cook) coordinate around your coach's actual plan.
+
+### How It Works
+1. Run `/import-trainer-plan` and choose "Automatic" mode
+2. Provide any date from the week you want to import
+3. Scraper logs into TrainingPeaks and extracts the full week (Monday-Sunday)
+4. Saves as `data/training/plans/trainer-plan-YYYY-MM-DD.json`
+5. All agents read this plan and coordinate around it
+
+### Features
+- **Automated scraping** using Playwright (TypeScript, Page Object Model)
+- **Fast & reliable**: 4x-5x faster than typical scrapers, race-condition safe
+- **Cookie consent handling**: Automatically accepts TrainingPeaks cookies
+- **Any date input**: Provide any day of the week, auto-finds Monday
+- **Screenshots**: Debug output saved to `data/screenshots/`
+- **Fallback mode**: Manual copy-paste if automatic fails
+
+### Quick Setup
+```bash
+# 1. Initialize directories
+./scripts/init-directories.sh
+
+# 2. Install dependencies
+npm install
+npx playwright install chromium
+
+# 3. Configure credentials
+cp config/trainingpeaks.json.template config/trainingpeaks.json
+# Edit config/trainingpeaks.json with your credentials
+
+# 4. Test it
+npm run scrape 2025-11-18
+```
+
+See `scripts/scrapers/README.md` for detailed documentation.
+
+---
 
 ## System Architecture
 
