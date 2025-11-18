@@ -88,51 +88,34 @@ The scraper needs to know the exact CSS selectors for TrainingPeaks' calendar.
 '.duration', '.workout-time', 'span.time'
 ```
 
-### 6. Update Scraper with Selectors
+### 6. Update Scraper Selectors (If Needed)
 
-Edit `scripts/scrapers/trainingpeaks-scraper.ts`:
+The scraper uses **Page Object Model** architecture with selectors already configured.
 
-Find the section marked `// IMPORTANT: The actual scraping logic...` (around line 150)
+**If selectors need updating** (e.g., TrainingPeaks changed their UI):
 
-Replace the placeholder logic with actual DOM scraping:
+Edit Page Object files:
+- `scripts/scrapers/pages/LoginPage.ts` - Login form elements
+- `scripts/scrapers/pages/CalendarPage.ts` - Calendar and workout elements
 
+**Current selectors (verified working as of Nov 2025):**
 ```typescript
-// Example (adjust based on actual TrainingPeaks DOM):
-for (let i = 0; i < weekDates.length; i++) {
-  const date = weekDates[i];
-  const dayName = dayNames[i];
-  const dateStr = formatDate(date);
+// LoginPage.ts
+usernameInput: input[id="Username"]
+passwordInput: input[id="Password"]
+loginButton: button[id="btnSubmit"]
+cookieConsentButton: button:has-text("Accept All")
+athleteName: div[class="trainingPeaksAthleteHomeHeader"]
 
-  // Find the day container
-  const dayElement = page.locator(`[data-date="${dateStr}"]`).first();
-
-  if (!(await dayElement.isVisible())) {
-    continue;
-  }
-
-  // Find all workouts in this day
-  const workoutElements = await dayElement.locator('.workout-card').all();
-
-  for (const workoutElem of workoutElements) {
-    // Extract workout details
-    const title = await workoutElem.locator('.workout-title').innerText();
-    const description = await workoutElem.locator('.workout-description').innerText();
-    const durationText = await workoutElem.locator('.duration').innerText();
-
-    // Parse duration (e.g., "1:30" -> 90 minutes)
-    const durationMinutes = parseDuration(durationText);
-
-    workouts.push({
-      day: dayName,
-      date: dateStr,
-      discipline: parseDiscipline(title),
-      type: parseType(description),
-      duration_minutes: durationMinutes,
-      description: description,
-      // ... other fields ...
-    });
-  }
-}
+// CalendarPage.ts
+calendarContainer: .calendars
+dayContainer: .dayContainer[data-date="YYYY-MM-DD"]
+activitiesContainer: .activities
+workoutCards: .activity.workout
+workoutTitle: .newActivityUItitle
+duration: .keyStats .duration .value
+description: .userPreferredFields .description
+coachComments: .userPreferredFields .coachComments
 ```
 
 ### 7. Run the Scraper
@@ -141,7 +124,7 @@ for (let i = 0; i < weekDates.length; i++) {
 npm run scrape 2025-11-18
 ```
 
-Replace `2025-11-18` with the Monday of the week you want to import.
+**Note:** You can provide **any date** (not just Monday). The scraper automatically finds the Monday of that week and scrapes Monday-Sunday.
 
 **Options:**
 - `npm run scrape 2025-11-18` - Run in headless mode (no window)
@@ -183,8 +166,8 @@ Choose "Automatic" mode and provide the week start date.
 
 ### No Workouts Scraped
 - TrainingPeaks DOM structure likely changed
-- Run inspector and update selectors in `trainingpeaks-scraper.ts`
-- Check browser screenshot: `trainingpeaks_calendar.png`
+- Run inspector and update selectors in `scripts/scrapers/pages/CalendarPage.ts`
+- Check browser screenshot: `data/screenshots/trainingpeaks-YYYY-MM-DD.png`
 
 ### TypeScript Errors
 - Make sure dependencies are installed: `npm install`
@@ -196,19 +179,26 @@ Choose "Automatic" mode and provide the week start date.
 - Check Playwright version: `npx playwright --version`
 
 ### Import Errors
-- Make sure week_start_date is a Monday in format YYYY-MM-DD
+- Date can be any day of the week (scraper auto-finds Monday)
+- Format must be YYYY-MM-DD
 - Check that Node.js is installed: `node --version` (need v18+)
 - Try manual import as fallback
 
 ## Current Status
 
-⚠️ **Scraper Template**: The scraper currently logs in and navigates to the calendar but uses placeholder logic for extracting workouts. You need to:
+✅ **Fully Functional**: The scraper is production-ready with:
+- Page Object Model architecture
+- Verified TrainingPeaks selectors (as of Nov 2025)
+- Auto-detection of week Monday
+- Cookie consent handling
+- Race condition prevention
+- Performance optimizations (4x-5x faster)
 
-1. Run the inspector: `npm run inspect`
-2. Identify the correct CSS selectors for your TrainingPeaks calendar
-3. Update the scraping logic in `trainingpeaks-scraper.ts`
+**If TrainingPeaks updates their UI**, update selectors in:
+- `scripts/scrapers/pages/LoginPage.ts`
+- `scripts/scrapers/pages/CalendarPage.ts`
 
-This is necessary because TrainingPeaks' DOM structure varies by account type and updates frequently.
+Use `npm run inspect` to identify new selectors if needed.
 
 ## Alternative: Manual Import
 
@@ -225,13 +215,21 @@ If automatic scraping is too complex, you can always use manual import:
 ### Project Structure
 ```
 scripts/scrapers/
-├── trainingpeaks-scraper.ts   # Main scraper
-├── inspect-trainingpeaks.ts   # DOM inspector
+├── pages/
+│   ├── LoginPage.ts            # Login page object
+│   ├── CalendarPage.ts         # Calendar page object
+│   └── index.ts                # Barrel export
+├── trainingpeaks-scraper.ts    # Main scraper
+├── inspect-trainingpeaks.ts    # DOM inspector
 └── README.md                   # This file
 
 config/
 ├── trainingpeaks.json          # Credentials (gitignored)
 └── trainingpeaks.json.template # Template
+
+data/
+├── training/plans/             # Scraped weekly plans
+└── screenshots/                # Debug screenshots (gitignored)
 
 package.json                    # Dependencies
 tsconfig.json                   # TypeScript config
