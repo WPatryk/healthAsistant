@@ -72,6 +72,7 @@ export class CalendarPage {
   /**
    * Get all workout elements for a specific day
    * Selects workout cards: <div class="activity workout" data-workoutid="...">
+   * Waits for the activities container to load before checking for workouts
    */
   async getWorkoutsForDay(dateString: string): Promise<Locator[]> {
     const dayContainer = this.getDayLocator(dateString);
@@ -83,8 +84,18 @@ export class CalendarPage {
       return [];
     }
 
-    // Select workout cards within the day's activities container
-    const workoutCards = dayContainer.locator('.activities .activity.workout');
+    // Wait for activities container to be present (ensures day content has loaded)
+    // This prevents race conditions in headless mode where we check before content loads
+    const activitiesContainer = dayContainer.locator('.activities');
+    try {
+      await activitiesContainer.waitFor({ state: 'attached', timeout: 5000 });
+    } catch (error) {
+      console.log(`  Day ${dateString} activities container not loaded`);
+      return [];
+    }
+
+    // Now safely check for workout cards
+    const workoutCards = activitiesContainer.locator('.activity.workout');
 
     const count = await workoutCards.count();
     const workouts: Locator[] = [];
