@@ -6,6 +6,7 @@
   "scripts": {
     "scrape": "tsx scripts/scrapers/trainingpeaks-scraper.ts",
     "inspect": "tsx scripts/scrapers/inspect-trainingpeaks.ts",
+    "test-setup": "tsx scripts/test-setup.ts",
     "build": "tsc",
     "type-check": "tsc --noEmit"
   },
