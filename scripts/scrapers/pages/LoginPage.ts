@@ -32,11 +32,17 @@ export class LoginPage {
 
   /**
    * Check if currently on login page
+   * Waits briefly to see if login form appears
    */
   async isLoginPage(): Promise<boolean> {
-    const url = this.page.url().toLowerCase();
-    const hasLoginForm = await this.usernameInput.count() > 0;
-    return url.includes('login') || hasLoginForm;
+    try {
+      // Check if login form is visible (wait briefly for it to appear)
+      await this.usernameInput.waitFor({ state: 'visible', timeout: 3000 });
+      return true;
+    } catch {
+      // Login form not found - either already logged in or different page
+      return false;
+    }
   }
 
   /**
