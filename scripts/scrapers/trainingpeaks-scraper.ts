@@ -20,6 +20,7 @@ const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '../..');
 const CONFIG_FILE = resolve(PROJECT_ROOT, 'config/trainingpeaks.json');
 const DATA_DIR = resolve(PROJECT_ROOT, 'data/training/plans');
+const SCREENSHOTS_DIR = resolve(PROJECT_ROOT, 'data/screenshots');
 
 interface Credentials {
   username: string;
@@ -222,8 +223,7 @@ async function scrapeTrainingPeaks(
 
     // Navigate to TrainingPeaks
     console.log(`Navigating to ${creds.base_url}...`);
-    await page.goto(creds.base_url, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(2000);
+    await page.goto(creds.base_url, { waitUntil: 'domcontentloaded' });
 
     // Use LoginPage for authentication
     const loginPage = new LoginPage(page);
@@ -278,14 +278,17 @@ async function scrapeTrainingPeaks(
     }
 
     // Take screenshot for debugging
-    const screenshotPath = resolve(PROJECT_ROOT, 'trainingpeaks_calendar.png');
+    if (!existsSync(SCREENSHOTS_DIR)) {
+      mkdirSync(SCREENSHOTS_DIR, { recursive: true });
+    }
+    const screenshotPath = resolve(SCREENSHOTS_DIR, `trainingpeaks-${actualMonday}.png`);
     await calendarPage.takeScreenshot(screenshotPath);
 
     console.log('\n' + '='.repeat(60));
     console.log('NOTE: Scraping complete with current selectors');
     console.log('='.repeat(60));
     console.log('\nIf workouts are missing or incomplete:');
-    console.log('1. Review screenshot: trainingpeaks_calendar.png');
+    console.log(`1. Review screenshot: ${screenshotPath}`);
     console.log('2. Run: npm run inspect');
     console.log('3. Update selectors in scripts/scrapers/pages/CalendarPage.ts');
     console.log('='.repeat(60) + '\n');

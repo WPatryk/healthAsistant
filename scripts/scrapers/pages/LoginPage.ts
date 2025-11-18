@@ -45,19 +45,13 @@ export class LoginPage {
    */
   async handleCookieConsent(): Promise<void> {
     try {
-      console.log('Checking for cookie consent banner...');
-      // Wait a short time to see if banner appears
-      await this.cookieConsentButton.waitFor({ state: 'visible', timeout: 5000 });
-
-      console.log('Cookie consent banner found, accepting...');
+      // Quick check for cookie banner - don't wait long
+      await this.cookieConsentButton.waitFor({ state: 'visible', timeout: 2000 });
       await this.cookieConsentButton.click();
-
-      // Wait for banner to disappear
-      await this.cookieConsentButton.waitFor({ state: 'hidden', timeout: 3000 });
       console.log('Cookie consent accepted');
     } catch (error) {
       // Banner not present or already accepted - this is fine
-      console.log('No cookie consent banner found (already accepted or not present)');
+      console.log('No cookie consent banner (already accepted)');
     }
   }
 
@@ -69,20 +63,13 @@ export class LoginPage {
     // Handle cookie consent first
     await this.handleCookieConsent();
 
-    console.log('Filling username...');
+    console.log('Logging in...');
     await this.usernameInput.fill(username);
-    await this.page.waitForTimeout(1000);
-
-    console.log('Filling password...');
     await this.passwordInput.fill(password);
-    await this.page.waitForTimeout(1000);
-
-    console.log('Clicking login button...');
     await this.loginButton.click();
 
-    console.log('Waiting for successful login (athlete name to appear)...');
-    // Wait for athlete name element to appear - better than networkidle
+    // Wait for athlete name element to appear - confirms successful login
     await this.athleteName.waitFor({ state: 'visible', timeout: 30000 });
-    console.log('Login successful - athlete name detected');
+    console.log('✓ Login successful');
   }
 }

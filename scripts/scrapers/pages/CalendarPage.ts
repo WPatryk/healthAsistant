@@ -171,10 +171,11 @@ export class CalendarPage {
 
   /**
    * Helper method to safely get text content from a locator
+   * Uses short timeout since many fields are optional
    */
   private async getTextContent(locator: Locator): Promise<string | undefined> {
     try {
-      const text = await locator.first().innerText({ timeout: 2000 });
+      const text = await locator.first().innerText({ timeout: 500 });
       return text.trim();
     } catch {
       return undefined;
@@ -195,9 +196,8 @@ export class CalendarPage {
    */
   async getCurrentWeekRange(): Promise<string | null> {
     try {
-      // Look for week range display element in TrainingPeaks header
       const weekRangeElement = this.page.locator('.week-range, .calendar-header .date-range');
-      return await weekRangeElement.innerText({ timeout: 5000 });
+      return await weekRangeElement.innerText({ timeout: 3000 });
     } catch {
       return null;
     }
