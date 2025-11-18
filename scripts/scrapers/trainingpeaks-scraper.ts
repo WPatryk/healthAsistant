@@ -3,12 +3,14 @@
  * TrainingPeaks Workout Scraper
  *
  * Automatically logs into TrainingPeaks and scrapes weekly workout data.
+ * Uses Page Object Model for maintainability.
  */
 
-import { chromium, Page, Browser, BrowserContext } from 'playwright';
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { chromium, Browser, BrowserContext } from 'playwright';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { LoginPage, CalendarPage, type WorkoutElement } from './pages/index.js';
 
 // Get __dirname equivalent in ESM
 const __filename = fileURLToPath(import.meta.url);
@@ -125,7 +127,60 @@ function formatDate(date: Date): string {
 }
 
 /**
- * Scrape TrainingPeaks for the specified week
+ * Convert WorkoutElement from page to Workout format for storage
+ */
+function convertToWorkout(
+  dayName: string,
+  dateStr: string,
+  workoutElement: WorkoutElement
+): Workout {
+  // TODO: Parse duration, discipline, type from workout data
+  // For now, store what we got from the page
+  return {
+    day: dayName,
+    date: dateStr,
+    description: workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : ''),
+    duration_minutes: parseDuration(workoutElement.duration),
+    discipline: workoutElement.discipline,
+    zones: workoutElement.zones || null,
+    trainer_notes: null
+  };
+}
+
+/**
+ * Parse duration string to minutes
+ * Examples: "1:30" -> 90, "45min" -> 45, "1h 30m" -> 90
+ */
+function parseDuration(durationStr?: string): number | undefined {
+  if (!durationStr) return undefined;
+
+  // Try HH:MM format
+  const timeMatch = durationStr.match(/(\d+):(\d+)/);
+  if (timeMatch) {
+    const hours = parseInt(timeMatch[1]);
+    const minutes = parseInt(timeMatch[2]);
+    return hours * 60 + minutes;
+  }
+
+  // Try minutes only
+  const minMatch = durationStr.match(/(\d+)\s*min/i);
+  if (minMatch) {
+    return parseInt(minMatch[1]);
+  }
+
+  // Try hours and minutes
+  const hourMinMatch = durationStr.match(/(\d+)\s*h(?:our)?s?\s*(\d+)?\s*m(?:in)?/i);
+  if (hourMinMatch) {
+    const hours = parseInt(hourMinMatch[1]);
+    const minutes = hourMinMatch[2] ? parseInt(hourMinMatch[2]) : 0;
+    return hours * 60 + minutes;
+  }
+
+  return undefined;
+}
+
+/**
+ * Scrape TrainingPeaks for the specified week using Page Objects
  */
 async function scrapeTrainingPeaks(
   weekStartDate: string,
@@ -136,57 +191,43 @@ async function scrapeTrainingPeaks(
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   let browser: Browser | null = null;
-  let context: BrowserContext | null = null;
-  let page: Page | null = null;
 
   try {
     console.log('Launching browser...');
     browser = await chromium.launch({ headless });
 
-    context = await browser.newContext({
+    const context: BrowserContext = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
     });
 
-    page = await context.newPage();
+    const page = await context.newPage();
 
     // Navigate to TrainingPeaks
     console.log(`Navigating to ${creds.base_url}...`);
     await page.goto(creds.base_url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
 
-    // Check if login is needed
-    const needsLogin = page.url().toLowerCase().includes('login') ||
-                      await page.locator('input[type="email"], input[name="username"]').count() > 0;
+    // Use LoginPage for authentication
+    const loginPage = new LoginPage(page);
 
-    if (needsLogin) {
-      console.log('Logging in...');
-
-      // Fill username
-      await page.fill('input[type="email"], input[name="username"]', creds.username);
-      await page.waitForTimeout(1000);
-
-      // Fill password
-      await page.fill('input[type="password"], input[name="password"]', creds.password);
-      await page.waitForTimeout(1000);
-
-      // Click login button
-      await page.click('button[type="submit"], input[type="submit"], button:has-text("Log In")');
-
-      // Wait for navigation after login
-      console.log('Waiting for login to complete...');
-      await page.waitForLoadState('networkidle', { timeout: 30000 });
-      await page.waitForTimeout(3000);
+    if (await loginPage.isLoginPage()) {
+      console.log('Login required. Authenticating...');
+      await loginPage.login(creds.username, creds.password);
+      console.log('✓ Login successful');
+    } else {
+      console.log('Already logged in');
     }
 
-    // Navigate to calendar
-    console.log('Navigating to calendar...');
-    const calendarUrl = creds.calendar_url || 'https://home.trainingpeaks.com/athlete/calendar';
-    await page.goto(calendarUrl, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(3000);
+    // Use CalendarPage for navigation and scraping
+    const calendarPage = new CalendarPage(page);
+    await calendarPage.navigate(creds.calendar_url);
+    await calendarPage.waitForCalendarLoad();
 
-    // Scrape workouts
-    console.log(`Finding workouts for week starting ${weekStartDate}...`);
+    console.log('✓ Calendar loaded');
+
+    // Scrape workouts using Page Object methods
+    console.log(`\nFinding workouts for week starting ${weekStartDate}...`);
 
     const workouts: Workout[] = [];
 
@@ -197,57 +238,52 @@ async function scrapeTrainingPeaks(
 
       console.log(`  Checking ${dayName} (${dateStr})...`);
 
-      // Try to find workouts for this day
-      // NOTE: These selectors are generic and will need to be adjusted
-      // based on actual TrainingPeaks DOM structure
+      // Get workouts for this day using CalendarPage
+      const dayWorkouts = await calendarPage.getWorkoutsForDay(dateStr);
 
-      // Example selectors (commented out until DOM inspection is done):
-      // const daySelector = `[data-date="${dateStr}"], [data-day="${dateStr}"]`;
-      // const dayElement = page.locator(daySelector).first();
+      if (dayWorkouts.length === 0) {
+        // No workouts found, add placeholder
+        workouts.push({
+          day: dayName,
+          date: dateStr
+        });
+      } else {
+        // Extract data from each workout
+        for (const workoutLocator of dayWorkouts) {
+          const workoutData = await calendarPage.extractWorkoutData(workoutLocator);
 
-      // For now, create a placeholder structure
-      // This will need to be filled in after inspecting the actual TrainingPeaks DOM
-      workouts.push({
-        day: dayName,
-        date: dateStr,
-        // These fields will be populated by actual scraping:
-        // discipline: 'Swim' | 'Bike' | 'Run' | 'Strength' | 'Rest',
-        // type: 'Easy' | 'Endurance' | 'Tempo' | 'Intervals' | etc,
-        // duration_minutes: number,
-        // description: string,
-        // intensity: string,
-        // zones: string | null,
-        // trainer_notes: string | null
-      });
+          if (workoutData) {
+            const workout = convertToWorkout(dayName, dateStr, workoutData);
+            workouts.push(workout);
+            console.log(`    Found: ${workoutData.title}`);
+          }
+        }
+      }
     }
-
-    // IMPORTANT: The actual scraping logic depends on TrainingPeaks' DOM structure
-    // You'll need to inspect the page and update the selectors
-
-    console.log('\n' + '='.repeat(60));
-    console.log('NOTE: Automatic scraping requires TrainingPeaks DOM inspection');
-    console.log('='.repeat(60));
-    console.log('\nFor now, please:');
-    console.log('1. Review the browser window (run with --no-headless to see it)');
-    console.log('2. Manually inspect the calendar structure');
-    console.log('3. Update the scraping selectors in this script');
-    console.log('\nAlternative: Copy-paste workouts manually using /import-trainer-plan');
 
     // Take screenshot for debugging
     const screenshotPath = resolve(PROJECT_ROOT, 'trainingpeaks_calendar.png');
-    await page.screenshot({ path: screenshotPath });
-    console.log(`\nScreenshot saved to: ${screenshotPath}`);
+    await calendarPage.takeScreenshot(screenshotPath);
+
+    console.log('\n' + '='.repeat(60));
+    console.log('NOTE: Scraping complete with current selectors');
+    console.log('='.repeat(60));
+    console.log('\nIf workouts are missing or incomplete:');
+    console.log('1. Review screenshot: trainingpeaks_calendar.png');
+    console.log('2. Run: npm run inspect');
+    console.log('3. Update selectors in scripts/scrapers/pages/CalendarPage.ts');
+    console.log('='.repeat(60) + '\n');
 
     return {
       source: 'Real Coach via TrainingPeaks',
       week_start_date: weekStartDate,
       week_end_date: formatDate(weekDates[weekDates.length - 1]),
       workouts,
-      note: 'Automatic scraping requires DOM inspection - see script for details'
+      note: 'Scraped using Page Object Model - update selectors in CalendarPage.ts if needed'
     };
 
   } catch (error) {
-    console.error('ERROR:', error);
+    console.error('ERROR during scraping:', error);
     return null;
   } finally {
     if (browser) {
@@ -262,6 +298,11 @@ async function scrapeTrainingPeaks(
 function saveWorkoutData(data: WeekData, weekStartDate: string): string | null {
   if (!data) {
     return null;
+  }
+
+  // Ensure data directory exists
+  if (!existsSync(DATA_DIR)) {
+    mkdirSync(DATA_DIR, { recursive: true });
   }
 
   const filename = resolve(DATA_DIR, `trainer-plan-${weekStartDate}.json`);
@@ -292,7 +333,8 @@ const weekStartDate = args[0];
 const headless = !args.includes('--no-headless');
 
 console.log(`Scraping TrainingPeaks for week starting: ${weekStartDate}`);
-console.log(`Headless mode: ${headless}\n`);
+console.log(`Headless mode: ${headless}`);
+console.log(`Using Page Object Model for maintainable scraping\n`);
 
 try {
   const data = await scrapeTrainingPeaks(weekStartDate, headless);
