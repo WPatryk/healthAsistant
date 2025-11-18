@@ -101,15 +101,28 @@ function parseDate(dateStr: string): Date {
 }
 
 /**
- * Get all 7 days of the week starting from given date
+ * Get the Monday of the week for any given date
+ * TrainingPeaks weeks run Monday-Sunday
+ */
+function getMondayOfWeek(date: Date): Date {
+  const day = date.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  const diff = day === 0 ? -6 : 1 - day; // If Sunday, go back 6 days; otherwise go back to Monday
+  const monday = new Date(date);
+  monday.setDate(date.getDate() + diff);
+  return monday;
+}
+
+/**
+ * Get all 7 days of the week starting from given date (auto-adjusts to Monday)
  */
 function getWeekDates(weekStartDate: string): Date[] {
-  const start = parseDate(weekStartDate);
+  const inputDate = parseDate(weekStartDate);
+  const monday = getMondayOfWeek(inputDate);
   const dates: Date[] = [];
 
   for (let i = 0; i < 7; i++) {
-    const date = new Date(start);
-    date.setDate(start.getDate() + i);
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + i);
     dates.push(date);
   }
 
@@ -187,7 +200,12 @@ async function scrapeTrainingPeaks(
 ): Promise<WeekData | null> {
   const creds = loadCredentials();
   const weekDates = getWeekDates(weekStartDate);
+  const actualMonday = formatDate(weekDates[0]);
+  const actualSunday = formatDate(weekDates[6]);
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  console.log(`\nScraping training week: ${actualMonday} to ${actualSunday}`);
+  console.log(`(Week containing the date: ${weekStartDate})\n`);
 
   let browser: Browser | null = null;
 
@@ -274,8 +292,8 @@ async function scrapeTrainingPeaks(
 
     return {
       source: 'Real Coach via TrainingPeaks',
-      week_start_date: weekStartDate,
-      week_end_date: formatDate(weekDates[weekDates.length - 1]),
+      week_start_date: actualMonday,
+      week_end_date: actualSunday,
       workouts,
       note: 'Scraped using Page Object Model - update selectors in CalendarPage.ts if needed'
     };
@@ -317,10 +335,12 @@ function saveWorkoutData(data: WeekData, weekStartDate: string): string | null {
 const args = process.argv.slice(2);
 
 if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: npm run scrape <week_start_date> [options]');
-  console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <week_start_date> [options]');
+  console.log('Usage: npm run scrape <date> [options]');
+  console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <date> [options]');
   console.log('\nExample: npm run scrape 2025-11-18');
-  console.log('\nweek_start_date should be a Monday in format YYYY-MM-DD');
+  console.log('\n<date> can be any date in YYYY-MM-DD format.');
+  console.log('The script will automatically find the Monday of that week.');
+  console.log('(TrainingPeaks weeks run Monday-Sunday)');
   console.log('\nOptions:');
   console.log('  --headless        Run browser in background (default)');
   console.log('  --no-headless     Show browser window (useful for debugging)');
@@ -330,15 +350,15 @@ if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
 const weekStartDate = args[0];
 const headless = !args.includes('--no-headless');
 
-console.log(`Scraping TrainingPeaks for week starting: ${weekStartDate}`);
+console.log(`Scraping TrainingPeaks for week containing: ${weekStartDate}`);
 console.log(`Headless mode: ${headless}`);
-console.log(`Using Page Object Model for maintainable scraping\n`);
+console.log(`Using Page Object Model for maintainable scraping`);
 
 try {
   const data = await scrapeTrainingPeaks(weekStartDate, headless);
 
   if (data) {
-    saveWorkoutData(data, weekStartDate);
+    saveWorkoutData(data, data.week_start_date);
     console.log('\n✓ Done!');
   } else {
     console.log('\n✗ Scraping failed');
