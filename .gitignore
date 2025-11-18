@@ -34,6 +34,9 @@ Thumbs.db
 *.log
 logs/
 
+# Screenshots (debugging output)
+data/screenshots/
+
 # Temporary files
 *.tmp
 *.swp

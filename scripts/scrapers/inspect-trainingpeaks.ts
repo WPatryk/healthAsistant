@@ -6,11 +6,12 @@
  * Use this to find the correct CSS selectors for workout elements.
  */
 
-import { chromium, Browser, BrowserContext, Page } from 'playwright';
+import { chromium, Browser, BrowserContext } from 'playwright';
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import * as readline from 'readline';
+import { LoginPage, CalendarPage } from './pages/index.js';
 
 // Get __dirname equivalent in ESM
 const __filename = fileURLToPath(import.meta.url);
@@ -31,10 +32,19 @@ interface Credentials {
  * Load TrainingPeaks credentials from config file
  */
 function loadCredentials(): Credentials {
+  console.log(`Looking for credentials at: ${CONFIG_FILE}`);
+
   if (!existsSync(CONFIG_FILE)) {
-    console.error(`ERROR: Credentials file not found at ${CONFIG_FILE}`);
-    console.error('Please copy config/trainingpeaks.json.template to config/trainingpeaks.json');
-    console.error('and fill in your credentials.');
+    console.error('\n' + '='.repeat(70));
+    console.error('ERROR: Credentials file not found!');
+    console.error('='.repeat(70));
+    console.error(`\nExpected location: ${CONFIG_FILE}`);
+    console.error('\nPlease follow these steps:');
+    console.error('1. Copy the template:');
+    console.error('   cp config/trainingpeaks.json.template config/trainingpeaks.json');
+    console.error('\n2. Edit config/trainingpeaks.json with your TrainingPeaks credentials');
+    console.error('\n3. Run this command again');
+    console.error('='.repeat(70) + '\n');
     process.exit(1);
   }
 
@@ -49,8 +59,6 @@ async function inspectTrainingPeaks() {
   const creds = loadCredentials();
 
   let browser: Browser | null = null;
-  let context: BrowserContext | null = null;
-  let page: Page | null = null;
 
   try {
     console.log('Launching browser...');
@@ -59,56 +67,67 @@ async function inspectTrainingPeaks() {
     console.log('2. Navigate to your calendar if not already there');
     console.log('3. Right-click on workout elements and choose \'Inspect\'');
     console.log('4. Note down the CSS selectors/classes used for:');
-    console.log('   - Calendar day containers');
-    console.log('   - Workout titles');
-    console.log('   - Workout descriptions');
-    console.log('   - Workout duration/details');
-    console.log('5. Press Enter in this terminal when done\n');
+    console.log('   - Calendar day containers (usually [data-date="YYYY-MM-DD"])');
+    console.log('   - Workout cards within a day (.workout-card, .planned-workout)');
+    console.log('   - Workout title (.workout-title, .title, h3)');
+    console.log('   - Workout description (.workout-description, .notes)');
+    console.log('   - Duration/time (.duration, .workout-time)');
+    console.log('   - Discipline (.discipline, .workout-type)');
+    console.log('5. Update selectors in scripts/scrapers/pages/CalendarPage.ts');
+    console.log('6. Press Enter in this terminal when done\n');
 
-    browser = await chromium.launch({ headless: false }); // Non-headless for inspection
-
-    context = await browser.newContext({
+    browser = await chromium.launch({ headless: false });
+    const context: BrowserContext = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
     });
 
-    page = await context.newPage();
+    const page = await context.newPage();
 
     // Navigate to TrainingPeaks
     console.log(`Navigating to ${creds.base_url}...`);
     await page.goto(creds.base_url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
 
-    // Login if needed
-    const needsLogin = page.url().toLowerCase().includes('login') ||
-                      await page.locator('input[type="email"], input[name="username"]').count() > 0;
+    // Use LoginPage for login
+    const loginPage = new LoginPage(page);
 
-    if (needsLogin) {
-      console.log('Logging in...');
-
-      await page.fill('input[type="email"], input[name="username"]', creds.username);
-      await page.waitForTimeout(1000);
-
-      await page.fill('input[type="password"], input[name="password"]', creds.password);
-      await page.waitForTimeout(1000);
-
-      await page.click('button[type="submit"], input[type="submit"], button:has-text("Log In")');
-
-      console.log('Waiting for login to complete...');
-      await page.waitForLoadState('networkidle', { timeout: 30000 });
-      await page.waitForTimeout(3000);
+    if (await loginPage.isLoginPage()) {
+      console.log('Login page detected. Logging in...');
+      await loginPage.login(creds.username, creds.password);
+      console.log('✓ Login successful');
+    } else {
+      console.log('Already logged in or no login required');
     }
 
-    // Navigate to calendar
-    console.log('Navigating to calendar...');
-    const calendarUrl = creds.calendar_url || 'https://home.trainingpeaks.com/athlete/calendar';
-    await page.goto(calendarUrl, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(2000);
+    // Use CalendarPage to navigate
+    const calendarPage = new CalendarPage(page);
+    await calendarPage.navigate(creds.calendar_url);
 
-    console.log('\n' + '='.repeat(60));
-    console.log('Browser is now open. Inspect the DOM and note the selectors.');
-    console.log('Press Enter to close browser.');
-    console.log('='.repeat(60) + '\n');
+    console.log('✓ Navigated to calendar');
+
+    // Check if calendar loaded
+    if (await calendarPage.isCalendarVisible()) {
+      console.log('✓ Calendar is visible');
+
+      // Try to get current week range
+      const weekRange = await calendarPage.getCurrentWeekRange();
+      if (weekRange) {
+        console.log(`Current week range: ${weekRange}`);
+      }
+    } else {
+      console.log('⚠ Calendar container not found with current selector');
+      console.log('   Update CalendarPage.calendarContainer selector');
+    }
+
+    console.log('\n' + '='.repeat(70));
+    console.log('BROWSER IS NOW OPEN FOR INSPECTION');
+    console.log('='.repeat(70));
+    console.log('\nInspect the page and update selectors in:');
+    console.log('  scripts/scrapers/pages/CalendarPage.ts');
+    console.log('  scripts/scrapers/pages/LoginPage.ts (if needed)');
+    console.log('\nPress Enter to close browser and exit.');
+    console.log('='.repeat(70) + '\n');
 
     // Wait for user to press Enter
     await waitForEnter();
@@ -117,6 +136,7 @@ async function inspectTrainingPeaks() {
 
   } catch (error) {
     console.error('ERROR:', error);
+    throw error;
   } finally {
     if (browser) {
       await browser.close();
@@ -146,13 +166,17 @@ function waitForEnter(): Promise<void> {
 /**
  * Main entry point
  */
-async function main() {
-  await inspectTrainingPeaks();
-}
+console.log('Starting TrainingPeaks inspector...\n');
 
-// Run if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+try {
+  await inspectTrainingPeaks();
+} catch (error) {
+  console.error('\n' + '='.repeat(70));
+  console.error('FATAL ERROR:');
+  console.error('='.repeat(70));
+  console.error(error);
+  console.error('='.repeat(70) + '\n');
+  process.exit(1);
 }
 
 export { inspectTrainingPeaks };
