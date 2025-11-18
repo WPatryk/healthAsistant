@@ -142,8 +142,7 @@ function convertToWorkout(
     description: workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : ''),
     duration_minutes: parseDuration(workoutElement.duration),
     discipline: workoutElement.discipline,
-    zones: workoutElement.zones || null,
-    trainer_notes: null
+    trainer_notes: workoutElement.coachComments || null
   };
 }
 
@@ -222,7 +221,6 @@ async function scrapeTrainingPeaks(
     // Use CalendarPage for navigation and scraping
     const calendarPage = new CalendarPage(page);
     await calendarPage.navigate(creds.calendar_url);
-    await calendarPage.waitForCalendarLoad();
 
     console.log('✓ Calendar loaded');
 

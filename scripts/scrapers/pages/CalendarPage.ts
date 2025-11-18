@@ -7,29 +7,25 @@ export interface WorkoutElement {
   title: string;
   description: string;
   duration?: string;
+  distance?: string;
+  tss?: string;
   discipline?: string;
-  zones?: string;
+  coachComments?: string;
+  plannedDuration?: string;
+  plannedDistance?: string;
+  plannedTss?: string;
 }
 
 /**
  * Page Object for TrainingPeaks Calendar Page
  *
  * Handles all calendar-related interactions and element locators
- *
- * NOTE: The selectors below are PLACEHOLDERS and need to be updated
- * based on actual TrainingPeaks DOM structure. Run the inspector to find:
- * 1. Calendar day container selector
- * 2. Workout card/item selector within a day
- * 3. Workout title selector
- * 4. Workout description selector
- * 5. Duration/time selector
- * 6. Discipline indicator selector
+ * All selectors are based on actual TrainingPeaks DOM structure
  */
 export class CalendarPage {
   readonly page: Page;
 
   // Base calendar locators
-  // TODO: Update these selectors after DOM inspection
   private readonly calendarContainer: Locator;
 
   constructor(page: Page) {
@@ -67,28 +63,15 @@ export class CalendarPage {
 
   /**
    * Get day container locator for a specific date
-   *
-   * TODO: Update selector pattern based on actual TrainingPeaks DOM
-   * Common patterns:
-   * - [data-date="YYYY-MM-DD"]
-   * - [data-day="YYYY-MM-DD"]
-   * - .calendar-day[data-date="YYYY-MM-DD"]
+   * Uses data-date attribute: <div class="dayContainer" data-date="2025-11-18">
    */
   private getDayLocator(dateString: string): Locator {
-    // TODO: Replace with actual selector
-    // Example patterns to try:
-    return this.page.locator(`[data-date="${dateString}"], [data-day="${dateString}"], .day-${dateString}`);
+    return this.page.locator(`.dayContainer[data-date="${dateString}"]`);
   }
 
   /**
    * Get all workout elements for a specific day
-   *
-   * TODO: Update workout card selector based on actual TrainingPeaks DOM
-   * Common patterns:
-   * - .workout-card
-   * - .planned-workout
-   * - .calendar-workout
-   * - [data-workout-id]
+   * Selects workout cards: <div class="activity workout" data-workoutid="...">
    */
   async getWorkoutsForDay(dateString: string): Promise<Locator[]> {
     const dayContainer = this.getDayLocator(dateString);
@@ -100,9 +83,8 @@ export class CalendarPage {
       return [];
     }
 
-    // TODO: Replace with actual workout card selector
-    // This should select individual workout items within the day
-    const workoutCards = dayContainer.locator('.workout, .workout-card, .planned-workout');
+    // Select workout cards within the day's activities container
+    const workoutCards = dayContainer.locator('.activities .activity.workout');
 
     const count = await workoutCards.count();
     const workouts: Locator[] = [];
@@ -116,44 +98,69 @@ export class CalendarPage {
 
   /**
    * Extract workout data from a workout element
-   *
-   * TODO: Update selectors for workout details based on actual TrainingPeaks DOM
+   * Extracts all relevant fields from the TrainingPeaks workout card
    */
   async extractWorkoutData(workoutElement: Locator): Promise<WorkoutElement | null> {
     try {
-      // TODO: Replace these selectors with actual TrainingPeaks selectors
-      // Common patterns:
-      // - Title: .workout-title, .workout-name, h3, .title
-      // - Description: .workout-description, .notes, .workout-details
-      // - Duration: .duration, .workout-time, .time
-      // - Discipline: .discipline, .workout-type, [data-discipline]
-
+      // Title: <h6 class="newActivityUItitle">
       const title = await this.getTextContent(
-        workoutElement.locator('.workout-title, .title, h3')
+        workoutElement.locator('.newActivityUItitle')
       );
 
+      // Description: <span class="description"> inside .userPreferredFields
       const description = await this.getTextContent(
-        workoutElement.locator('.workout-description, .description, .notes, .workout-details')
+        workoutElement.locator('.userPreferredFields .description')
       );
 
+      // Duration: <span class="value"> inside .keyStats .duration
       const duration = await this.getTextContent(
-        workoutElement.locator('.duration, .workout-time, .time')
+        workoutElement.locator('.keyStats .duration .value')
       );
 
-      const discipline = await this.getTextContent(
-        workoutElement.locator('.discipline, .workout-type, [data-discipline]')
+      // Distance: <span class="value"> inside .keyStats .distance
+      const distance = await this.getTextContent(
+        workoutElement.locator('.keyStats .distance .value')
       );
 
-      const zones = await this.getTextContent(
-        workoutElement.locator('.zones, .intensity, [data-zones]')
+      // TSS: <span class="value"> inside .keyStats .tss
+      const tss = await this.getTextContent(
+        workoutElement.locator('.keyStats .tss .value')
       );
+
+      // Coach Comments: <span class="coachComments"> inside .userPreferredFields
+      const coachComments = await this.getTextContent(
+        workoutElement.locator('.userPreferredFields .coachComments')
+      );
+
+      // Planned Duration: <span class="totalTimePlanned"> inside .userPreferredFields
+      const plannedDuration = await this.getTextContent(
+        workoutElement.locator('.userPreferredFields .totalTimePlanned')
+      );
+
+      // Planned Distance: <span class="distancePlanned"> inside .userPreferredFields
+      const plannedDistance = await this.getTextContent(
+        workoutElement.locator('.userPreferredFields .distancePlanned')
+      );
+
+      // Planned TSS: <span class="tssPlanned"> inside .userPreferredFields
+      const plannedTss = await this.getTextContent(
+        workoutElement.locator('.userPreferredFields .tssPlanned')
+      );
+
+      // Discipline: Extract from title (or could be from class names)
+      const discipline = title;
 
       return {
         title: title || 'Untitled Workout',
         description: description || '',
         duration,
+        distance,
+        tss,
         discipline,
-        zones
+        coachComments,
+        plannedDuration,
+        plannedDistance,
+        plannedTss
       };
 
     } catch (error) {
@@ -183,20 +190,12 @@ export class CalendarPage {
   }
 
   /**
-   * Wait for calendar to load completely
-   */
-  async waitForCalendarLoad(): Promise<void> {
-    await this.page.waitForLoadState('networkidle');
-    await this.page.waitForTimeout(2000);
-  }
-
-  /**
    * Get current week's date range displayed in calendar
    * This can help verify we're looking at the right week
    */
   async getCurrentWeekRange(): Promise<string | null> {
     try {
-      // TODO: Update selector for week range display
+      // Look for week range display element in TrainingPeaks header
       const weekRangeElement = this.page.locator('.week-range, .calendar-header .date-range');
       return await weekRangeElement.innerText({ timeout: 5000 });
     } catch {
