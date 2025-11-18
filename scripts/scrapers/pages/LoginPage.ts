@@ -23,13 +23,11 @@ export class LoginPage {
     this.passwordInput = page.locator('input[id="Password"]');
     this.loginButton = page.locator('button[id="btnSubmit"]');
 
-    // Cookie consent banner
-    // TODO: Update with actual selector after inspecting TrainingPeaks
-    this.cookieConsentButton = page.locator('button:has-text("Accept"), button:has-text("Accept Cookies"), #onetrust-accept-btn-handler, .cookie-accept');
+    // Cookie consent banner - "Accept All" button
+    this.cookieConsentButton = page.locator('button:has-text("Accept All")');
 
     // Athlete name indicator (appears after successful login)
-    // TODO: Update with actual selector after inspecting TrainingPeaks
-    this.athleteName = page.locator('[data-testid="athlete-name"], .athlete-name, .user-name');
+    this.athleteName = page.locator('div[class="trainingPeaksAthleteHomeHeader"]');
   }
 
   /**
