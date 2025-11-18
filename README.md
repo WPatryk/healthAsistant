@@ -13,6 +13,48 @@ This system provides you with 6 specialized health agents that work together to 
 - **Meal Preparation**: Practical recipes, meal prep, cooking support
 - **Coordination**: Multi-agent workflows for integrated planning
 
+## Getting Started
+
+### Prerequisites
+
+Before using the system, ensure you have:
+- **Node.js** v18+ installed (for TrainingPeaks scraper)
+- **npm** (comes with Node.js)
+
+### Initial Setup (First Time Only)
+
+**Step 1: Initialize Project Structure**
+
+Run the initialization script to create required directories:
+```bash
+./scripts/init-directories.sh
+```
+
+This creates:
+- `data/training/plans/` - For imported training plans
+- `data/nutrition/` - For meal plans
+- `data/screenshots/` - For scraper debug output
+
+**Step 2: Install Dependencies (Optional - for TrainingPeaks scraper)**
+
+If you want to automatically import training plans from TrainingPeaks:
+```bash
+npm install
+npx playwright install chromium
+```
+
+**Step 3: Configure TrainingPeaks (Optional)**
+
+If using automatic import:
+```bash
+cp config/trainingpeaks.json.template config/trainingpeaks.json
+# Edit config/trainingpeaks.json with your credentials
+```
+
+See `scripts/scrapers/README.md` for detailed setup instructions.
+
+---
+
 ## Quick Start
 
 ### 1. Set Up Your Profile (5 minutes)
