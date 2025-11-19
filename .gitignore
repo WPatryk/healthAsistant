@@ -37,6 +37,31 @@ logs/
 # Screenshots (debugging output)
 data/screenshots/
 
+# Training plans (personal data)
+data/training/plans/*
+!data/training/plans/.gitkeep
+
+# Nutrition plans (personal data)
+data/nutrition/plans/*
+!data/nutrition/plans/.gitkeep
+
+# Health data (personal data)
+data/health/**/*
+!data/health/**/.gitkeep
+
+# Workout logs (personal data)
+data/training/workouts/*
+!data/training/workouts/.gitkeep
+data/training/logs/*
+!data/training/logs/.gitkeep
+
+# Nutrition logs (personal data)
+data/nutrition/logs/*
+!data/nutrition/logs/.gitkeep
+
+# Shared agent memory (may contain personal preferences)
+data/shared/agent-memory.json
+
 # Temporary files
 *.tmp
 *.swp
