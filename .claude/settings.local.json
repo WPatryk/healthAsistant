@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude mcp list)",
+      "mcp__excel-mcp-server__get_workbook_metadata",
+      "mcp__excel-mcp-server__read_data_from_excel",
+      "mcp__excel-mcp-server__create_workbook",
+      "mcp__excel-mcp-server__create_worksheet",
+      "mcp__excel-mcp-server__write_data_to_excel",
+      "mcp__excel-mcp-server__format_range"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
