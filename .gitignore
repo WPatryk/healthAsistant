@@ -2,6 +2,7 @@
 .env
 config/credentials.json
 config/trainingpeaks.json
+config/intervals.json
 *.key
 *.pem
 
