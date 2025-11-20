@@ -64,8 +64,9 @@ export interface WellnessData {
   menstrualPhase?: string;
   menstrualPhasePredicted?: string;
 
-  // Custom fields (user-defined)
-  [key: string]: any;
+  // Custom fields (user-defined wellness metrics)
+  // Using Record type for better type safety than 'any'
+  customFields?: Record<string, string | number | boolean | null>;
 }
 
 // ============================================================================
@@ -140,8 +141,9 @@ export interface ActivityData {
   commute?: boolean;
   flagged?: boolean;
 
-  // Custom fields
-  [key: string]: any;
+  // Custom fields (user-defined activity metrics)
+  // Using Record type for better type safety than 'any'
+  customFields?: Record<string, string | number | boolean | null>;
 }
 
 export interface ActivityInterval {
@@ -175,7 +177,60 @@ export interface ActivityStreams {
   distance?: number[];
   lat_lng?: [number, number][];
   temp?: number[];
-  [key: string]: any;
+
+  // Allow additional stream types with number arrays
+  [key: string]: number[] | [number, number][] | undefined;
+}
+
+// ============================================================================
+// Event and Athlete Types
+// ============================================================================
+
+export interface EventData {
+  id: string;
+  athlete_id: string;
+  start_date_local: string;
+  category: string;
+  name?: string;
+  description?: string;
+  workout_doc?: WorkoutDoc;
+  load?: number;
+  distance?: number;
+  duration?: number;
+}
+
+export interface WorkoutDoc {
+  steps?: WorkoutStep[];
+  description?: string;
+}
+
+export interface WorkoutStep {
+  text?: string;
+  duration?: number;
+  distance?: number;
+  power?: number;
+  pace?: number;
+  hr?: number;
+}
+
+export interface AthleteData {
+  id: string;
+  name: string;
+  email?: string;
+  created: string;
+  premium?: boolean;
+  power_zones?: number[];
+  hr_zones?: number[];
+  pace_zones?: number[];
+  ftp?: number;
+  fthr?: number;
+  threshold_pace?: number;
+  weight?: number;
+  max_hr?: number;
+  resting_hr?: number;
+  ctl?: number;
+  atl?: number;
+  tsb?: number;
 }
 
 // ============================================================================
@@ -383,7 +438,8 @@ export interface ApiResponse<T> {
 export interface ApiError {
   code: string;
   message: string;
-  details?: any;
+  status?: number;
+  details?: unknown;
 }
 
 // ============================================================================

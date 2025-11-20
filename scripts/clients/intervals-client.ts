@@ -12,8 +12,11 @@ import {
   IntervalsConfig,
   WellnessData,
   ActivityData,
+  EventData,
+  AthleteData,
 } from '../interfaces/intervals-types.js';
 import { formatDate } from '../utils/date-helpers.js';
+import { IntervalsApiError } from './api-error.js';
 
 /**
  * intervals.icu API Client
@@ -59,16 +62,26 @@ export class IntervalsApiClient {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(
-          `API request failed: ${response.status} ${response.statusText}\n${errorText}`
+        throw new IntervalsApiError(
+          `API request failed: ${response.statusText}\n${errorText}`,
+          response.status,
+          response
         );
       }
 
       const data = await response.json();
       return data as T;
     } catch (error) {
+      if (error instanceof IntervalsApiError) {
+        throw error;
+      }
       if (error instanceof Error) {
-        throw new Error(`Failed to fetch from intervals.icu: ${error.message}`);
+        throw new IntervalsApiError(
+          `Failed to fetch from intervals.icu: ${error.message}`,
+          0,
+          undefined,
+          error
+        );
       }
       throw error;
     }
@@ -77,7 +90,7 @@ export class IntervalsApiClient {
   /**
    * Make a PUT request to the intervals.icu API
    */
-  private async put<T>(endpoint: string, body: any): Promise<T> {
+  private async put<T>(endpoint: string, body: unknown): Promise<T> {
     const url = `${this.config.base_url}${endpoint}`;
 
     try {
@@ -93,16 +106,26 @@ export class IntervalsApiClient {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(
-          `API request failed: ${response.status} ${response.statusText}\n${errorText}`
+        throw new IntervalsApiError(
+          `API request failed: ${response.statusText}\n${errorText}`,
+          response.status,
+          response
         );
       }
 
       const data = await response.json();
       return data as T;
     } catch (error) {
+      if (error instanceof IntervalsApiError) {
+        throw error;
+      }
       if (error instanceof Error) {
-        throw new Error(`Failed to update intervals.icu: ${error.message}`);
+        throw new IntervalsApiError(
+          `Failed to update intervals.icu: ${error.message}`,
+          0,
+          undefined,
+          error
+        );
       }
       throw error;
     }
@@ -151,7 +174,7 @@ export class IntervalsApiClient {
       return data;
     } catch (error) {
       // Return null if no data exists for this date
-      if (error instanceof Error && error.message.includes('404')) {
+      if (error instanceof IntervalsApiError && error.isNotFound()) {
         return null;
       }
       throw error;
@@ -241,12 +264,12 @@ export class IntervalsApiClient {
    * @param newest - End date (YYYY-MM-DD format)
    * @returns Array of planned events
    */
-  public async getEvents(oldest: string, newest: string): Promise<any[]> {
+  public async getEvents(oldest: string, newest: string): Promise<EventData[]> {
     const endpoint = `/athlete/${this.config.athlete_id}/events`;
     const params = { oldest, newest };
 
     console.log(`Fetching planned events from ${oldest} to ${newest}...`);
-    const data = await this.get<any[]>(endpoint, params);
+    const data = await this.get<EventData[]>(endpoint, params);
     console.log(`Retrieved ${data.length} planned events`);
 
     return data;
@@ -294,11 +317,11 @@ export class IntervalsApiClient {
    *
    * @returns Athlete profile data
    */
-  public async getAthlete(): Promise<any> {
+  public async getAthlete(): Promise<AthleteData> {
     const endpoint = `/athlete/${this.config.athlete_id}`;
 
     console.log(`Fetching athlete information...`);
-    const data = await this.get<any>(endpoint);
+    const data = await this.get<AthleteData>(endpoint);
     console.log(`Retrieved athlete: ${data.name || 'Unknown'}`);
 
     return data;
@@ -358,4 +381,5 @@ export async function createClientFromConfig(configPath: string): Promise<Interv
 }
 
 // Export types for convenience
-export type { IntervalsConfig, WellnessData, ActivityData };
+export type { IntervalsConfig, WellnessData, ActivityData, EventData, AthleteData };
+export { IntervalsApiError };

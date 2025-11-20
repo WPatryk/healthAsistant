@@ -6,37 +6,58 @@
  */
 
 /**
- * Parse date string in various formats
- * Supports: YYYY-MM-DD, MM/DD/YYYY, DD/MM/YYYY, and ISO 8601
+ * Parse date string in unambiguous formats only
+ *
+ * Supports only:
+ * - YYYY-MM-DD (ISO 8601 date format)
+ * - ISO 8601 full format (YYYY-MM-DDTHH:mm:ss.sssZ)
+ *
+ * @param dateStr - Date string to parse
+ * @returns Parsed Date object
+ * @throws Error if date string cannot be parsed
+ *
+ * @example
+ * ```typescript
+ * parseDate('2025-11-20')              // => Date object for Nov 20, 2025
+ * parseDate('2025-11-20T10:30:00Z')    // => Date object with time
+ * parseDate('01/02/2025')              // => throws Error (ambiguous)
+ * ```
  */
 export function parseDate(dateStr: string): Date {
-  const formats = [
-    // YYYY-MM-DD
-    /^(\d{4})-(\d{2})-(\d{2})$/,
-    // MM/DD/YYYY
-    /^(\d{2})\/(\d{2})\/(\d{4})$/,
-    // DD/MM/YYYY
-    /^(\d{2})\/(\d{2})\/(\d{4})$/,
-  ];
-
-  // Try YYYY-MM-DD first (preferred format)
-  const match1 = dateStr.match(formats[0]);
-  if (match1) {
-    return new Date(parseInt(match1[1]), parseInt(match1[2]) - 1, parseInt(match1[3]));
+  // Only support YYYY-MM-DD format to avoid ambiguity
+  const isoDateMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDateMatch) {
+    const year = parseInt(isoDateMatch[1], 10);
+    const month = parseInt(isoDateMatch[2], 10) - 1; // Months are 0-indexed
+    const day = parseInt(isoDateMatch[3], 10);
+    return new Date(year, month, day);
   }
 
-  // Try native Date parsing (handles ISO 8601 and other formats)
+  // Try ISO 8601 full format (with time)
   const date = new Date(dateStr);
-  if (!isNaN(date.getTime())) {
+  if (!isNaN(date.getTime()) && dateStr.includes('T')) {
     return date;
   }
 
-  throw new Error(`Could not parse date: ${dateStr}`);
+  throw new Error(
+    `Could not parse date: "${dateStr}". ` +
+    `Only YYYY-MM-DD and ISO 8601 formats are supported.`
+  );
 }
 
 /**
  * Get the Monday of the week for any given date
  * Training weeks run Monday-Sunday
+ *
+ * @param date - Input date (not modified)
+ * @returns New Date object representing Monday of that week
+ *
+ * @example
+ * ```typescript
+ * const thursday = new Date('2025-11-20');  // Thursday
+ * const monday = getMondayOfWeek(thursday);
+ * // => Date for 2025-11-17 (Monday)
+ * ```
  */
 export function getMondayOfWeek(date: Date): Date {
   const day = date.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
@@ -81,6 +102,15 @@ export function getWeekDates(weekStartDate: string | Date): Date[] {
 /**
  * Format date as YYYY-MM-DD (ISO 8601 date format)
  * This is the standard format used throughout the application
+ *
+ * @param date - Date to format
+ * @returns Date string in YYYY-MM-DD format
+ *
+ * @example
+ * ```typescript
+ * const date = new Date('2025-11-20T10:30:00Z');
+ * formatDate(date);  // => '2025-11-20'
+ * ```
  */
 export function formatDate(date: Date): string {
   const year = date.getFullYear();
@@ -184,7 +214,19 @@ export function endOfDay(date: Date): Date {
 
 /**
  * Parse duration string to minutes
- * Examples: "1:30" -> 90, "45min" -> 45, "1h 30m" -> 90, "01:30:00" -> 90
+ *
+ * @param durationStr - Duration string in various formats
+ * @returns Duration in minutes, or undefined if cannot parse
+ *
+ * @example
+ * ```typescript
+ * parseDuration('1:30')       // => 90 (1 hour 30 minutes)
+ * parseDuration('45min')      // => 45
+ * parseDuration('1h 30m')     // => 90
+ * parseDuration('01:30:00')   // => 90
+ * parseDuration('2 hours')    // => 120
+ * parseDuration('invalid')    // => undefined
+ * ```
  */
 export function parseDuration(durationStr?: string): number | undefined {
   if (!durationStr) return undefined;
@@ -231,6 +273,16 @@ export function parseDuration(durationStr?: string): number | undefined {
 
 /**
  * Convert seconds to hours
+ *
+ * @param seconds - Duration in seconds
+ * @returns Duration in hours
+ *
+ * @example
+ * ```typescript
+ * secondsToHours(3600)   // => 1
+ * secondsToHours(5400)   // => 1.5 (1 hour 30 minutes)
+ * secondsToHours(7200)   // => 2
+ * ```
  */
 export function secondsToHours(seconds: number): number {
   return seconds / 3600;
