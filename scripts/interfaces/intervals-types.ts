@@ -435,35 +435,5 @@ export type ActivityMetricKey = keyof Pick<
 >;
 
 // ============================================================================
-// Export all types
+// All types are exported above with individual export statements
 // ============================================================================
-
-export default {
-  // Config
-  IntervalsConfig,
-
-  // Wellness
-  WellnessData,
-  WellnessSummary,
-
-  // Activity
-  ActivityData,
-  ActivityInterval,
-  ActivityLap,
-  ActivityStreams,
-
-  // Analysis
-  TrainingSummary,
-  DisciplineStats,
-  RecoveryAnalysis,
-  ComparisonWithPlan,
-  WeeklyAnalysis,
-
-  // API
-  ApiResponse,
-  ApiError,
-
-  // Helpers
-  DateRange,
-  WeekRange,
-};
