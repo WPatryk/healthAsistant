@@ -1,0 +1,583 @@
+/**
+ * Unit tests for intervals-client.ts with API mocking
+ *
+ * Run with: npm test
+ */
+
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { IntervalsApiClient, createClientFromConfig } from '../intervals-client.js';
+import { IntervalsApiError } from '../api-error.js';
+import type {
+  IntervalsConfig,
+  WellnessData,
+  ActivityData,
+  EventData,
+  AthleteData,
+} from '../../interfaces/intervals-types.js';
+
+describe('IntervalsApiClient', () => {
+  let client: IntervalsApiClient;
+  let mockFetch: ReturnType<typeof vi.fn>;
+  const config: IntervalsConfig = {
+    api_key: 'test-api-key',
+    athlete_id: 'test-athlete-id',
+    base_url: 'https://intervals.icu/api/v1',
+  };
+
+  beforeEach(() => {
+    // Mock fetch globally
+    mockFetch = vi.fn();
+    vi.stubGlobal('fetch', mockFetch);
+
+    // Mock console methods to reduce noise
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    client = new IntervalsApiClient(config);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  describe('constructor', () => {
+    it('should initialize with config', () => {
+      expect(client).toBeInstanceOf(IntervalsApiClient);
+      expect(client.getAthleteId()).toBe('test-athlete-id');
+    });
+
+    it('should create proper Basic Auth header', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ name: 'Test Athlete' }),
+      });
+
+      await client.getAthlete();
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: expect.stringMatching(/^Basic /),
+          }),
+        })
+      );
+    });
+  });
+
+  describe('getAthleteId', () => {
+    it('should return athlete ID from config', () => {
+      expect(client.getAthleteId()).toBe('test-athlete-id');
+    });
+  });
+
+  describe('getWellness', () => {
+    it('should fetch wellness data for date range', async () => {
+      const mockWellness: WellnessData[] = [
+        {
+          id: '2025-11-20',
+          restingHR: 45,
+          hrv: 65,
+          weight: 70.5,
+          sleepSecs: 28800,
+          avgSleepingHR: 42,
+        },
+        {
+          id: '2025-11-21',
+          restingHR: 46,
+          hrv: 63,
+          weight: 70.3,
+          sleepSecs: 27000,
+          avgSleepingHR: 43,
+        },
+      ];
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockWellness,
+      });
+
+      const result = await client.getWellness('2025-11-20', '2025-11-21');
+
+      expect(result).toEqual(mockWellness);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/wellness?oldest=2025-11-20&newest=2025-11-21',
+        expect.objectContaining({
+          method: 'GET',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          }),
+        })
+      );
+    });
+
+    it('should throw IntervalsApiError on API error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        statusText: 'Unauthorized',
+        text: async () => 'Invalid API key',
+      });
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(
+        IntervalsApiError
+      );
+    });
+
+    it('should wrap network errors in IntervalsApiError', async () => {
+      mockFetch.mockRejectedValueOnce(new Error('Network error'));
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(
+        IntervalsApiError
+      );
+    });
+  });
+
+  describe('getWellnessForDate', () => {
+    it('should fetch wellness data for specific date', async () => {
+      const mockWellness: WellnessData = {
+        id: '2025-11-20',
+        restingHR: 45,
+        hrv: 65,
+        weight: 70.5,
+        sleepSecs: 28800,
+        avgSleepingHR: 42,
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockWellness,
+      });
+
+      const result = await client.getWellnessForDate('2025-11-20');
+
+      expect(result).toEqual(mockWellness);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/wellness/2025-11-20',
+        expect.any(Object)
+      );
+    });
+
+    it('should return null for 404 (no data)', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        text: async () => 'No wellness data',
+      });
+
+      const result = await client.getWellnessForDate('2025-11-20');
+
+      expect(result).toBeNull();
+    });
+
+    it('should throw IntervalsApiError for non-404 errors', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        text: async () => 'Server error',
+      });
+
+      await expect(client.getWellnessForDate('2025-11-20')).rejects.toThrow(IntervalsApiError);
+    });
+  });
+
+  describe('updateWellness', () => {
+    it('should update wellness data with PUT request', async () => {
+      const updateData: Partial<WellnessData> = {
+        restingHR: 46,
+        hrv: 64,
+      };
+
+      const mockResponse: WellnessData = {
+        id: '2025-11-20',
+        restingHR: 46,
+        hrv: 64,
+        weight: 70.5,
+        sleepSecs: 28800,
+        avgSleepingHR: 42,
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockResponse,
+      });
+
+      const result = await client.updateWellness('2025-11-20', updateData);
+
+      expect(result).toEqual(mockResponse);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/wellness/2025-11-20',
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify(updateData),
+        })
+      );
+    });
+
+    it('should throw IntervalsApiError on update failure', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        statusText: 'Forbidden',
+        text: async () => 'No permission',
+      });
+
+      await expect(
+        client.updateWellness('2025-11-20', { restingHR: 46 })
+      ).rejects.toThrow(IntervalsApiError);
+    });
+  });
+
+  describe('getActivities', () => {
+    it('should fetch activities for date range', async () => {
+      const mockActivities: ActivityData[] = [
+        {
+          id: 'activity-1',
+          type: 'Run',
+          name: 'Morning Run',
+          start_date_local: '2025-11-20T07:00:00',
+          distance: 10000,
+          moving_time: 3600,
+          icu_training_load: 85,
+        },
+        {
+          id: 'activity-2',
+          type: 'Bike',
+          name: 'Bike Ride',
+          start_date_local: '2025-11-21T08:00:00',
+          distance: 50000,
+          moving_time: 7200,
+          icu_training_load: 120,
+        },
+      ];
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockActivities,
+      });
+
+      const result = await client.getActivities('2025-11-20', '2025-11-21');
+
+      expect(result).toEqual(mockActivities);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/activities?oldest=2025-11-20&newest=2025-11-21',
+        expect.any(Object)
+      );
+    });
+  });
+
+  describe('getActivity', () => {
+    it('should fetch single activity by ID', async () => {
+      const mockActivity: ActivityData = {
+        id: 'activity-1',
+        type: 'Run',
+        name: 'Morning Run',
+        start_date_local: '2025-11-20T07:00:00',
+        distance: 10000,
+        moving_time: 3600,
+        icu_training_load: 85,
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockActivity,
+      });
+
+      const result = await client.getActivity('activity-1');
+
+      expect(result).toEqual(mockActivity);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/activities/activity-1',
+        expect.any(Object)
+      );
+    });
+  });
+
+  describe('getActivityStreams', () => {
+    it('should fetch activity with streams parameter', async () => {
+      const mockActivity: ActivityData = {
+        id: 'activity-1',
+        type: 'Run',
+        name: 'Morning Run',
+        start_date_local: '2025-11-20T07:00:00',
+        distance: 10000,
+        moving_time: 3600,
+        icu_training_load: 85,
+        stream_types: ['watts', 'heartrate', 'cadence'],
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockActivity,
+      });
+
+      const result = await client.getActivityStreams('activity-1');
+
+      expect(result).toEqual(mockActivity);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/activities/activity-1?streams=true',
+        expect.any(Object)
+      );
+    });
+  });
+
+  describe('getEvents', () => {
+    it('should fetch planned events for date range', async () => {
+      const mockEvents: EventData[] = [
+        {
+          id: 'event-1',
+          start_date_local: '2025-11-20',
+          category: 'WORKOUT',
+          name: 'Interval Training',
+          description: '5x1000m intervals',
+        },
+        {
+          id: 'event-2',
+          start_date_local: '2025-11-22',
+          category: 'WORKOUT',
+          name: 'Long Run',
+          description: '20km easy pace',
+        },
+      ];
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockEvents,
+      });
+
+      const result = await client.getEvents('2025-11-20', '2025-11-22');
+
+      expect(result).toEqual(mockEvents);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id/events?oldest=2025-11-20&newest=2025-11-22',
+        expect.any(Object)
+      );
+    });
+  });
+
+  describe('getWeekData', () => {
+    it('should fetch wellness and activities in parallel', async () => {
+      const mockWellness: WellnessData[] = [
+        { id: '2025-11-18', restingHR: 45 },
+        { id: '2025-11-19', restingHR: 46 },
+      ];
+
+      const mockActivities: ActivityData[] = [
+        {
+          id: 'activity-1',
+          type: 'Run',
+          name: 'Run',
+          start_date_local: '2025-11-18T07:00:00',
+        },
+      ];
+
+      // Mock both parallel requests
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => mockWellness,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => mockActivities,
+        });
+
+      const result = await client.getWeekData('2025-11-18');
+
+      expect(result.wellness).toEqual(mockWellness);
+      expect(result.activities).toEqual(mockActivities);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+
+      // Verify wellness call
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('/wellness?oldest=2025-11-18&newest=2025-11-24'),
+        expect.any(Object)
+      );
+
+      // Verify activities call
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('/activities?oldest=2025-11-18&newest=2025-11-24'),
+        expect.any(Object)
+      );
+    });
+
+    it('should handle errors in parallel requests', async () => {
+      mockFetch.mockRejectedValue(new Error('Network error'));
+
+      await expect(client.getWeekData('2025-11-18')).rejects.toThrow();
+    });
+  });
+
+  describe('getAthlete', () => {
+    it('should fetch athlete information', async () => {
+      const mockAthlete: AthleteData = {
+        id: 'test-athlete-id',
+        name: 'Test Athlete',
+        athlete_id: 12345,
+        ctl: 85.5,
+        atl: 65.2,
+        rampRate: 5.0,
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockAthlete,
+      });
+
+      const result = await client.getAthlete();
+
+      expect(result).toEqual(mockAthlete);
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://intervals.icu/api/v1/athlete/test-athlete-id',
+        expect.any(Object)
+      );
+    });
+
+    it('should throw IntervalsApiError on API error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        statusText: 'Unauthorized',
+        text: async () => 'Invalid credentials',
+      });
+
+      await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
+    });
+  });
+
+  describe('testConnection', () => {
+    it('should return true on successful connection', async () => {
+      const mockAthlete: AthleteData = {
+        id: 'test-athlete-id',
+        name: 'Test Athlete',
+        athlete_id: 12345,
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockAthlete,
+      });
+
+      const result = await client.testConnection();
+
+      expect(result).toBe(true);
+    });
+
+    it('should throw error on failed connection', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        statusText: 'Unauthorized',
+        text: async () => 'Invalid API key',
+      });
+
+      await expect(client.testConnection()).rejects.toThrow(IntervalsApiError);
+    });
+
+    it('should throw error on network failure', async () => {
+      mockFetch.mockRejectedValueOnce(new Error('Network timeout'));
+
+      await expect(client.testConnection()).rejects.toThrow();
+    });
+  });
+
+  describe('error handling', () => {
+    it('should preserve IntervalsApiError instances', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        text: async () => 'Rate limit exceeded',
+      });
+
+      try {
+        await client.getWellness('2025-11-20', '2025-11-21');
+        expect.fail('Should have thrown');
+      } catch (error) {
+        expect(error).toBeInstanceOf(IntervalsApiError);
+        expect((error as IntervalsApiError).status).toBe(429);
+        expect((error as IntervalsApiError).isRateLimited()).toBe(true);
+      }
+    });
+
+    it('should wrap non-IntervalsApiError in IntervalsApiError', async () => {
+      mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+      try {
+        await client.getWellness('2025-11-20', '2025-11-21');
+        expect.fail('Should have thrown');
+      } catch (error) {
+        expect(error).toBeInstanceOf(IntervalsApiError);
+        expect((error as IntervalsApiError).message).toContain('Failed to fetch');
+        expect((error as IntervalsApiError).status).toBe(0);
+      }
+    });
+  });
+});
+
+describe('createClientFromConfig', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('should create client from valid config file', async () => {
+    const mockConfig = {
+      api_key: 'test-api-key',
+      athlete_id: 'test-athlete',
+      base_url: 'https://intervals.icu/api/v1',
+    };
+
+    // Mock fs module
+    const mockFs = {
+      existsSync: vi.fn().mockReturnValue(true),
+      readFileSync: vi.fn().mockReturnValue(JSON.stringify(mockConfig)),
+    };
+
+    vi.doMock('fs', () => mockFs);
+
+    const client = await createClientFromConfig('/path/to/config.json');
+
+    expect(client).toBeInstanceOf(IntervalsApiClient);
+    expect(client.getAthleteId()).toBe('test-athlete');
+  });
+
+  it('should throw error if config file does not exist', async () => {
+    const mockFs = {
+      existsSync: vi.fn().mockReturnValue(false),
+      readFileSync: vi.fn(),
+    };
+
+    vi.doMock('fs', () => mockFs);
+
+    await expect(createClientFromConfig('/path/to/missing.json')).rejects.toThrow(
+      'Config file not found'
+    );
+  });
+
+  it('should throw error for invalid config (missing fields)', async () => {
+    const invalidConfig = {
+      api_key: 'test-api-key',
+      // Missing athlete_id and base_url
+    };
+
+    const mockFs = {
+      existsSync: vi.fn().mockReturnValue(true),
+      readFileSync: vi.fn().mockReturnValue(JSON.stringify(invalidConfig)),
+    };
+
+    vi.doMock('fs', () => mockFs);
+
+    await expect(createClientFromConfig('/path/to/invalid.json')).rejects.toThrow(
+      'Invalid config file'
+    );
+  });
+});

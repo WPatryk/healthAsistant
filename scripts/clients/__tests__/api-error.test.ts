@@ -4,136 +4,135 @@
  * Run with: npm test
  */
 
-import { describe, it } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, expect } from 'vitest';
 import { IntervalsApiError } from '../api-error.js';
 
 describe('IntervalsApiError', () => {
   describe('constructor', () => {
     it('should create error with message and status', () => {
       const error = new IntervalsApiError('Test error', 404);
-      assert.strictEqual(error.message, 'Test error');
-      assert.strictEqual(error.status, 404);
-      assert.strictEqual(error.name, 'IntervalsApiError');
+      expect(error.message).toBe('Test error');
+      expect(error.status).toBe(404);
+      expect(error.name).toBe('IntervalsApiError');
     });
 
     it('should accept optional response and cause', () => {
       const cause = new Error('Original error');
       const error = new IntervalsApiError('Test error', 500, undefined, cause);
-      assert.strictEqual(error.cause, cause);
+      expect(error.cause).toBe(cause);
     });
 
     it('should be instance of Error', () => {
       const error = new IntervalsApiError('Test', 404);
-      assert.ok(error instanceof Error);
-      assert.ok(error instanceof IntervalsApiError);
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toBeInstanceOf(IntervalsApiError);
     });
   });
 
   describe('isNotFound', () => {
     it('should return true for 404 status', () => {
       const error = new IntervalsApiError('Not found', 404);
-      assert.strictEqual(error.isNotFound(), true);
+      expect(error.isNotFound()).toBe(true);
     });
 
     it('should return false for other statuses', () => {
       const error = new IntervalsApiError('Server error', 500);
-      assert.strictEqual(error.isNotFound(), false);
+      expect(error.isNotFound()).toBe(false);
     });
   });
 
   describe('isUnauthorized', () => {
     it('should return true for 401 status', () => {
       const error = new IntervalsApiError('Unauthorized', 401);
-      assert.strictEqual(error.isUnauthorized(), true);
+      expect(error.isUnauthorized()).toBe(true);
     });
 
     it('should return false for other statuses', () => {
       const error = new IntervalsApiError('Forbidden', 403);
-      assert.strictEqual(error.isUnauthorized(), false);
+      expect(error.isUnauthorized()).toBe(false);
     });
   });
 
   describe('isForbidden', () => {
     it('should return true for 403 status', () => {
       const error = new IntervalsApiError('Forbidden', 403);
-      assert.strictEqual(error.isForbidden(), true);
+      expect(error.isForbidden()).toBe(true);
     });
 
     it('should return false for other statuses', () => {
       const error = new IntervalsApiError('Not found', 404);
-      assert.strictEqual(error.isForbidden(), false);
+      expect(error.isForbidden()).toBe(false);
     });
   });
 
   describe('isRateLimited', () => {
     it('should return true for 429 status', () => {
       const error = new IntervalsApiError('Too many requests', 429);
-      assert.strictEqual(error.isRateLimited(), true);
+      expect(error.isRateLimited()).toBe(true);
     });
 
     it('should return false for other statuses', () => {
       const error = new IntervalsApiError('Server error', 500);
-      assert.strictEqual(error.isRateLimited(), false);
+      expect(error.isRateLimited()).toBe(false);
     });
   });
 
   describe('isServerError', () => {
     it('should return true for 5xx statuses', () => {
-      assert.strictEqual(new IntervalsApiError('Error', 500).isServerError(), true);
-      assert.strictEqual(new IntervalsApiError('Error', 503).isServerError(), true);
-      assert.strictEqual(new IntervalsApiError('Error', 599).isServerError(), true);
+      expect(new IntervalsApiError('Error', 500).isServerError()).toBe(true);
+      expect(new IntervalsApiError('Error', 503).isServerError()).toBe(true);
+      expect(new IntervalsApiError('Error', 599).isServerError()).toBe(true);
     });
 
     it('should return false for non-5xx statuses', () => {
-      assert.strictEqual(new IntervalsApiError('Error', 400).isServerError(), false);
-      assert.strictEqual(new IntervalsApiError('Error', 404).isServerError(), false);
-      assert.strictEqual(new IntervalsApiError('Error', 600).isServerError(), false);
+      expect(new IntervalsApiError('Error', 400).isServerError()).toBe(false);
+      expect(new IntervalsApiError('Error', 404).isServerError()).toBe(false);
+      expect(new IntervalsApiError('Error', 600).isServerError()).toBe(false);
     });
   });
 
   describe('isClientError', () => {
     it('should return true for 4xx statuses', () => {
-      assert.strictEqual(new IntervalsApiError('Error', 400).isClientError(), true);
-      assert.strictEqual(new IntervalsApiError('Error', 404).isClientError(), true);
-      assert.strictEqual(new IntervalsApiError('Error', 499).isClientError(), true);
+      expect(new IntervalsApiError('Error', 400).isClientError()).toBe(true);
+      expect(new IntervalsApiError('Error', 404).isClientError()).toBe(true);
+      expect(new IntervalsApiError('Error', 499).isClientError()).toBe(true);
     });
 
     it('should return false for non-4xx statuses', () => {
-      assert.strictEqual(new IntervalsApiError('Error', 200).isClientError(), false);
-      assert.strictEqual(new IntervalsApiError('Error', 500).isClientError(), false);
+      expect(new IntervalsApiError('Error', 200).isClientError()).toBe(false);
+      expect(new IntervalsApiError('Error', 500).isClientError()).toBe(false);
     });
   });
 
   describe('getUserMessage', () => {
     it('should return user-friendly message for 404', () => {
       const error = new IntervalsApiError('Not found', 404);
-      assert.match(error.getUserMessage(), /not found/i);
+      expect(error.getUserMessage()).toMatch(/not found/i);
     });
 
     it('should return user-friendly message for 401', () => {
       const error = new IntervalsApiError('Unauthorized', 401);
-      assert.match(error.getUserMessage(), /authentication/i);
+      expect(error.getUserMessage()).toMatch(/authentication/i);
     });
 
     it('should return user-friendly message for 403', () => {
       const error = new IntervalsApiError('Forbidden', 403);
-      assert.match(error.getUserMessage(), /permission/i);
+      expect(error.getUserMessage()).toMatch(/permission/i);
     });
 
     it('should return user-friendly message for 429', () => {
       const error = new IntervalsApiError('Rate limited', 429);
-      assert.match(error.getUserMessage(), /rate limit/i);
+      expect(error.getUserMessage()).toMatch(/rate limit/i);
     });
 
     it('should return user-friendly message for 500', () => {
       const error = new IntervalsApiError('Server error', 500);
-      assert.match(error.getUserMessage(), /server error/i);
+      expect(error.getUserMessage()).toMatch(/server error/i);
     });
 
     it('should return original message for other errors', () => {
       const error = new IntervalsApiError('Custom error', 418);
-      assert.strictEqual(error.getUserMessage(), 'Custom error');
+      expect(error.getUserMessage()).toBe('Custom error');
     });
   });
 
@@ -143,17 +142,17 @@ describe('IntervalsApiError', () => {
       const error = new IntervalsApiError('Test error', 404, undefined, cause);
       const json = error.toJSON();
 
-      assert.strictEqual(json.name, 'IntervalsApiError');
-      assert.strictEqual(json.message, 'Test error');
-      assert.strictEqual(json.status, 404);
-      assert.strictEqual(json.cause, 'Original error');
-      assert.ok(typeof json.stack === 'string');
+      expect(json.name).toBe('IntervalsApiError');
+      expect(json.message).toBe('Test error');
+      expect(json.status).toBe(404);
+      expect(json.cause).toBe('Original error');
+      expect(typeof json.stack).toBe('string');
     });
 
     it('should handle missing cause', () => {
       const error = new IntervalsApiError('Test error', 404);
       const json = error.toJSON();
-      assert.strictEqual(json.cause, undefined);
+      expect(json.cause).toBeUndefined();
     });
   });
 });

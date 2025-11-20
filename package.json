@@ -9,8 +9,10 @@
     "test-setup": "tsx scripts/test-setup.ts",
     "build": "tsc",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test scripts/**/__tests__/*.test.ts",
-    "test:watch": "tsx --test --watch scripts/**/__tests__/*.test.ts"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [
     "health",
@@ -23,8 +25,10 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "@vitest/ui": "^4.0.12",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^4.0.12"
   },
   "dependencies": {
     "playwright": "^1.56.0"
