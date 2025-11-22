@@ -211,19 +211,31 @@ async function rateLimitDelay(ms: number = 500): Promise<void> {
  */
 async function fetchWeekData(): Promise<void> {
   console.log('🏃 intervals.icu Week Data Fetcher\n');
+  console.log('[DEBUG] fetchWeekData() started');
 
   // Parse CLI arguments
+  console.log('[DEBUG] Parsing CLI arguments...');
   const options = parseCliArgs();
+  console.log('[DEBUG] Parsed options:', JSON.stringify(options, null, 2));
 
   // Calculate Monday date for the week
+  console.log('[DEBUG] Calculating Monday date...');
   const monday = calculateMondayDate(options);
+  console.log('[DEBUG] Calculated monday:', monday);
+
   const mondayStr = formatDate(monday);
+  console.log('[DEBUG] Formatted mondayStr:', mondayStr);
+
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
+  console.log('[DEBUG] Week range - start:', weekStart, 'end:', weekEnd);
 
   console.log(`📅 Fetching data for week: ${weekStart} to ${weekEnd}`);
   console.log(`   (Monday: ${mondayStr})\n`);
 
   // Check if data already exists
+  console.log('[DEBUG] Checking if data files exist...');
+  console.log('[DEBUG] mondayStr:', mondayStr, 'force:', options.force);
+
   if (!options.force && dataFilesExist(mondayStr, options.output)) {
     console.log('ℹ️  Data files already exist for this week.');
     console.log('   Use --force to refetch and overwrite existing data.\n');
@@ -233,30 +245,41 @@ async function fetchWeekData(): Promise<void> {
 
     console.log(`   Wellness: ${wellnessPath}`);
     console.log(`   Activities: ${activitiesPath}\n`);
+    console.log('[DEBUG] Exiting early - data already exists');
     return;
   }
+
+  console.log('[DEBUG] Data files do not exist or force=true, proceeding...');
 
   try {
     // Load configuration and create client
     const configPath = join(process.cwd(), 'config', 'intervals.json');
+    console.log('[DEBUG] Config path:', configPath);
     console.log('🔑 Loading intervals.icu configuration...');
+
     const client = await createClientFromConfig(configPath);
+    console.log('[DEBUG] Client created successfully');
     console.log(`✓ Authenticated as athlete: ${client.getAthleteId()}\n`);
 
     // Test connection
     console.log('🔌 Testing API connection...');
+    console.log('[DEBUG] Calling testConnection()...');
     await withRetry(() => client.testConnection());
+    console.log('[DEBUG] Connection test passed');
     console.log('✓ Connection successful\n');
 
     // Add small delay after connection test
+    console.log('[DEBUG] Adding rate limit delay...');
     await rateLimitDelay();
 
     // Fetch week data with retry logic
     console.log('📥 Fetching week data...');
+    console.log('[DEBUG] Calling getWeekData with mondayStr:', mondayStr);
     const { wellness, activities } = await withRetry(() =>
       client.getWeekData(mondayStr)
     );
 
+    console.log('[DEBUG] Data fetched - wellness:', wellness.length, 'activities:', activities.length);
     console.log(`\n✓ Data fetched successfully:`);
     console.log(`  • Wellness records: ${wellness.length}`);
     console.log(`  • Activities: ${activities.length}\n`);
@@ -288,6 +311,8 @@ async function fetchWeekData(): Promise<void> {
     console.log('');
   } catch (error) {
     console.error('\n❌ Error fetching week data:\n');
+    console.error('[DEBUG] Error type:', error?.constructor?.name);
+    console.error('[DEBUG] Full error:', error);
 
     if (error instanceof IntervalsApiError) {
       console.error(`   ${error.getUserMessage()}`);
@@ -298,6 +323,7 @@ async function fetchWeekData(): Promise<void> {
       }
     } else if (error instanceof Error) {
       console.error(`   ${error.message}`);
+      console.error('[DEBUG] Stack trace:', error.stack);
     } else {
       console.error(`   ${String(error)}`);
     }
@@ -305,14 +331,25 @@ async function fetchWeekData(): Promise<void> {
     console.error('');
     process.exit(1);
   }
+
+  console.log('[DEBUG] fetchWeekData() completed successfully');
 }
 
 // Run if called directly
+console.log('[DEBUG] Module loaded - checking if main module...');
+console.log('[DEBUG] import.meta.url:', import.meta.url);
+console.log('[DEBUG] process.argv[1]:', process.argv[1]);
+console.log('[DEBUG] Comparison result:', import.meta.url === `file://${process.argv[1]}`);
+
 if (import.meta.url === `file://${process.argv[1]}`) {
+  console.log('[DEBUG] Main module detected, starting execution...');
   fetchWeekData().catch((error) => {
+    console.error('[DEBUG] Unhandled error in catch block');
     console.error('Unhandled error:', error);
     process.exit(1);
   });
+} else {
+  console.log('[DEBUG] Not main module, skipping execution');
 }
 
 export { fetchWeekData, parseCliArgs, calculateMondayDate, saveWellnessData, saveActivitiesData };
