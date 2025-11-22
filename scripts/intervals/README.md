@@ -59,6 +59,12 @@ npm run intervals:fetch -- --week last
 
 # Fetch 2 weeks ago
 npm run intervals:fetch -- --week 2
+
+# Fetch date range (from specific date to today)
+npm run intervals:fetch -- --from 2023-01-01
+
+# Fetch date range (from specific date to specific date)
+npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
 ```
 
 #### CLI Options
@@ -67,6 +73,8 @@ npm run intervals:fetch -- --week 2
 |--------|-------|-------------|---------|
 | `--date` | `-d` | Specific date (any day in week) | `--date 2025-11-18` |
 | `--week` | `-w` | Week selector: 'current', 'last', or number | `--week 2` |
+| `--from` | | Start date for range (YYYY-MM-DD) | `--from 2023-01-01` |
+| `--to` | | End date for range (YYYY-MM-DD, defaults to today) | `--to 2025-11-22` |
 | `--force` | `-f` | Force refetch (overwrite existing) | `--force` |
 | `--output` | `-o` | Custom output directory | `--output custom/dir` |
 
@@ -84,6 +92,15 @@ npm run intervals:fetch -- --date 2025-11-20
 
 # Force refetch existing data
 npm run intervals:fetch -- --date 2025-11-18 --force
+
+# Fetch all data from 2023 onwards
+npm run intervals:fetch -- --from 2023-01-01
+
+# Fetch data for the year 2024
+npm run intervals:fetch -- --from 2024-01-01 --to 2024-12-31
+
+# Fetch last 3 months (example)
+npm run intervals:fetch -- --from 2025-08-01 --to 2025-11-22
 
 # Save to custom directory
 npm run intervals:fetch -- --output my-data
@@ -152,6 +169,26 @@ Data is saved to two JSON files per week:
 ```
 
 ## Features
+
+### Date Range Fetching
+
+Fetch historical data week-by-week with a single command:
+
+- **Automatic week-by-week iteration**: Fetches data from start date to end date
+- **Smart skip**: Automatically skips weeks with existing data (unless `--force`)
+- **Progress tracking**: Shows real-time progress for each week
+- **Error resilience**: Continues fetching remaining weeks if one fails
+- **Rate limiting**: 1 second delay between weeks to respect API limits
+
+Example output:
+```
+📅 Fetching 150 weeks from 2023-01-02 to 2025-11-17
+
+   [1/150] Week 2023-01-02 ... ✓ (7 wellness, 5 activities)
+   [2/150] Week 2023-01-09 ... ✓ (7 wellness, 6 activities)
+   [3/150] Week 2023-01-16 ... skipped
+   ...
+```
 
 ### Retry Logic
 
