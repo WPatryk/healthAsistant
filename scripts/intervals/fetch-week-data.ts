@@ -18,7 +18,7 @@ import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
-import { createClientFromConfig } from '../clients/intervals-client.js';
+import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
 import { getMondayOfWeek, formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
 import type { WellnessData, ActivityData } from '../interfaces/intervals-types.js';
@@ -221,12 +221,12 @@ async function rateLimitDelay(ms: number = 500): Promise<void> {
  * Fetch and save a single week of data
  */
 async function fetchSingleWeek(
-  client: any,
+  client: IntervalsApiClient,
   mondayStr: string,
   options: FetchOptions,
   skipExisting: boolean = true
 ): Promise<{ wellness: number; activities: number }> {
-  const { monday: weekStart, sunday: weekEnd } = getWeekRange(mondayStr);
+  const { monday: weekStart } = getWeekRange(mondayStr);
 
   // Check if data already exists
   if (skipExisting && !options.force && dataFilesExist(mondayStr, options.output)) {
@@ -250,7 +250,7 @@ async function fetchSingleWeek(
  * Fetch data for a date range (week by week)
  */
 async function fetchDateRange(
-  client: any,
+  client: IntervalsApiClient,
   fromDate: Date,
   toDate: Date,
   options: FetchOptions
