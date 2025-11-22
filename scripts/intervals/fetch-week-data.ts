@@ -220,7 +220,7 @@ async function fetchWeekData(): Promise<void> {
   const mondayStr = formatDate(monday);
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
 
-  console.log(`📅 Fetching data for week: ${formatDate(weekStart)} to ${formatDate(weekEnd)}`);
+  console.log(`📅 Fetching data for week: ${weekStart} to ${weekEnd}`);
   console.log(`   (Monday: ${mondayStr})\n`);
 
   // Check if data already exists
@@ -274,7 +274,7 @@ async function fetchWeekData(): Promise<void> {
     // Summary
     console.log('\n✅ Week data fetch complete!\n');
     console.log('📊 Summary:');
-    console.log(`   Week: ${formatDate(weekStart)} to ${formatDate(weekEnd)}`);
+    console.log(`   Week: ${weekStart} to ${weekEnd}`);
     console.log(`   Wellness records: ${wellness.length} days`);
     console.log(`   Activities: ${activities.length} sessions`);
 
