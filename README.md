@@ -159,6 +159,108 @@ See `scripts/scrapers/README.md` for detailed documentation.
 
 ---
 
+## intervals.icu Integration
+
+The system includes comprehensive integration with intervals.icu for automated wellness and training data analysis.
+
+### Why intervals.icu?
+intervals.icu is a powerful training platform that tracks:
+- **Wellness metrics**: HRV, resting HR, sleep, readiness, subjective scores
+- **Training data**: Activities, power, heart rate, pace, training load (TSS)
+- **Fitness metrics**: CTL (fitness), ATL (fatigue), TSB (form)
+
+### What You Get
+
+**Automated Data Fetching**
+- Fetch wellness and activity data for any week or date range
+- Automatic retry with exponential backoff for reliability
+- Rate limiting to respect API constraints
+- Smart caching to avoid redundant fetches
+
+**Comprehensive Analysis**
+- **Wellness Summaries**: HRV trends, sleep patterns, readiness insights
+- **Training Summaries**: Load distribution, intensity analysis, discipline breakdowns
+- **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
+- **Recovery Analysis**: Coming in Phase 5
+
+### Quick Start
+
+**1. Configure intervals.icu**
+```bash
+cp config/intervals.json.template config/intervals.json
+# Edit config/intervals.json with your API key and athlete ID
+```
+
+**2. Fetch Week Data**
+```bash
+# Current week
+npm run intervals:fetch
+
+# Specific week (any day in that week)
+npm run intervals:fetch -- --date 2025-11-18
+
+# Last week
+npm run intervals:fetch -- --week last
+
+# Date range (week by week)
+npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
+```
+
+**3. Analyze Week Data**
+```bash
+# Current week
+npm run intervals:analyze
+
+# Specific week
+npm run intervals:analyze -- --date 2025-11-18
+
+# Last week
+npm run intervals:analyze -- --week last
+```
+
+### What Gets Analyzed
+
+**Wellness Summary**
+- Average HRV (rMSSD, SDNN) with trend detection
+- Resting and sleeping heart rate patterns
+- Sleep quantity and quality metrics
+- Subjective metrics (soreness, fatigue, stress, mood, motivation)
+- Missing data identification
+
+**Training Summary**
+- Total training load (TSS), hours, and distance
+- Breakdown by discipline (Ride, Run, Swim, WeightTraining)
+- Intensity distribution (low/moderate/high)
+- Power metrics (avg watts, normalized power, intensity factor)
+- Heart rate and pace analysis
+- Rest, easy, and hard day counts
+
+**Fitness Metrics**
+- **CTL (Chronic Training Load)**: 42-day fitness trend
+- **ATL (Acute Training Load)**: 7-day fatigue level
+- **TSB (Training Stress Balance)**: Form/freshness indicator
+
+### Data Files
+
+Data is saved to:
+```
+data/health/wellness/YYYY-MM-DD_wellness.json
+data/training/analysis/YYYY-MM-DD_activities.json
+data/training/analysis/YYYY-MM-DD_weekly-analysis.json
+```
+
+### Implementation Phases
+
+✅ **Phase 1**: API Client & Authentication
+✅ **Phase 2**: Core Data Models & Interfaces
+✅ **Phase 3**: Data Fetching with Date Range Support
+✅ **Phase 4**: Data Analysis & Aggregation (wellness, training, fitness)
+🔄 **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
+📋 **Phase 6**: Plan vs Actual Comparison
+📋 **Phase 7**: Report Generation
+
+---
+
 ## System Architecture
 
 ```

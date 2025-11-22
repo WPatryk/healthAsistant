@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { calculateMondayDate, saveWellnessData, saveActivitiesData } from '../fetch-week-data.js';
-import { formatDate, getMondayOfWeek } from '../../utils/date-helpers.js';
+import { formatDate } from '../../utils/date-helpers.js';
 import type { WellnessData, ActivityData } from '../../interfaces/intervals-types.js';
 import * as fs from 'fs';
 
@@ -96,6 +96,8 @@ describe('fetch-week-data', () => {
     const mockWellness: WellnessData[] = [
       {
         id: '2025-11-17',
+        athlete_id: 'test-athlete-123',
+        date: '2025-11-17',
         restingHR: 45,
         hrv: 65,
         weight: 70.5,
@@ -104,6 +106,8 @@ describe('fetch-week-data', () => {
       },
       {
         id: '2025-11-18',
+        athlete_id: 'test-athlete-123',
+        date: '2025-11-18',
         restingHR: 46,
         hrv: 63,
         weight: 70.3,
@@ -175,6 +179,7 @@ describe('fetch-week-data', () => {
     const mockActivities: ActivityData[] = [
       {
         id: 'activity-1',
+        athlete_id: 'test-athlete-123',
         type: 'Run',
         name: 'Morning Run',
         start_date_local: '2025-11-17T07:00:00',
@@ -184,6 +189,7 @@ describe('fetch-week-data', () => {
       },
       {
         id: 'activity-2',
+        athlete_id: 'test-athlete-123',
         type: 'Bike',
         name: 'Bike Ride',
         start_date_local: '2025-11-18T08:00:00',
@@ -266,7 +272,7 @@ describe('fetch-week-data', () => {
   describe('file operations', () => {
     it('should create nested directories recursively', () => {
       const mockWellness: WellnessData[] = [
-        { id: '2025-11-17', restingHR: 45 },
+        { id: '2025-11-17', athlete_id: 'test-athlete-123', date: '2025-11-17', restingHR: 45 },
       ];
 
       saveWellnessData(mockWellness, '2025-11-17', 'deep/nested/custom/dir');
@@ -275,10 +281,11 @@ describe('fetch-week-data', () => {
     });
 
     it('should handle both wellness and activities in same session', () => {
-      const mockWellness: WellnessData[] = [{ id: '2025-11-17', restingHR: 45 }];
+      const mockWellness: WellnessData[] = [{ id: '2025-11-17', athlete_id: 'test-athlete-123', date: '2025-11-17', restingHR: 45 }];
       const mockActivities: ActivityData[] = [
         {
           id: 'act-1',
+          athlete_id: 'test-athlete-123',
           type: 'Run',
           name: 'Run',
           start_date_local: '2025-11-17T07:00:00',

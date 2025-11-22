@@ -77,6 +77,8 @@ describe('IntervalsApiClient', () => {
       const mockWellness: WellnessData[] = [
         {
           id: '2025-11-20',
+          athlete_id: 'test-athlete-123',
+          date: '2025-11-20',
           restingHR: 45,
           hrv: 65,
           weight: 70.5,
@@ -85,6 +87,8 @@ describe('IntervalsApiClient', () => {
         },
         {
           id: '2025-11-21',
+          athlete_id: 'test-athlete-123',
+          date: '2025-11-21',
           restingHR: 46,
           hrv: 63,
           weight: 70.3,
@@ -139,6 +143,8 @@ describe('IntervalsApiClient', () => {
     it('should fetch wellness data for specific date', async () => {
       const mockWellness: WellnessData = {
         id: '2025-11-20',
+        athlete_id: 'test-athlete-123',
+        date: '2025-11-20',
         restingHR: 45,
         hrv: 65,
         weight: 70.5,
@@ -194,6 +200,8 @@ describe('IntervalsApiClient', () => {
 
       const mockResponse: WellnessData = {
         id: '2025-11-20',
+        athlete_id: 'test-athlete-123',
+        date: '2025-11-20',
         restingHR: 46,
         hrv: 64,
         weight: 70.5,
@@ -237,6 +245,7 @@ describe('IntervalsApiClient', () => {
       const mockActivities: ActivityData[] = [
         {
           id: 'activity-1',
+          athlete_id: 'test-athlete-123',
           type: 'Run',
           name: 'Morning Run',
           start_date_local: '2025-11-20T07:00:00',
@@ -246,6 +255,7 @@ describe('IntervalsApiClient', () => {
         },
         {
           id: 'activity-2',
+          athlete_id: 'test-athlete-123',
           type: 'Bike',
           name: 'Bike Ride',
           start_date_local: '2025-11-21T08:00:00',
@@ -274,6 +284,7 @@ describe('IntervalsApiClient', () => {
     it('should fetch single activity by ID', async () => {
       const mockActivity: ActivityData = {
         id: 'activity-1',
+        athlete_id: 'test-athlete-123',
         type: 'Run',
         name: 'Morning Run',
         start_date_local: '2025-11-20T07:00:00',
@@ -301,6 +312,7 @@ describe('IntervalsApiClient', () => {
     it('should fetch activity with streams parameter', async () => {
       const mockActivity: ActivityData = {
         id: 'activity-1',
+        athlete_id: 'test-athlete-123',
         type: 'Run',
         name: 'Morning Run',
         start_date_local: '2025-11-20T07:00:00',
@@ -330,6 +342,7 @@ describe('IntervalsApiClient', () => {
       const mockEvents: EventData[] = [
         {
           id: 'event-1',
+          athlete_id: 'test-athlete-123',
           start_date_local: '2025-11-20',
           category: 'WORKOUT',
           name: 'Interval Training',
@@ -337,6 +350,7 @@ describe('IntervalsApiClient', () => {
         },
         {
           id: 'event-2',
+          athlete_id: 'test-athlete-123',
           start_date_local: '2025-11-22',
           category: 'WORKOUT',
           name: 'Long Run',
@@ -362,13 +376,14 @@ describe('IntervalsApiClient', () => {
   describe('getWeekData', () => {
     it('should fetch wellness and activities in parallel', async () => {
       const mockWellness: WellnessData[] = [
-        { id: '2025-11-18', restingHR: 45 },
-        { id: '2025-11-19', restingHR: 46 },
+        { id: '2025-11-18', athlete_id: 'test-athlete-123', date: '2025-11-18', restingHR: 45 },
+        { id: '2025-11-19', athlete_id: 'test-athlete-123', date: '2025-11-19', restingHR: 46 },
       ];
 
       const mockActivities: ActivityData[] = [
         {
           id: 'activity-1',
+          athlete_id: 'test-athlete-123',
           type: 'Run',
           name: 'Run',
           start_date_local: '2025-11-18T07:00:00',
@@ -417,10 +432,9 @@ describe('IntervalsApiClient', () => {
       const mockAthlete: AthleteData = {
         id: 'test-athlete-id',
         name: 'Test Athlete',
-        athlete_id: 12345,
+        created: '2025-01-01T00:00:00Z',
         ctl: 85.5,
         atl: 65.2,
-        rampRate: 5.0,
       };
 
       mockFetch.mockResolvedValueOnce({
@@ -454,7 +468,7 @@ describe('IntervalsApiClient', () => {
       const mockAthlete: AthleteData = {
         id: 'test-athlete-id',
         name: 'Test Athlete',
-        athlete_id: 12345,
+        created: '2025-01-01T00:00:00Z',
       };
 
       mockFetch.mockResolvedValueOnce({

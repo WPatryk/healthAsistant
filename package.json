@@ -8,6 +8,7 @@
     "inspect": "tsx scripts/scrapers/inspect-trainingpeaks.ts",
     "test-setup": "tsx scripts/test-setup.ts",
     "intervals:fetch": "tsx scripts/intervals/fetch-week-data.ts",
+    "intervals:analyze": "tsx scripts/intervals/analyze-week.ts",
     "build": "tsc",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
