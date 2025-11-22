@@ -13,7 +13,8 @@
  */
 
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { createClientFromConfig } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
@@ -336,12 +337,20 @@ async function fetchWeekData(): Promise<void> {
 }
 
 // Run if called directly
+// Properly detect main module on both Windows and Unix systems
 console.log('[DEBUG] Module loaded - checking if main module...');
 console.log('[DEBUG] import.meta.url:', import.meta.url);
 console.log('[DEBUG] process.argv[1]:', process.argv[1]);
-console.log('[DEBUG] Comparison result:', import.meta.url === `file://${process.argv[1]}`);
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const currentFile = resolve(fileURLToPath(import.meta.url));
+const argvFile = process.argv[1] ? resolve(process.argv[1]) : null;
+const isMainModule = argvFile && currentFile === argvFile;
+
+console.log('[DEBUG] currentFile (normalized):', currentFile);
+console.log('[DEBUG] argvFile (normalized):', argvFile);
+console.log('[DEBUG] isMainModule:', isMainModule);
+
+if (isMainModule) {
   console.log('[DEBUG] Main module detected, starting execution...');
   fetchWeekData().catch((error) => {
     console.error('[DEBUG] Unhandled error in catch block');
