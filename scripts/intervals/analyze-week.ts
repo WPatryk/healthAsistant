@@ -19,6 +19,7 @@ import { getMondayOfWeek, formatDate, getWeekRange, addDays } from '../utils/dat
 import { analyzeWellness, loadWellnessData } from './analyze-wellness.js';
 import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
+import { analyzeRecovery } from './analyze-recovery.js';
 import type { RecoveryAnalysis } from '../interfaces/intervals-types.js';
 
 /**
@@ -96,28 +97,6 @@ function calculateMondayDate(options: AnalyzeOptions): Date {
 }
 
 /**
- * Create basic recovery analysis (Phase 5 will enhance this)
- */
-function createBasicRecoveryAnalysis(): RecoveryAnalysis {
-  return {
-    overall_status: 'recovering',
-    hrv_status: 'moderate',
-    sleep_status: 'moderate',
-    readiness_status: 'moderate',
-    hrv_vs_load_correlation: 0,
-    sleep_vs_performance_correlation: 0,
-    red_flags: [],
-    recommendations: ['Phase 5: Recovery analysis will be implemented next'],
-    insights: {
-      hrv_insight: 'Analysis pending',
-      sleep_insight: 'Analysis pending',
-      load_insight: 'Analysis pending',
-      subjective_insight: 'Analysis pending',
-    },
-  };
-}
-
-/**
  * Main analyze function
  */
 async function analyzeWeek(): Promise<void> {
@@ -185,8 +164,14 @@ async function analyzeWeek(): Promise<void> {
     console.log(`  • Activities: ${trainingSummary.activities_count}`);
     console.log(`  • Rest Days: ${trainingSummary.rest_days}\n`);
 
-    // Create recovery analysis (basic for now)
-    const recoveryAnalysis = createBasicRecoveryAnalysis();
+    // Analyze recovery
+    console.log('⚡ Analyzing recovery status...');
+    const recoveryAnalysis = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, ctl, atl, tsb);
+    console.log(`✓ Recovery analysis complete`);
+    console.log(`  • Overall Status: ${recoveryAnalysis.overall_status}`);
+    console.log(`  • HRV Status: ${recoveryAnalysis.hrv_status}`);
+    console.log(`  • Sleep Status: ${recoveryAnalysis.sleep_status}`);
+    console.log(`  • Red Flags: ${recoveryAnalysis.red_flags.length}\n`);
 
     // Determine athlete ID
     const athleteId = wellnessData[0]?.athlete_id || activitiesData[0]?.athlete_id || 'unknown';

@@ -184,7 +184,7 @@ intervals.icu is a powerful training platform that tracks:
 - **Wellness Summaries**: HRV trends, sleep patterns, readiness insights
 - **Training Summaries**: Load distribution, intensity analysis, discipline breakdowns
 - **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
-- **Recovery Analysis**: Coming in Phase 5
+- **Recovery Analysis**: HRV vs load correlation, red flag detection, recovery recommendations
 
 **AI-Powered Insights**
 - **Training Analyst Agent**: Expert interpretation of your data
@@ -401,7 +401,7 @@ All insights are saved locally in `data/training/analysis/` (gitignored for priv
 ✅ **Phase 2**: Core Data Models & Interfaces
 ✅ **Phase 3**: Data Fetching with Date Range Support
 ✅ **Phase 4**: Data Analysis & Aggregation (wellness, training, fitness)
-🔄 **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
+✅ **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
 📋 **Phase 6**: Plan vs Actual Comparison
 📋 **Phase 7**: Report Generation
 
