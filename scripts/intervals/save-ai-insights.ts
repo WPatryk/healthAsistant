@@ -6,8 +6,8 @@
  */
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
-import type { AIInsights, MarkdownReport } from '../interfaces/ai-insights-types.js';
+import { join } from 'path';
+import type { AIInsights } from '../interfaces/ai-insights-types.js';
 
 /**
  * Save AI insights in both JSON and Markdown formats
@@ -338,14 +338,14 @@ function formatComparisons(comparisons: any): string {
 - **Trend:** ${formatStatus(multi.trend)}
 
 #### Key Observations
-${multi.key_observations.map((obs) => `- ${obs}`).join('\n')}
+${multi.key_observations.map((obs: string) => `- ${obs}`).join('\n')}
 
 `;
   }
 
   if (comparisons.patterns_detected && comparisons.patterns_detected.length > 0) {
     section += `### Patterns Detected
-${comparisons.patterns_detected.map((pattern) => `- ${pattern}`).join('\n')}
+${comparisons.patterns_detected.map((pattern: string) => `- ${pattern}`).join('\n')}
 
 `;
   }
@@ -369,19 +369,24 @@ ${comparisons.patterns_detected.map((pattern) => `- ${pattern}`).join('\n')}
   return section;
 }
 
-function formatFollowUp(followUp: any): string {
+function formatFollowUp(followUp: {
+  check_in_date: string;
+  success_criteria: string[];
+  metrics_to_monitor: string[];
+  escalation_triggers: string[];
+}): string {
   return `## 📅 Follow-Up Plan
 
 **Next Check-In:** ${followUp.check_in_date}
 
 ### Success Criteria
-${followUp.success_criteria.map((criterion) => `- ${criterion}`).join('\n')}
+${followUp.success_criteria.map((criterion: string) => `- ${criterion}`).join('\n')}
 
 ### Metrics to Monitor
-${followUp.metrics_to_monitor.map((metric) => `- ${metric}`).join('\n')}
+${followUp.metrics_to_monitor.map((metric: string) => `- ${metric}`).join('\n')}
 
 ### Escalation Triggers
-${followUp.escalation_triggers.map((trigger) => `- ${trigger}`).join('\n')}
+${followUp.escalation_triggers.map((trigger: string) => `- ${trigger}`).join('\n')}
 
 `;
 }

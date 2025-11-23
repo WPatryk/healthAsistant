@@ -10,7 +10,6 @@
 
 import type {
   WellnessData,
-  ActivityData,
   WellnessSummary,
   TrainingSummary,
   RecoveryAnalysis,
@@ -23,8 +22,8 @@ export function analyzeRecovery(
   wellnessData: WellnessData[],
   wellnessSummary: WellnessSummary,
   trainingSummary: TrainingSummary,
-  ctl: number,
-  atl: number,
+  _ctl: number,
+  _atl: number,
   tsb: number
 ): RecoveryAnalysis {
   // Calculate correlations
@@ -106,7 +105,6 @@ function calculateHRVLoadCorrelation(wellnessData: WellnessData[], totalLoad: nu
   // For weekly analysis, we correlate HRV trend with total load
   // Calculate if HRV is declining (negative correlation expected with high load)
   const hrvTrend = calculateTrend(hrvValues);
-  const loadNormalized = totalLoad / 100; // Normalize to 0-10 range approximately
 
   // Simple correlation: if load is high and HRV declining, that's expected (negative correlation)
   // If load is low and HRV increasing, that's good recovery
@@ -308,7 +306,7 @@ function detectRedFlags(
   }
 
   // Load spike red flag
-  if (trainingSummary.load_change_from_previous_week > 30) {
+  if (trainingSummary.load_change_from_previous_week != null && trainingSummary.load_change_from_previous_week > 30) {
     flags.push(`Excessive load increase: ${trainingSummary.load_change_from_previous_week}% spike from previous week`);
   }
 
@@ -524,6 +522,9 @@ function generateRecoveryInsights(
   const avgMood = wellnessSummary.avg_mood ?? 0;
   const avgStress = wellnessSummary.avg_stress ?? 0;
 
+  // Check for lifestyle context flags
+  const contextSummary = detectLifestyleContext(wellnessData);
+
   const subjectiveInsight = `Subjective markers: Fatigue ${avgFatigue.toFixed(1)}/10, Soreness ${avgSoreness.toFixed(
     1
   )}/10, Mood ${avgMood.toFixed(1)}/10, Stress ${avgStress.toFixed(1)}/10. ${
@@ -536,7 +537,7 @@ function generateRecoveryInsights(
     avgMood < 5 || avgStress > 6
       ? 'Low mood or high stress can impair recovery - consider mental recovery strategies'
       : 'Mood and stress levels are well-managed'
-  }.`;
+  }.${contextSummary ? ` LIFESTYLE CONTEXT: ${contextSummary}` : ''}`;
 
   return {
     hrv_insight: hrvInsight,
@@ -544,4 +545,46 @@ function generateRecoveryInsights(
     load_insight: loadInsight,
     subjective_insight: subjectiveInsight,
   };
+}
+
+/**
+ * Detect and summarize lifestyle context flags
+ */
+function detectLifestyleContext(wellnessData: WellnessData[]): string {
+  const contextDays: string[] = [];
+  const contextTypes = new Set<string>();
+
+  for (const day of wellnessData) {
+    if (!day.context_flags) continue;
+
+    const flags = day.context_flags;
+    const activeFlags: string[] = [];
+
+    if (flags.alcohol) activeFlags.push('alcohol');
+    if (flags.social_event) activeFlags.push('social event');
+    if (flags.work_stress) activeFlags.push('work stress');
+    if (flags.illness_symptoms) activeFlags.push('illness');
+    if (flags.travel) activeFlags.push('travel');
+    if (flags.caffeine_late) activeFlags.push('late caffeine');
+    if (flags.poor_nutrition) activeFlags.push('poor nutrition');
+    if (flags.environmental) activeFlags.push('environmental stress');
+    if (flags.medication) activeFlags.push('medication');
+    if (flags.injury_pain) activeFlags.push('injury/pain');
+
+    if (activeFlags.length > 0) {
+      contextDays.push(`${day.date} (${activeFlags.join(', ')})`);
+      activeFlags.forEach((flag) => contextTypes.add(flag));
+    }
+
+    // Also check for context_notes
+    if (day.context_notes) {
+      contextDays.push(`${day.date}: "${day.context_notes}"`);
+    }
+  }
+
+  if (contextDays.length === 0) {
+    return '';
+  }
+
+  return `Lifestyle factors detected on ${contextDays.length} day(s): ${contextDays.join('; ')}. Consider these factors when interpreting recovery metrics.`;
 }

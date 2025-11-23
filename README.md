@@ -329,7 +329,63 @@ data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics
 ```
 data/training/analysis/YYYY-MM-DD_ai-insights.json      # Structured analysis (machine-readable)
 data/training/analysis/YYYY-MM-DD_weekly-report.md      # Human-readable report
+data/training/analysis/YYYY-MM-DD_recovery-summary.md   # Quick recovery summary (auto-generated)
 ```
+
+### Recovery Summary (Auto-Generated)
+
+Every weekly analysis automatically generates a quick recovery summary markdown file (`YYYY-MM-DD_recovery-summary.md`) providing at-a-glance recovery status:
+
+**Includes:**
+- Overall recovery status with emoji indicator (🟢🟡🟠🔴)
+- Quick stats (HRV, sleep, readiness)
+- Red flags list
+- Top 3-4 key recommendations
+- Correlations (HRV vs load, sleep vs performance)
+- Fitness metrics (CTL, ATL, TSB)
+
+**Perfect for:**
+- Quick morning check before deciding on today's workout
+- Weekly review without full AI analysis
+- Sharing with coaches or training partners
+- Historical tracking of recovery patterns
+
+### Context-Aware Recovery Analysis
+
+The system now supports **lifestyle context tracking** to distinguish training-induced fatigue from lifestyle factors:
+
+**Lifestyle Context Flags:**
+Track factors that impact recovery outside of training:
+- Alcohol consumption
+- Late nights / social events / parties
+- Elevated work or personal stress
+- Illness symptoms (cold, flu, etc.)
+- Travel, jet lag, time zone changes
+- Late caffeine consumption (after 2 PM)
+- Poor nutrition (off nutrition plan)
+- Environmental stress (heat, cold, altitude, pollution)
+- New medications or changes
+- Non-training related pain or injury
+
+**How It Works:**
+1. **Wellness Data with Context**: Each daily wellness record can include `context_flags` and `context_notes`
+2. **Automated Detection**: Recovery analysis detects and reports lifestyle factors
+3. **AI Interpretation**: Training Analyst distinguishes:
+   - **Training-induced fatigue**: Poor metrics + high load + no context = overtraining risk
+   - **Lifestyle-induced**: Poor metrics + context flags (alcohol, social event) = expected, faster recovery
+   - **Mixed**: Poor metrics + moderate load + context flags = compounded stress, extra recovery needed
+   - **Illness**: Poor metrics + illness symptoms = immediate rest recommended
+
+**Contextual Questioning:**
+When poor metrics are detected (low HRV, poor sleep) and context is missing, the Training Analyst asks clarifying questions:
+- "Your HRV dropped to 42ms on Thursday. Were there any lifestyle factors that might explain this?"
+- Prompts for specific context to provide accurate recovery recommendations
+
+**Benefits:**
+- More accurate recovery recommendations
+- Avoids unnecessary training cutbacks for lifestyle-induced fatigue
+- Identifies patterns (e.g., poor sleep always after social events)
+- Personalized insights based on your complete life context
 
 ### Historical Comparison & Insights
 

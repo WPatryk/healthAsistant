@@ -64,6 +64,21 @@ export interface WellnessData {
   menstrualPhase?: string;
   menstrualPhasePredicted?: string;
 
+  // Lifestyle Context (for accurate recovery analysis)
+  context_flags?: {
+    alcohol?: boolean; // Alcohol consumption
+    social_event?: boolean; // Late night / party / social activity
+    work_stress?: boolean; // Elevated work or personal stress
+    illness_symptoms?: boolean; // Cold, flu, or other illness symptoms
+    travel?: boolean; // Travel, jet lag, time zone changes
+    caffeine_late?: boolean; // Caffeine consumption after 2 PM
+    poor_nutrition?: boolean; // Significantly off nutrition plan
+    environmental?: boolean; // Extreme heat, cold, altitude, pollution
+    medication?: boolean; // New medication or changes
+    injury_pain?: boolean; // Non-training related pain or injury
+  };
+  context_notes?: string; // Free-form notes about context (e.g., "Wedding, 3 drinks, bed at 2am")
+
   // Custom fields (user-defined wellness metrics)
   // Using Record type for better type safety than 'any'
   customFields?: Record<string, string | number | boolean | null>;

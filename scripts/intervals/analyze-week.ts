@@ -20,7 +20,7 @@ import { analyzeWellness, loadWellnessData } from './analyze-wellness.js';
 import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
-import type { RecoveryAnalysis } from '../interfaces/intervals-types.js';
+import { generateRecoverySummary } from './generate-recovery-summary.js';
 
 /**
  * CLI Options
@@ -198,6 +198,19 @@ async function analyzeWeek(): Promise<void> {
     console.log('💾 Saving weekly analysis...');
     writeFileSync(analysisPath, JSON.stringify(weeklyAnalysis, null, 2), 'utf-8');
     console.log(`✓ Saved to: ${analysisPath}\n`);
+
+    // Generate recovery summary
+    console.log('📄 Generating recovery summary...');
+    const recoverySummaryPath = generateRecoverySummary(
+      recoveryAnalysis,
+      wellnessSummary,
+      trainingSummary,
+      ctl,
+      atl,
+      tsb,
+      { weekStart: mondayStr, outputDir: activitiesDir }
+    );
+    console.log(`✓ Saved to: ${recoverySummaryPath}\n`);
 
     // Summary
     console.log('✅ Weekly analysis complete!\n');

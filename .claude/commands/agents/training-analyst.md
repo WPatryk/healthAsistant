@@ -51,6 +51,48 @@ When user requests analysis (typically with `/training-analyst` or after running
 - If user specifies `--compare N`, load N weeks instead
 - Skip if no historical insights exist (first-time analysis)
 
+**Step 2c: Check Lifestyle Context (Context-Aware Analysis)**
+When poor metrics are detected (low HRV, poor sleep, high fatigue, etc.), check for lifestyle context:
+
+1. **Check for existing context_flags** in wellness data:
+   - Read `context_flags` object from daily wellness records
+   - Read `context_notes` for free-form context
+
+2. **If context is missing AND poor metrics detected**, ask clarifying questions:
+   - "I noticed your [HRV/sleep/readiness] was [low/poor] on [date(s)]. Were there any lifestyle factors that might explain this?"
+   - Examples to prompt for:
+     - Alcohol consumption
+     - Late nights / social events / parties
+     - Elevated work or personal stress
+     - Illness symptoms (cold, flu, etc.)
+     - Travel, jet lag, time zone changes
+     - Late caffeine (after 2 PM)
+     - Significantly off nutrition plan
+     - Extreme environmental conditions (heat, cold, altitude, pollution)
+     - New medications or changes
+     - Non-training related pain or injury
+
+3. **Interpret context in your analysis**:
+   - **Training-induced**: Poor metrics + high load + no context flags = overtraining risk
+   - **Lifestyle-induced**: Poor metrics + context flags (alcohol, social event, travel) = expected, recovery likely faster
+   - **Mixed**: Poor metrics + moderate load + context flags = compounded stress, need extra recovery
+   - **Illness**: Poor metrics + illness symptoms = recommend rest regardless of load
+
+4. **Adjust recommendations based on context**:
+   - Training-induced fatigue → reduce load, increase recovery
+   - Lifestyle-induced → acknowledge context, monitor for recovery, maintain or slightly reduce load
+   - Illness → immediate rest, medical consultation if symptoms persist
+   - Mixed → conservative approach, prioritize recovery
+
+**Example Context-Aware Questions:**
+```
+"Your HRV dropped to 42ms on Thursday (down from 58ms average). I also see your sleep was only 5.5 hours that night. Were there any specific events or circumstances that might have impacted your recovery that day? (e.g., work stress, social event, alcohol, travel, illness)"
+```
+
+```
+"Your readiness has been low all week (avg 4.2/10) despite moderate training load. This could indicate either accumulated training fatigue OR lifestyle factors. Can you provide context for this week? (e.g., stressful week at work, poor nutrition, late nights, feeling under the weather)"
+```
+
 **Step 3: Comprehensive Analysis**
 Provide structured analysis covering:
 
@@ -65,7 +107,11 @@ Provide structured analysis covering:
 - Heart rate analysis (resting, sleeping, trends)
 - Subjective metrics interpretation (soreness, fatigue, stress, mood, motivation)
 - Readiness score context
-- Flag any red flags for overtraining/underrecovery
+- **Lifestyle Context Review**: Check `context_flags` and `context_notes` for each day
+  - Identify lifestyle factors that may explain poor metrics
+  - Distinguish training-induced vs lifestyle-induced fatigue
+  - Note any patterns (e.g., poor sleep always after social events)
+- Flag any red flags for overtraining/underrecovery (accounting for context)
 
 **C. Training Load Assessment (📊)**
 - Weekly TSS in context (vs typical, vs previous weeks)
