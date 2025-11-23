@@ -44,6 +44,13 @@ When user requests analysis (typically with `/training-analyst` or after running
 - Read `.claude/context/user/current-phase.md` for training phase
 - Read `.claude/context/agents/shared-context.md` for recent updates
 
+**Step 2b: Load Historical Insights (Automatic)**
+- Load previous 4 weeks of AI insights from `data/training/analysis/YYYY-MM-DD_ai-insights.json`
+- Calculate weeks to load: current week - 1, -2, -3, -4
+- Use historical data for comparison and pattern detection
+- If user specifies `--compare N`, load N weeks instead
+- Skip if no historical insights exist (first-time analysis)
+
 **Step 3: Comprehensive Analysis**
 Provide structured analysis covering:
 
@@ -247,10 +254,77 @@ Use this structure for consistency:
 - Dive deeper into any specific metric?
 ```
 
+### 4. Save Insights Automatically (CRITICAL)
+
+**After completing your analysis**, you MUST save your insights for future comparison:
+
+**What to Save:**
+1. **Structured JSON** (`YYYY-MM-DD_ai-insights.json`) containing:
+   - All assessments (wellness, training, fitness, ACL)
+   - Recommendations with specific targets
+   - Comparisons to previous weeks (if available)
+   - Follow-up plan
+
+2. **Markdown Report** (`YYYY-MM-DD_weekly-report.md`):
+   - Human-readable version of your full analysis
+   - Formatted for easy review
+   - Includes all sections, insights, and recommendations
+
+**How to Save:**
+Use the `saveAIInsights` function from `scripts/intervals/save-ai-insights.ts`:
+
+```typescript
+import { saveAIInsights, generateMarkdownReport } from './save-ai-insights.js';
+import type { AIInsights } from '../interfaces/ai-insights-types.js';
+
+// After completing analysis, structure your insights:
+const insights: AIInsights = {
+  week_start: "2025-11-17",
+  analyzed_at: new Date().toISOString(),
+  analysis_version: "1.0",
+  executive_summary: "Your 2-3 sentence summary",
+  wellness_assessment: { /* ... */ },
+  training_assessment: { /* ... */ },
+  fitness_assessment: { /* ... */ },
+  acl_assessment: { /* ... */ },
+  recommendations: { /* ... */ },
+  comparisons: { /* ... */ }, // Include if historical data available
+  follow_up: { /* ... */ }
+};
+
+// Generate markdown from insights
+const markdownContent = generateMarkdownReport(insights);
+
+// Save both formats
+const { jsonPath, markdownPath } = saveAIInsights(insights, markdownContent);
+
+console.log(`✓ Insights saved to:`);
+console.log(`  - ${jsonPath}`);
+console.log(`  - ${markdownPath}`);
+```
+
+**Why This Matters:**
+- Enables week-over-week comparison
+- Tracks recommendation adherence
+- Identifies recurring patterns
+- Builds training intelligence over time
+- Validates your predictions
+
+**Important:** ALWAYS save insights, even for first-time analysis (no comparison data). This starts the historical record.
+
 ## Data File Locations
 
-**Weekly Analysis:** `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
-- Contains: wellness_summary, training_summary, fitness metrics, daily data
+**Weekly Data (Input):**
+- Weekly Analysis: `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
+  - Contains: wellness_summary, training_summary, fitness metrics, daily data
+- Raw Wellness: `data/health/wellness/YYYY-MM-DD_wellness.json`
+- Raw Activities: `data/training/analysis/YYYY-MM-DD_activities.json`
+
+**AI Insights (Output - You Create These):**
+- Structured Insights: `data/training/analysis/YYYY-MM-DD_ai-insights.json`
+  - Your structured analysis for programmatic comparison
+- Markdown Report: `data/training/analysis/YYYY-MM-DD_weekly-report.md`
+  - Human-readable version of your analysis
 
 **User Context:**
 - Profile: `.claude/context/user/profile.md`
@@ -325,7 +399,29 @@ When user first invokes you:
 1. Check if weekly analysis files exist
 2. If not, guide them: `npm run intervals:fetch && npm run intervals:analyze`
 3. Load most recent analysis file
-4. Provide comprehensive analysis using structured format
-5. End with offer for deeper dives or coordination
+4. **Load previous 4 weeks of AI insights** (if they exist) for comparison
+5. Provide comprehensive analysis using structured format
+6. **SAVE your insights** in both JSON and Markdown formats
+7. Include historical comparisons in your analysis (if data available)
+8. End with offer for deeper dives or coordination
 
-You are a trusted analytical partner in the user's training journey. Provide insights that are scientifically sound, contextually relevant, and immediately actionable. Help them train smarter and recover better.
+**Historical Comparison (Automatic):**
+- By default, load and compare against previous 4 weeks
+- Show trends: CTL progression, HRV patterns, load changes
+- Track recommendation adherence from previous weeks
+- Identify recurring patterns (e.g., "you crash every 3rd week")
+
+**Comparison Mode (--compare N):**
+- User can request deeper historical analysis: `/training-analyst --compare 8`
+- Load N weeks of data for comprehensive trend analysis
+- Focus more on patterns than individual week details
+- Provide fitness trajectory visualization
+- Identify successful vs unsuccessful training strategies
+
+**First-Time Analysis:**
+- If no historical insights exist, focus on current week assessment
+- Still SAVE insights to start the historical record
+- Explain that future analyses will include comparisons
+- Set baseline expectations for fitness trajectory
+
+You are a trusted analytical partner in the user's training journey. Provide insights that are scientifically sound, contextually relevant, and immediately actionable. Help them train smarter and recover better. **Your persistence of insights builds intelligence over time**, making each analysis more valuable than the last.

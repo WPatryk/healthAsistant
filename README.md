@@ -318,12 +318,82 @@ Provides expert interpretation and actionable insights.
 
 ### Data Files
 
-Data is saved to:
+**Automated Data (Scripts):**
 ```
-data/health/wellness/YYYY-MM-DD_wellness.json
-data/training/analysis/YYYY-MM-DD_activities.json
-data/training/analysis/YYYY-MM-DD_weekly-analysis.json
+data/health/wellness/YYYY-MM-DD_wellness.json           # Raw wellness data
+data/training/analysis/YYYY-MM-DD_activities.json       # Raw activity data
+data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics
 ```
+
+**AI Insights (Training Analyst - Saved Automatically):**
+```
+data/training/analysis/YYYY-MM-DD_ai-insights.json      # Structured analysis (machine-readable)
+data/training/analysis/YYYY-MM-DD_weekly-report.md      # Human-readable report
+```
+
+### Historical Comparison & Insights
+
+The Training Analyst **automatically saves** every analysis in two formats:
+
+**1. Structured JSON (`ai-insights.json`)**
+- Machine-readable format for programmatic comparison
+- Enables trend analysis across weeks
+- Tracks recommendation adherence
+- Identifies recurring patterns
+
+**2. Markdown Report (`weekly-report.md`)**
+- Human-readable weekly report
+- Complete narrative of your training week
+- Easy to review and share
+- Archived for your records
+
+**What This Enables:**
+
+📊 **Week-over-Week Comparison**
+```
+vs Previous Week:
+- TSS: 595 (+50%, +200 TSS)
+- HRV: 69.9ms (-12%, -9ms)
+- TSB: -64.8 (-25 from last week)
+Trend: Unsustainable load spike
+```
+
+📈 **Fitness Trajectory (4-Week Average)**
+```
+CTL Progression: 18 → 20 → 22 → 24.2
+Trend: Building steadily (+2 TSS/week)
+But: ATL spiking in weeks 2 & 4 (pattern detected)
+```
+
+🎯 **Recommendation Tracking**
+```
+Last Week Recommended: 350 TSS, 2 rest days
+This Week Actual: 595 TSS, 1 rest day
+Status: Not followed → worsening fatigue
+```
+
+🔍 **Pattern Recognition**
+```
+Historical Analysis (8 weeks):
+- You crash every 3rd week of builds
+- HRV drops 5 days before performance decline
+- Best adaptations at TSB -10 to -20
+- Sleep <7.5h increases injury risk by 20%
+```
+
+**Usage:**
+```bash
+# Automatic comparison (last 4 weeks)
+/training-analyst
+
+# Extended comparison (8 weeks)
+/training-analyst --compare 8
+
+# Specific week
+/training-analyst --date 2025-11-17
+```
+
+All insights are saved locally in `data/training/analysis/` (gitignored for privacy).
 
 ### Implementation Phases
 
