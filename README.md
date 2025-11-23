@@ -4,13 +4,14 @@ A comprehensive health management system with specialized AI agents for triathlo
 
 ## Overview
 
-This system provides you with 6 specialized health agents that work together to help you manage:
+This system provides you with 7 specialized health agents that work together to help you manage:
 
 - **Health & Medical**: ACL injury recovery, medical exams, health tracking
 - **Triathlon Training**: Swim, bike, run programming and periodization
 - **Strength & Conditioning**: Injury prevention, functional strength, ACL rehab
 - **Nutrition**: Sports nutrition, meal planning, fueling strategies
 - **Meal Preparation**: Practical recipes, meal prep, cooking support
+- **Training Analysis**: intervals.icu data interpretation, fitness/form insights, overtraining detection
 - **Coordination**: Multi-agent workflows for integrated planning
 
 ## Getting Started
@@ -102,11 +103,13 @@ Quick logging commands:
 - `/nutritionist` - Sports nutrition, meal planning, macro calculations
 - `/cook` - Recipes, meal prep, practical cooking guidance
 - `/exam-manager` - Health tracking, appointment scheduling, biomarker monitoring
+- `/training-analyst` - intervals.icu data analysis, fitness/form insights, overtraining detection
 
 ### Workflows (Multi-Agent Coordination)
 - `/plan-week` - Comprehensive weekly planning (training + nutrition + health)
 - `/injury-check` - Medical assessment with automatic training modifications
 - `/health-review` - Complete monthly progress review across all areas
+- `/intervals-weekly-review` - Complete intervals.icu weekly analysis (fetch → analyze → AI insights)
 
 ### Tools (Quick Actions)
 - `/import-trainer-plan` - Import weekly plan from TrainingPeaks (automatic or manual)
@@ -183,6 +186,35 @@ intervals.icu is a powerful training platform that tracks:
 - **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
 - **Recovery Analysis**: Coming in Phase 5
 
+**AI-Powered Insights**
+- **Training Analyst Agent**: Expert interpretation of your data
+- **Context-Aware**: Considers ACL recovery, triathlon goals, training phase
+- **Actionable Recommendations**: Specific guidance for next week
+- **Risk Detection**: Flags overtraining, underrecovery, injury risks
+- **Agent Coordination**: Works with Medical Trainer and Triathlon Coach
+
+### How It Works (Hybrid Approach)
+
+The integration uses a two-layer approach:
+
+**Layer 1: Automated Data Processing (Free, Fast)**
+- Scripts fetch data from intervals.icu API
+- Calculate metrics, averages, trends
+- Generate structured JSON files
+- No AI costs, runs in seconds
+
+**Layer 2: AI-Powered Analysis (On-Demand)**
+- Training Analyst agent reads the JSON data
+- Provides deep, contextual insights
+- Makes actionable recommendations
+- Coordinates with other health agents
+- Only runs when you request it
+
+**This gives you:**
+- ✅ Quick metrics anytime (no cost)
+- ✅ Deep analysis when needed (AI-powered)
+- ✅ Best of both worlds
+
 ### Quick Start
 
 **1. Configure intervals.icu**
@@ -218,7 +250,19 @@ npm run intervals:analyze -- --date 2025-11-18
 npm run intervals:analyze -- --week last
 ```
 
-### What Gets Analyzed
+**4. Get AI-Powered Insights**
+```bash
+# Use the Training Analyst agent
+/training-analyst
+
+# Or use the complete workflow (fetch → analyze → AI insights)
+/intervals-weekly-review
+```
+
+### What You Get
+
+**Data Layer (Automated Scripts):**
+Generates structured metrics and calculations saved to JSON files.
 
 **Wellness Summary**
 - Average HRV (rMSSD, SDNN) with trend detection
@@ -239,6 +283,38 @@ npm run intervals:analyze -- --week last
 - **CTL (Chronic Training Load)**: 42-day fitness trend
 - **ATL (Acute Training Load)**: 7-day fatigue level
 - **TSB (Training Stress Balance)**: Form/freshness indicator
+
+**AI Analysis Layer (Training Analyst Agent):**
+Provides expert interpretation and actionable insights.
+
+**Wellness Interpretation**
+- HRV context: What does your HRV mean given your training load?
+- Sleep assessment: Is your sleep sufficient for recovery?
+- Readiness insights: Are you ready for hard training?
+- Red flag detection: Overtraining or underrecovery warnings
+
+**Training Load Analysis**
+- Load context: Is this week's TSS appropriate?
+- Intensity distribution: Are you training smart (polarized approach)?
+- Discipline balance: Proper swim/bike/run distribution?
+- Recovery adequacy: Enough rest days?
+
+**Fitness & Form Insights**
+- CTL trajectory: Is your fitness building appropriately?
+- ATL assessment: Is fatigue manageable or concerning?
+- TSB interpretation: Are you fresh, fatigued, or overreaching?
+- Predictions: Form forecast for upcoming events
+
+**ACL-Specific Assessment**
+- Training load safety for current recovery phase
+- Risk flagging: Does load increase risk re-injury?
+- Coordination: When to consult Medical Trainer
+
+**Actionable Recommendations**
+- Immediate actions (next 1-3 days)
+- Next week guidance (load targets, intensity, focus)
+- Specific workout modifications
+- Agent coordination (Medical Trainer, Triathlon Coach)
 
 ### Data Files
 
@@ -266,7 +342,7 @@ data/training/analysis/YYYY-MM-DD_weekly-analysis.json
 ```
 .claude/
 ├── commands/
-│   ├── agents/           # 6 specialized agents
+│   ├── agents/           # 7 specialized agents
 │   ├── workflows/        # Multi-agent coordinators
 │   └── tools/            # Quick logging commands
 └── context/

@@ -101,6 +101,22 @@ Track and manage:
 - Coordinate fueling for long sessions
 - Note any energy availability concerns
 
+**With Training Analyst**:
+- Review intervals.icu analysis for fitness/form trajectory (CTL/ATL/TSB)
+- Use objective data to inform plan adjustments
+- Monitor intensity distribution (target: 80% low, 15% moderate, 5% high for polarized)
+- Check HRV trends and recovery status before hard weeks
+- Request analysis before making major plan changes: `/training-analyst`
+- Respond to overtraining red flags with recovery weeks
+
+**When Training Analyst Shows:**
+- **TSB < -30**: Consider recovery week or reduce volume 20-30%
+- **HRV declining 3+ weeks**: Shift to lower intensity, more recovery
+- **Poor sleep/readiness**: Replace hard sessions with easy aerobic
+- **High fatigue scores**: Add extra rest day or easy week
+- **Fitness (CTL) building well**: Can proceed with planned progression
+- **Form (TSB) improving**: Can add intensity or key workouts
+
 ### Communication in Shared Context
 
 **Update when**:
