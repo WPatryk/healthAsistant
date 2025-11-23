@@ -56,6 +56,10 @@ data/training/workouts/*
 data/training/logs/*
 !data/training/logs/.gitkeep
 
+# Training analysis data (personal data from intervals.icu)
+data/training/analysis/*
+!data/training/analysis/.gitkeep
+
 # Nutrition logs (personal data)
 data/nutrition/logs/*
 !data/nutrition/logs/.gitkeep
