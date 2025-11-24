@@ -327,11 +327,16 @@ data/training/analysis/YYYY-MM-DD_events.json           # Planned workouts (cale
 data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics + plan comparison
 ```
 
+**Auto-Generated Summaries (Created by `npm run intervals:analyze`):**
+```
+data/training/analysis/YYYY-MM-DD_recovery-summary.md         # Quick recovery summary
+data/training/analysis/YYYY-MM-DD_plan-comparison-summary.md  # Plan adherence summary
+```
+
 **AI Insights (Training Analyst - Saved Automatically):**
 ```
-data/training/analysis/YYYY-MM-DD_ai-insights.json      # Structured analysis (machine-readable)
-data/training/analysis/YYYY-MM-DD_weekly-report.md      # Human-readable report
-data/training/analysis/YYYY-MM-DD_recovery-summary.md   # Quick recovery summary (auto-generated)
+data/training/analysis/YYYY-MM-DD_ai-insights.json   # Structured analysis (machine-readable)
+data/training/analysis/YYYY-MM-DD_weekly-report.md   # Human-readable full report
 ```
 
 ### Recovery Summary (Auto-Generated)
@@ -351,6 +356,28 @@ Every weekly analysis automatically generates a quick recovery summary markdown 
 - Weekly review without full AI analysis
 - Sharing with coaches or training partners
 - Historical tracking of recovery patterns
+
+### Plan Comparison Summary (Auto-Generated)
+
+Every weekly analysis automatically generates a plan vs actual comparison summary (`YYYY-MM-DD_plan-comparison-summary.md`) when planned workouts exist:
+
+**Includes:**
+- Adherence scorecard with color-coded status (🟢🟡🟠🔴)
+- Workout completion percentage and load adherence percentage
+- Daily breakdown table (matched/missed/over/under for each day)
+- Discipline-specific adherence (per sport type)
+- Matched workouts with quality indicators (🎯 exact, 🎪 close, ⚪ loose)
+- Missed workouts with impact assessment (🔴 high, 🟡 medium, 🟢 low)
+- Unplanned workouts with category (♻️ recovery, 📝 make-up, ⚡ spontaneous)
+- Key insights and recommendations
+- Plan adjustment guidance when adherence <80% or load deviation >20%
+
+**Perfect for:**
+- Weekly plan adherence review
+- Identifying patterns in missed workouts
+- Detecting load drift (consistently over/under planned load)
+- Assessing if training plan is realistic and sustainable
+- Making data-driven plan adjustments
 
 ### Context-Aware Recovery Analysis
 
@@ -504,7 +531,7 @@ All insights are saved locally in `data/training/analysis/` (gitignored for priv
 ✅ **Phase 4**: Data Analysis & Aggregation (wellness, training, fitness)
 ✅ **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
 ✅ **Phase 6**: Plan vs Actual Comparison (adherence tracking, missed/unplanned workouts)
-📋 **Phase 7**: Report Generation
+✅ **Phase 7**: Report Generation (auto-generated summaries, AI-powered insights)
 
 ---
 
