@@ -320,8 +320,10 @@ function checkConsecutivePoorSleep(wellnessData: WellnessData[]): number {
   let maxConsecutive = 0;
   let currentConsecutive = 0;
 
-  // Sort by date
-  const sorted = [...wellnessData].sort((a, b) => a.date.localeCompare(b.date));
+  // Filter out records without dates and sort by date
+  const sorted = wellnessData
+    .filter((day) => day.date != null)
+    .sort((a, b) => a.date!.localeCompare(b.date!));
 
   for (const day of sorted) {
     const sleepHours = day.sleepSecs ? day.sleepSecs / 3600 : 0;
@@ -555,25 +557,28 @@ function detectLifestyleContext(wellnessData: WellnessData[]): string {
   const contextTypes = new Set<string>();
 
   for (const day of wellnessData) {
-    if (!day.context_flags) continue;
+    // Skip if no date or no context data
+    if (!day.date || (!day.context_flags && !day.context_notes)) continue;
 
-    const flags = day.context_flags;
-    const activeFlags: string[] = [];
+    if (day.context_flags) {
+      const flags = day.context_flags;
+      const activeFlags: string[] = [];
 
-    if (flags.alcohol) activeFlags.push('alcohol');
-    if (flags.social_event) activeFlags.push('social event');
-    if (flags.work_stress) activeFlags.push('work stress');
-    if (flags.illness_symptoms) activeFlags.push('illness');
-    if (flags.travel) activeFlags.push('travel');
-    if (flags.caffeine_late) activeFlags.push('late caffeine');
-    if (flags.poor_nutrition) activeFlags.push('poor nutrition');
-    if (flags.environmental) activeFlags.push('environmental stress');
-    if (flags.medication) activeFlags.push('medication');
-    if (flags.injury_pain) activeFlags.push('injury/pain');
+      if (flags.alcohol) activeFlags.push('alcohol');
+      if (flags.social_event) activeFlags.push('social event');
+      if (flags.work_stress) activeFlags.push('work stress');
+      if (flags.illness_symptoms) activeFlags.push('illness');
+      if (flags.travel) activeFlags.push('travel');
+      if (flags.caffeine_late) activeFlags.push('late caffeine');
+      if (flags.poor_nutrition) activeFlags.push('poor nutrition');
+      if (flags.environmental) activeFlags.push('environmental stress');
+      if (flags.medication) activeFlags.push('medication');
+      if (flags.injury_pain) activeFlags.push('injury/pain');
 
-    if (activeFlags.length > 0) {
-      contextDays.push(`${day.date} (${activeFlags.join(', ')})`);
-      activeFlags.forEach((flag) => contextTypes.add(flag));
+      if (activeFlags.length > 0) {
+        contextDays.push(`${day.date} (${activeFlags.join(', ')})`);
+        activeFlags.forEach((flag) => contextTypes.add(flag));
+      }
     }
 
     // Also check for context_notes
