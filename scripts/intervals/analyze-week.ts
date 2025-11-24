@@ -21,7 +21,7 @@ import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
-import { comparePlanVsActual } from './compare-plan-actual.js';
+import { comparePlanVsActual } from './plan-comparison/index.js';
 import type { EventData } from '../interfaces/intervals-types.js';
 import { readFileSync } from 'fs';
 

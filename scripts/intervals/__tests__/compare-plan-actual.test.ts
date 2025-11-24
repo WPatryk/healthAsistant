@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { comparePlanVsActual } from '../compare-plan-actual.js';
+import { comparePlanVsActual } from '../plan-comparison/index.js';
 import type { EventData, ActivityData } from '../../interfaces/intervals-types.js';
 
 describe('compare-plan-actual', () => {
