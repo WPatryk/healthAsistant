@@ -185,6 +185,7 @@ intervals.icu is a powerful training platform that tracks:
 - **Training Summaries**: Load distribution, intensity analysis, discipline breakdowns
 - **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
 - **Recovery Analysis**: HRV vs load correlation, red flag detection, recovery recommendations
+- **Plan vs Actual Comparison**: Training plan adherence, missed/unplanned workouts, load matching
 
 **AI-Powered Insights**
 - **Training Analyst Agent**: Expert interpretation of your data
@@ -322,7 +323,8 @@ Provides expert interpretation and actionable insights.
 ```
 data/health/wellness/YYYY-MM-DD_wellness.json           # Raw wellness data
 data/training/analysis/YYYY-MM-DD_activities.json       # Raw activity data
-data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics
+data/training/analysis/YYYY-MM-DD_events.json           # Planned workouts (calendar)
+data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics + plan comparison
 ```
 
 **AI Insights (Training Analyst - Saved Automatically):**
@@ -386,6 +388,49 @@ When poor metrics are detected (low HRV, poor sleep) and context is missing, the
 - Avoids unnecessary training cutbacks for lifestyle-induced fatigue
 - Identifies patterns (e.g., poor sleep always after social events)
 - Personalized insights based on your complete life context
+
+### Plan vs Actual Comparison
+
+Automatically compares your planned workouts (from intervals.icu calendar) against actual completed activities to track training plan adherence:
+
+**What Gets Compared:**
+- **Matched Workouts**: Activities that align with planned workouts (exact/close/loose match quality)
+- **Missed Workouts**: Planned sessions that weren't completed (impact assessment: high/medium/low)
+- **Unplanned Workouts**: Activities done outside the plan (categorized: recovery/make-up/spontaneous)
+- **Load Adherence**: How closely actual training load matches planned load
+- **Daily Adherence**: Day-by-day comparison of planned vs actual
+
+**Adherence Metrics:**
+- **Adherence Rate**: Percentage of planned workouts completed (target: >80%)
+- **Load Adherence**: Actual load vs planned load percentage (target: ±10%)
+- **Match Quality**: How well completed workouts match the plan
+- **Workout Deviations**: Duration, load, intensity differences from plan
+
+**Insights Generated:**
+- Identifies patterns in missed workouts (e.g., always skips Tuesday intervals)
+- Detects load drift (consistently over or under planned load)
+- Flags unplanned workouts that disrupt recovery
+- Assesses if training plan is realistic and sustainable
+- Recommends plan adjustments when adherence <80% or load deviation >20%
+
+**Example Insights:**
+```
+Adherence: 71% (5/7 workouts completed)
+Load Adherence: 115% (460 vs 400 planned TSS)
+
+Key Issues:
+- Missed 2 high-impact interval sessions
+- Added 3 unplanned runs (disrupted recovery days)
+- Consistently exceeding planned load by 15%
+
+Recommendation: Plan is too aggressive for current life constraints.
+Consider reducing weekly volume by 20% and consolidating key sessions.
+```
+
+**How It Works:**
+1. Fetch planned workouts: `npm run intervals:fetch` now includes events data
+2. Analyze with comparison: `npm run intervals:analyze` automatically compares plan vs actual
+3. AI interpretation: Training Analyst provides context-aware adherence guidance
 
 ### Historical Comparison & Insights
 
@@ -458,7 +503,7 @@ All insights are saved locally in `data/training/analysis/` (gitignored for priv
 ✅ **Phase 3**: Data Fetching with Date Range Support
 ✅ **Phase 4**: Data Analysis & Aggregation (wellness, training, fitness)
 ✅ **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
-📋 **Phase 6**: Plan vs Actual Comparison
+✅ **Phase 6**: Plan vs Actual Comparison (adherence tracking, missed/unplanned workouts)
 📋 **Phase 7**: Report Generation
 
 ---

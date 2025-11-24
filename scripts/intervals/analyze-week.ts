@@ -21,6 +21,9 @@ import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
+import { comparePlanVsActual } from './compare-plan-actual.js';
+import type { EventData } from '../interfaces/intervals-types.js';
+import { readFileSync } from 'fs';
 
 /**
  * CLI Options
@@ -138,6 +141,22 @@ async function analyzeWeek(): Promise<void> {
     const activitiesData = await loadActivitiesData(activitiesPath);
     console.log(`✓ Loaded ${activitiesData.length} activities\n`);
 
+    // Load events data (planned workouts)
+    const eventsPath = join(activitiesDir, `${mondayStr}_events.json`);
+    let eventsData: EventData[] = [];
+    let hasPlanData = false;
+
+    if (existsSync(eventsPath)) {
+      console.log(`📥 Loading planned workouts from ${eventsPath}...`);
+      const eventsFile = JSON.parse(readFileSync(eventsPath, 'utf-8'));
+      eventsData = eventsFile.events || [];
+      hasPlanData = true;
+      console.log(`✓ Loaded ${eventsData.length} planned workouts\n`);
+    } else {
+      console.log(`ℹ️  No planned workouts file found (${eventsPath})`);
+      console.log('   Plan vs Actual comparison will be skipped.\n');
+    }
+
     // Analyze wellness
     console.log('🏥 Analyzing wellness data...');
     const wellnessSummary = analyzeWellness(wellnessData, mondayStr);
@@ -173,8 +192,20 @@ async function analyzeWeek(): Promise<void> {
     console.log(`  • Sleep Status: ${recoveryAnalysis.sleep_status}`);
     console.log(`  • Red Flags: ${recoveryAnalysis.red_flags.length}\n`);
 
+    // Compare plan vs actual (if plan data available)
+    let planComparison = null;
+    if (hasPlanData && eventsData.length > 0) {
+      console.log('📋 Comparing plan vs actual...');
+      planComparison = comparePlanVsActual(eventsData, activitiesData, monday);
+      console.log(`✓ Plan comparison complete`);
+      console.log(`  • Adherence Rate: ${planComparison.adherence_summary.adherence_rate}%`);
+      console.log(`  • Matched Workouts: ${planComparison.adherence_summary.matched}/${planComparison.adherence_summary.total_planned}`);
+      console.log(`  • Missed Workouts: ${planComparison.adherence_summary.missed}`);
+      console.log(`  • Unplanned Workouts: ${planComparison.adherence_summary.unplanned}\n`);
+    }
+
     // Determine athlete ID
-    const athleteId = wellnessData[0]?.athlete_id || activitiesData[0]?.athlete_id || 'unknown';
+    const athleteId = wellnessData[0]?.athlete_id || activitiesData[0]?.athlete_id || eventsData[0]?.athlete_id || 'unknown';
 
     // Create weekly analysis
     const weeklyAnalysis = {
@@ -188,6 +219,7 @@ async function analyzeWeek(): Promise<void> {
       daily_wellness: wellnessData,
       activities: activitiesData,
       recovery_analysis: recoveryAnalysis,
+      plan_comparison: planComparison,
       tags: [`week-${mondayStr}`],
     };
 

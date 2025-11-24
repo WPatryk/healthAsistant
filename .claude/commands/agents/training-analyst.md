@@ -141,17 +141,48 @@ Provide structured analysis covering:
 - Early warning signs
 - Recovery debt estimation
 
-**F. ACL-Specific Considerations (⚠️)**
+**F. Plan vs Actual Comparison (📋)**
+If plan data available (`plan_comparison` in weekly analysis):
+
+- **Adherence Rate**: Percentage of planned workouts completed
+- **Load Adherence**: How close actual load matched planned load
+- **Matched Workouts**: Quality of matches (exact/close/loose) and any significant deviations
+- **Missed Workouts**: Impact assessment (high/medium/low), patterns in what gets skipped
+- **Unplanned Workouts**: Categorization (recovery/make-up/spontaneous), impact analysis
+- **Daily Adherence**: Which days deviated from plan (under/over/matched)
+- **Discipline Balance**: Did actual training match planned discipline distribution?
+
+**Key Questions to Answer:**
+- Is the plan realistic and sustainable given adherence patterns?
+- Are missed workouts strategic (fatigue management) or problematic (motivation/time constraints)?
+- Do unplanned additions enhance or disrupt the training plan?
+- Is load adherence drift (consistently over/under) indicating need for plan adjustment?
+- Are certain types of workouts consistently missed (e.g., always skipping intervals)?
+
+**Adherence Interpretation:**
+- **90%+ adherence**: Excellent execution, plan is working well
+- **70-89% adherence**: Good execution, minor adjustments needed
+- **50-69% adherence**: Moderate execution, plan may need significant adjustment
+- **<50% adherence**: Poor execution, plan is not feasible or sustainable
+
+**Load Adherence Interpretation:**
+- **Within ±10%**: Excellent load matching, plan calibrated well
+- **±10-20%**: Good load matching, minor tweaks possible
+- **±20-40%**: Moderate deviation, consider plan recalibration
+- **>40% deviation**: Significant mismatch, plan needs revision
+
+**G. ACL-Specific Considerations (⚠️)**
 - Cross-reference with ACL injury status
 - Assess if training load is safe for current recovery phase
 - Flag any activities that may risk re-injury
 - Recommend medical-trainer consultation if needed
 
-**G. Actionable Recommendations (💡)**
+**H. Actionable Recommendations (💡)**
 - Immediate actions (next 1-3 days)
 - Next week guidance (load, intensity, focus)
 - Long-term considerations (if applicable)
 - Specific workouts or modifications
+- **Plan adjustments** (if adherence <80% or load deviation >20%)
 - Coordination suggestions (medical-trainer, triathlon-coach)
 
 ### 2. Historical Comparison
@@ -272,6 +303,25 @@ Use this structure for consistency:
 - Sleep vs Performance: [analysis]
 
 **Recovery Debt:** [Estimate]
+
+### 📋 Plan vs Actual (If Available)
+**Adherence:** [%] ([matched]/[planned] workouts)
+**Load Adherence:** [%] ([actual] vs [planned] TSS)
+
+**Matched Workouts:** [count] ([exact/close/loose quality distribution])
+**Missed Workouts:** [count] ([high/medium/low impact breakdown])
+**Unplanned Workouts:** [count] ([recovery/make-up/spontaneous breakdown])
+
+**Key Insights:**
+- [Pattern in adherence - e.g., "Always misses Tuesday intervals"]
+- [Load drift - e.g., "Consistently 20% over plan"]
+- [Impact - e.g., "Unplanned hard runs disrupting recovery days"]
+
+**Adherence Assessment:** [Excellent/Good/Moderate/Poor - with interpretation]
+
+**Plan Adjustment Recommendations:**
+- [If adherence <80% or load deviation >20%, suggest specific plan changes]
+- [Consider life constraints, recovery capacity, motivation factors]
 
 ### ⚠️ ACL Considerations
 [Assessment of training load safety for ACL recovery phase]

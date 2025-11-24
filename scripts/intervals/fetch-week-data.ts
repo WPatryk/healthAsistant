@@ -21,7 +21,7 @@ import { parseArgs } from 'node:util';
 import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
 import { getMondayOfWeek, formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
-import type { WellnessData, ActivityData } from '../interfaces/intervals-types.js';
+import type { WellnessData, ActivityData, EventData } from '../interfaces/intervals-types.js';
 
 /**
  * CLI Options
@@ -159,6 +159,28 @@ function saveActivitiesData(activities: ActivityData[], mondayDate: string, outp
 }
 
 /**
+ * Save events data to JSON file
+ */
+function saveEventsData(events: EventData[], mondayDate: string, outputDir?: string): string {
+  const baseDir = outputDir || 'data/training/analysis';
+  const filePath = join(baseDir, `${mondayDate}_events.json`);
+
+  // Ensure directory exists
+  mkdirSync(dirname(filePath), { recursive: true });
+
+  // Save with pretty formatting
+  const data = {
+    fetched_at: new Date().toISOString(),
+    week_start: mondayDate,
+    count: events.length,
+    events,
+  };
+
+  writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+  return filePath;
+}
+
+/**
  * Check if data files already exist
  */
 function dataFilesExist(mondayDate: string, outputDir?: string): boolean {
@@ -167,8 +189,9 @@ function dataFilesExist(mondayDate: string, outputDir?: string): boolean {
 
   const wellnessPath = join(wellnessDir, `${mondayDate}_wellness.json`);
   const activitiesPath = join(activitiesDir, `${mondayDate}_activities.json`);
+  const eventsPath = join(activitiesDir, `${mondayDate}_events.json`);
 
-  return existsSync(wellnessPath) && existsSync(activitiesPath);
+  return existsSync(wellnessPath) && existsSync(activitiesPath) && existsSync(eventsPath);
 }
 
 /**
@@ -225,17 +248,20 @@ async function fetchSingleWeek(
   mondayStr: string,
   options: FetchOptions,
   skipExisting: boolean = true
-): Promise<{ wellness: number; activities: number }> {
-  const { monday: weekStart } = getWeekRange(mondayStr);
+): Promise<{ wellness: number; activities: number; events: number }> {
+  const { monday: weekStart, sunday: weekEnd } = getWeekRange(mondayStr);
 
   // Check if data already exists
   if (skipExisting && !options.force && dataFilesExist(mondayStr, options.output)) {
     console.log(`   ℹ️  Week ${weekStart} - data already exists, skipping`);
-    return { wellness: 0, activities: 0 };
+    return { wellness: 0, activities: 0, events: 0 };
   }
 
   // Fetch week data with retry logic
   const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
+
+  // Fetch events (planned workouts) for the week
+  const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
 
   // Save wellness data
   saveWellnessData(wellness, mondayStr, options.output);
@@ -243,7 +269,10 @@ async function fetchSingleWeek(
   // Save activities data
   saveActivitiesData(activities, mondayStr, options.output);
 
-  return { wellness: wellness.length, activities: activities.length };
+  // Save events data
+  saveEventsData(events, mondayStr, options.output);
+
+  return { wellness: wellness.length, activities: activities.length, events: events.length };
 }
 
 /**
@@ -267,6 +296,7 @@ async function fetchDateRange(
   let weekNumber = 1;
   let totalWellness = 0;
   let totalActivities = 0;
+  let totalEvents = 0;
   let skipped = 0;
 
   while (currentMonday <= endMonday) {
@@ -278,13 +308,14 @@ async function fetchDateRange(
     try {
       const stats = await fetchSingleWeek(client, mondayStr, options, true);
 
-      if (stats.wellness === 0 && stats.activities === 0) {
+      if (stats.wellness === 0 && stats.activities === 0 && stats.events === 0) {
         console.log('skipped');
         skipped++;
       } else {
-        console.log(`✓ (${stats.wellness} wellness, ${stats.activities} activities)`);
+        console.log(`✓ (${stats.wellness} wellness, ${stats.activities} activities, ${stats.events} events)`);
         totalWellness += stats.wellness;
         totalActivities += stats.activities;
+        totalEvents += stats.events;
       }
 
       // Rate limit delay between weeks
@@ -308,7 +339,8 @@ async function fetchDateRange(
   console.log(`   Weeks fetched: ${totalWeeks - skipped}`);
   console.log(`   Weeks skipped: ${skipped}`);
   console.log(`   Total wellness records: ${totalWellness}`);
-  console.log(`   Total activities: ${totalActivities}\n`);
+  console.log(`   Total activities: ${totalActivities}`);
+  console.log(`   Total events: ${totalEvents}\n`);
 }
 
 /**
@@ -376,9 +408,11 @@ async function fetchWeekData(): Promise<void> {
 
         const wellnessPath = join(options.output || 'data/health/wellness', `${mondayStr}_wellness.json`);
         const activitiesPath = join(options.output || 'data/training/analysis', `${mondayStr}_activities.json`);
+        const eventsPath = join(options.output || 'data/training/analysis', `${mondayStr}_events.json`);
 
         console.log(`   Wellness: ${wellnessPath}`);
-        console.log(`   Activities: ${activitiesPath}\n`);
+        console.log(`   Activities: ${activitiesPath}`);
+        console.log(`   Events: ${eventsPath}\n`);
         return;
       }
 
@@ -386,9 +420,14 @@ async function fetchWeekData(): Promise<void> {
       console.log('📥 Fetching week data...');
       const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
 
+      // Fetch events (planned workouts)
+      console.log('📥 Fetching planned workouts...');
+      const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
+
       console.log(`✓ Data fetched successfully:`);
       console.log(`  • Wellness records: ${wellness.length}`);
-      console.log(`  • Activities: ${activities.length}\n`);
+      console.log(`  • Activities: ${activities.length}`);
+      console.log(`  • Planned workouts: ${events.length}\n`);
 
       // Save wellness data
       console.log('💾 Saving wellness data...');
@@ -400,12 +439,18 @@ async function fetchWeekData(): Promise<void> {
       const activitiesPath = saveActivitiesData(activities, mondayStr, options.output);
       console.log(`✓ Saved to: ${activitiesPath}`);
 
+      // Save events data
+      console.log('💾 Saving events data...');
+      const eventsPath = saveEventsData(events, mondayStr, options.output);
+      console.log(`✓ Saved to: ${eventsPath}`);
+
       // Summary
       console.log('\n✅ Week data fetch complete!\n');
       console.log('📊 Summary:');
       console.log(`   Week: ${weekStart} to ${weekEnd}`);
       console.log(`   Wellness records: ${wellness.length} days`);
       console.log(`   Activities: ${activities.length} sessions`);
+      console.log(`   Planned workouts: ${events.length} sessions`);
 
       if (activities.length > 0) {
         const totalHours = activities.reduce((sum, a) => sum + (a.moving_time || 0), 0) / 3600;
