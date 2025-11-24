@@ -1,0 +1,5 @@
+{
+  "api_key": "YOUR_API_KEY_HERE",
+  "athlete_id": "YOUR_ATHLETE_ID",
+  "base_url": "https://intervals.icu/api/v1"
+}

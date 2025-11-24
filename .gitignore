@@ -2,6 +2,7 @@
 .env
 config/credentials.json
 config/trainingpeaks.json
+config/intervals.json
 *.key
 *.pem
 
@@ -54,6 +55,10 @@ data/training/workouts/*
 !data/training/workouts/.gitkeep
 data/training/logs/*
 !data/training/logs/.gitkeep
+
+# Training analysis data (personal data from intervals.icu)
+data/training/analysis/*
+!data/training/analysis/.gitkeep
 
 # Nutrition logs (personal data)
 data/nutrition/logs/*

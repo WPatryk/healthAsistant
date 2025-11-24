@@ -4,13 +4,14 @@ A comprehensive health management system with specialized AI agents for triathlo
 
 ## Overview
 
-This system provides you with 6 specialized health agents that work together to help you manage:
+This system provides you with 7 specialized health agents that work together to help you manage:
 
 - **Health & Medical**: ACL injury recovery, medical exams, health tracking
 - **Triathlon Training**: Swim, bike, run programming and periodization
 - **Strength & Conditioning**: Injury prevention, functional strength, ACL rehab
 - **Nutrition**: Sports nutrition, meal planning, fueling strategies
 - **Meal Preparation**: Practical recipes, meal prep, cooking support
+- **Training Analysis**: intervals.icu data interpretation, fitness/form insights, overtraining detection
 - **Coordination**: Multi-agent workflows for integrated planning
 
 ## Getting Started
@@ -102,11 +103,13 @@ Quick logging commands:
 - `/nutritionist` - Sports nutrition, meal planning, macro calculations
 - `/cook` - Recipes, meal prep, practical cooking guidance
 - `/exam-manager` - Health tracking, appointment scheduling, biomarker monitoring
+- `/training-analyst` - intervals.icu data analysis, fitness/form insights, overtraining detection
 
 ### Workflows (Multi-Agent Coordination)
 - `/plan-week` - Comprehensive weekly planning (training + nutrition + health)
 - `/injury-check` - Medical assessment with automatic training modifications
 - `/health-review` - Complete monthly progress review across all areas
+- `/intervals-weekly-review` - Complete intervals.icu weekly analysis (fetch → analyze → AI insights)
 
 ### Tools (Quick Actions)
 - `/import-trainer-plan` - Import weekly plan from TrainingPeaks (automatic or manual)
@@ -159,12 +162,385 @@ See `scripts/scrapers/README.md` for detailed documentation.
 
 ---
 
+## intervals.icu Integration
+
+The system includes comprehensive integration with intervals.icu for automated wellness and training data analysis.
+
+### Why intervals.icu?
+intervals.icu is a powerful training platform that tracks:
+- **Wellness metrics**: HRV, resting HR, sleep, readiness, subjective scores
+- **Training data**: Activities, power, heart rate, pace, training load (TSS)
+- **Fitness metrics**: CTL (fitness), ATL (fatigue), TSB (form)
+
+### What You Get
+
+**Automated Data Fetching**
+- Fetch wellness and activity data for any week or date range
+- Automatic retry with exponential backoff for reliability
+- Rate limiting to respect API constraints
+- Smart caching to avoid redundant fetches
+
+**Comprehensive Analysis**
+- **Wellness Summaries**: HRV trends, sleep patterns, readiness insights
+- **Training Summaries**: Load distribution, intensity analysis, discipline breakdowns
+- **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
+- **Recovery Analysis**: HRV vs load correlation, red flag detection, recovery recommendations
+- **Plan vs Actual Comparison**: Training plan adherence, missed/unplanned workouts, load matching
+
+**AI-Powered Insights**
+- **Training Analyst Agent**: Expert interpretation of your data
+- **Context-Aware**: Considers ACL recovery, triathlon goals, training phase
+- **Actionable Recommendations**: Specific guidance for next week
+- **Risk Detection**: Flags overtraining, underrecovery, injury risks
+- **Agent Coordination**: Works with Medical Trainer and Triathlon Coach
+
+### How It Works (Hybrid Approach)
+
+The integration uses a two-layer approach:
+
+**Layer 1: Automated Data Processing (Free, Fast)**
+- Scripts fetch data from intervals.icu API
+- Calculate metrics, averages, trends
+- Generate structured JSON files
+- No AI costs, runs in seconds
+
+**Layer 2: AI-Powered Analysis (On-Demand)**
+- Training Analyst agent reads the JSON data
+- Provides deep, contextual insights
+- Makes actionable recommendations
+- Coordinates with other health agents
+- Only runs when you request it
+
+**This gives you:**
+- ✅ Quick metrics anytime (no cost)
+- ✅ Deep analysis when needed (AI-powered)
+- ✅ Best of both worlds
+
+### Quick Start
+
+**1. Configure intervals.icu**
+```bash
+cp config/intervals.json.template config/intervals.json
+# Edit config/intervals.json with your API key and athlete ID
+```
+
+**2. Fetch Week Data**
+```bash
+# Current week
+npm run intervals:fetch
+
+# Specific week (any day in that week)
+npm run intervals:fetch -- --date 2025-11-18
+
+# Last week
+npm run intervals:fetch -- --week last
+
+# Date range (week by week)
+npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
+```
+
+**3. Analyze Week Data**
+```bash
+# Current week
+npm run intervals:analyze
+
+# Specific week
+npm run intervals:analyze -- --date 2025-11-18
+
+# Last week
+npm run intervals:analyze -- --week last
+```
+
+**4. Get AI-Powered Insights**
+```bash
+# Use the Training Analyst agent
+/training-analyst
+
+# Or use the complete workflow (fetch → analyze → AI insights)
+/intervals-weekly-review
+```
+
+### What You Get
+
+**Data Layer (Automated Scripts):**
+Generates structured metrics and calculations saved to JSON files.
+
+**Wellness Summary**
+- Average HRV (rMSSD, SDNN) with trend detection
+- Resting and sleeping heart rate patterns
+- Sleep quantity and quality metrics
+- Subjective metrics (soreness, fatigue, stress, mood, motivation)
+- Missing data identification
+
+**Training Summary**
+- Total training load (TSS), hours, and distance
+- Breakdown by discipline (Ride, Run, Swim, WeightTraining)
+- Intensity distribution (low/moderate/high)
+- Power metrics (avg watts, normalized power, intensity factor)
+- Heart rate and pace analysis
+- Rest, easy, and hard day counts
+
+**Fitness Metrics**
+- **CTL (Chronic Training Load)**: 42-day fitness trend
+- **ATL (Acute Training Load)**: 7-day fatigue level
+- **TSB (Training Stress Balance)**: Form/freshness indicator
+
+**AI Analysis Layer (Training Analyst Agent):**
+Provides expert interpretation and actionable insights.
+
+**Wellness Interpretation**
+- HRV context: What does your HRV mean given your training load?
+- Sleep assessment: Is your sleep sufficient for recovery?
+- Readiness insights: Are you ready for hard training?
+- Red flag detection: Overtraining or underrecovery warnings
+
+**Training Load Analysis**
+- Load context: Is this week's TSS appropriate?
+- Intensity distribution: Are you training smart (polarized approach)?
+- Discipline balance: Proper swim/bike/run distribution?
+- Recovery adequacy: Enough rest days?
+
+**Fitness & Form Insights**
+- CTL trajectory: Is your fitness building appropriately?
+- ATL assessment: Is fatigue manageable or concerning?
+- TSB interpretation: Are you fresh, fatigued, or overreaching?
+- Predictions: Form forecast for upcoming events
+
+**ACL-Specific Assessment**
+- Training load safety for current recovery phase
+- Risk flagging: Does load increase risk re-injury?
+- Coordination: When to consult Medical Trainer
+
+**Actionable Recommendations**
+- Immediate actions (next 1-3 days)
+- Next week guidance (load targets, intensity, focus)
+- Specific workout modifications
+- Agent coordination (Medical Trainer, Triathlon Coach)
+
+### Data Files
+
+**Automated Data (Scripts):**
+```
+data/health/wellness/YYYY-MM-DD_wellness.json           # Raw wellness data
+data/training/analysis/YYYY-MM-DD_activities.json       # Raw activity data
+data/training/analysis/YYYY-MM-DD_events.json           # Planned workouts (calendar)
+data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics + plan comparison
+```
+
+**Auto-Generated Summaries (Created by `npm run intervals:analyze`):**
+```
+data/training/analysis/YYYY-MM-DD_recovery-summary.md         # Quick recovery summary
+data/training/analysis/YYYY-MM-DD_plan-comparison-summary.md  # Plan adherence summary
+```
+
+**AI Insights (Training Analyst - Saved Automatically):**
+```
+data/training/analysis/YYYY-MM-DD_ai-insights.json   # Structured analysis (machine-readable)
+data/training/analysis/YYYY-MM-DD_weekly-report.md   # Human-readable full report
+```
+
+### Recovery Summary (Auto-Generated)
+
+Every weekly analysis automatically generates a quick recovery summary markdown file (`YYYY-MM-DD_recovery-summary.md`) providing at-a-glance recovery status:
+
+**Includes:**
+- Overall recovery status with emoji indicator (🟢🟡🟠🔴)
+- Quick stats (HRV, sleep, readiness)
+- Red flags list
+- Top 3-4 key recommendations
+- Correlations (HRV vs load, sleep vs performance)
+- Fitness metrics (CTL, ATL, TSB)
+
+**Perfect for:**
+- Quick morning check before deciding on today's workout
+- Weekly review without full AI analysis
+- Sharing with coaches or training partners
+- Historical tracking of recovery patterns
+
+### Plan Comparison Summary (Auto-Generated)
+
+Every weekly analysis automatically generates a plan vs actual comparison summary (`YYYY-MM-DD_plan-comparison-summary.md`) when planned workouts exist:
+
+**Includes:**
+- Adherence scorecard with color-coded status (🟢🟡🟠🔴)
+- Workout completion percentage and load adherence percentage
+- Daily breakdown table (matched/missed/over/under for each day)
+- Discipline-specific adherence (per sport type)
+- Matched workouts with quality indicators (🎯 exact, 🎪 close, ⚪ loose)
+- Missed workouts with impact assessment (🔴 high, 🟡 medium, 🟢 low)
+- Unplanned workouts with category (♻️ recovery, 📝 make-up, ⚡ spontaneous)
+- Key insights and recommendations
+- Plan adjustment guidance when adherence <80% or load deviation >20%
+
+**Perfect for:**
+- Weekly plan adherence review
+- Identifying patterns in missed workouts
+- Detecting load drift (consistently over/under planned load)
+- Assessing if training plan is realistic and sustainable
+- Making data-driven plan adjustments
+
+### Context-Aware Recovery Analysis
+
+The system now supports **lifestyle context tracking** to distinguish training-induced fatigue from lifestyle factors:
+
+**Lifestyle Context Flags:**
+Track factors that impact recovery outside of training:
+- Alcohol consumption
+- Late nights / social events / parties
+- Elevated work or personal stress
+- Illness symptoms (cold, flu, etc.)
+- Travel, jet lag, time zone changes
+- Late caffeine consumption (after 2 PM)
+- Poor nutrition (off nutrition plan)
+- Environmental stress (heat, cold, altitude, pollution)
+- New medications or changes
+- Non-training related pain or injury
+
+**How It Works:**
+1. **Wellness Data with Context**: Each daily wellness record can include `context_flags` and `context_notes`
+2. **Automated Detection**: Recovery analysis detects and reports lifestyle factors
+3. **AI Interpretation**: Training Analyst distinguishes:
+   - **Training-induced fatigue**: Poor metrics + high load + no context = overtraining risk
+   - **Lifestyle-induced**: Poor metrics + context flags (alcohol, social event) = expected, faster recovery
+   - **Mixed**: Poor metrics + moderate load + context flags = compounded stress, extra recovery needed
+   - **Illness**: Poor metrics + illness symptoms = immediate rest recommended
+
+**Contextual Questioning:**
+When poor metrics are detected (low HRV, poor sleep) and context is missing, the Training Analyst asks clarifying questions:
+- "Your HRV dropped to 42ms on Thursday. Were there any lifestyle factors that might explain this?"
+- Prompts for specific context to provide accurate recovery recommendations
+
+**Benefits:**
+- More accurate recovery recommendations
+- Avoids unnecessary training cutbacks for lifestyle-induced fatigue
+- Identifies patterns (e.g., poor sleep always after social events)
+- Personalized insights based on your complete life context
+
+### Plan vs Actual Comparison
+
+Automatically compares your planned workouts (from intervals.icu calendar) against actual completed activities to track training plan adherence:
+
+**What Gets Compared:**
+- **Matched Workouts**: Activities that align with planned workouts (exact/close/loose match quality)
+- **Missed Workouts**: Planned sessions that weren't completed (impact assessment: high/medium/low)
+- **Unplanned Workouts**: Activities done outside the plan (categorized: recovery/make-up/spontaneous)
+- **Load Adherence**: How closely actual training load matches planned load
+- **Daily Adherence**: Day-by-day comparison of planned vs actual
+
+**Adherence Metrics:**
+- **Adherence Rate**: Percentage of planned workouts completed (target: >80%)
+- **Load Adherence**: Actual load vs planned load percentage (target: ±10%)
+- **Match Quality**: How well completed workouts match the plan
+- **Workout Deviations**: Duration, load, intensity differences from plan
+
+**Insights Generated:**
+- Identifies patterns in missed workouts (e.g., always skips Tuesday intervals)
+- Detects load drift (consistently over or under planned load)
+- Flags unplanned workouts that disrupt recovery
+- Assesses if training plan is realistic and sustainable
+- Recommends plan adjustments when adherence <80% or load deviation >20%
+
+**Example Insights:**
+```
+Adherence: 71% (5/7 workouts completed)
+Load Adherence: 115% (460 vs 400 planned TSS)
+
+Key Issues:
+- Missed 2 high-impact interval sessions
+- Added 3 unplanned runs (disrupted recovery days)
+- Consistently exceeding planned load by 15%
+
+Recommendation: Plan is too aggressive for current life constraints.
+Consider reducing weekly volume by 20% and consolidating key sessions.
+```
+
+**How It Works:**
+1. Fetch planned workouts: `npm run intervals:fetch` now includes events data
+2. Analyze with comparison: `npm run intervals:analyze` automatically compares plan vs actual
+3. AI interpretation: Training Analyst provides context-aware adherence guidance
+
+### Historical Comparison & Insights
+
+The Training Analyst **automatically saves** every analysis in two formats:
+
+**1. Structured JSON (`ai-insights.json`)**
+- Machine-readable format for programmatic comparison
+- Enables trend analysis across weeks
+- Tracks recommendation adherence
+- Identifies recurring patterns
+
+**2. Markdown Report (`weekly-report.md`)**
+- Human-readable weekly report
+- Complete narrative of your training week
+- Easy to review and share
+- Archived for your records
+
+**What This Enables:**
+
+📊 **Week-over-Week Comparison**
+```
+vs Previous Week:
+- TSS: 595 (+50%, +200 TSS)
+- HRV: 69.9ms (-12%, -9ms)
+- TSB: -64.8 (-25 from last week)
+Trend: Unsustainable load spike
+```
+
+📈 **Fitness Trajectory (4-Week Average)**
+```
+CTL Progression: 18 → 20 → 22 → 24.2
+Trend: Building steadily (+2 TSS/week)
+But: ATL spiking in weeks 2 & 4 (pattern detected)
+```
+
+🎯 **Recommendation Tracking**
+```
+Last Week Recommended: 350 TSS, 2 rest days
+This Week Actual: 595 TSS, 1 rest day
+Status: Not followed → worsening fatigue
+```
+
+🔍 **Pattern Recognition**
+```
+Historical Analysis (8 weeks):
+- You crash every 3rd week of builds
+- HRV drops 5 days before performance decline
+- Best adaptations at TSB -10 to -20
+- Sleep <7.5h increases injury risk by 20%
+```
+
+**Usage:**
+```bash
+# Automatic comparison (last 4 weeks)
+/training-analyst
+
+# Extended comparison (8 weeks)
+/training-analyst --compare 8
+
+# Specific week
+/training-analyst --date 2025-11-17
+```
+
+All insights are saved locally in `data/training/analysis/` (gitignored for privacy).
+
+### Implementation Phases
+
+✅ **Phase 1**: API Client & Authentication
+✅ **Phase 2**: Core Data Models & Interfaces
+✅ **Phase 3**: Data Fetching with Date Range Support
+✅ **Phase 4**: Data Analysis & Aggregation (wellness, training, fitness)
+✅ **Phase 5**: Recovery Analysis (HRV correlation, red flags, recommendations)
+✅ **Phase 6**: Plan vs Actual Comparison (adherence tracking, missed/unplanned workouts)
+✅ **Phase 7**: Report Generation (auto-generated summaries, AI-powered insights)
+
+---
+
 ## System Architecture
 
 ```
 .claude/
 ├── commands/
-│   ├── agents/           # 6 specialized agents
+│   ├── agents/           # 7 specialized agents
 │   ├── workflows/        # Multi-agent coordinators
 │   └── tools/            # Quick logging commands
 └── context/

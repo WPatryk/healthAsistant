@@ -1,0 +1,210 @@
+{
+  "source": "intervals.icu",
+  "week_start_date": "YYYY-MM-DD",
+  "week_end_date": "YYYY-MM-DD",
+  "athlete_id": "",
+  "generated_at": "ISO-8601-TIMESTAMP",
+  "wellness_summary": {
+    "avg_hrv_rmssd": 0,
+    "avg_hrv_sdnn": 0,
+    "hrv_trend": "stable",
+    "hrv_coefficient_variation": 0,
+    "avg_resting_hr": 0,
+    "avg_sleeping_hr": 0,
+    "resting_hr_trend": "stable",
+    "avg_sleep_hours": 0,
+    "avg_sleep_quality": 0,
+    "avg_sleep_score": 0,
+    "total_sleep_hours": 0,
+    "avg_readiness": 0,
+    "avg_soreness": 0,
+    "avg_fatigue": 0,
+    "avg_stress": 0,
+    "avg_mood": 0,
+    "avg_motivation": 0,
+    "avg_weight": 0,
+    "weight_change": 0,
+    "days_with_data": 0,
+    "missing_days": [],
+    "wellness_trends": {
+      "hrv": "stable",
+      "resting_hr": "stable",
+      "sleep": "stable",
+      "readiness": "stable"
+    }
+  },
+  "training_summary": {
+    "total_load_tss": 0,
+    "total_hours": 0,
+    "total_distance_km": 0,
+    "activities_count": 0,
+    "by_discipline": {
+      "Ride": {
+        "count": 0,
+        "hours": 0,
+        "distance_km": 0,
+        "load_tss": 0,
+        "avg_intensity": 0
+      },
+      "Run": {
+        "count": 0,
+        "hours": 0,
+        "distance_km": 0,
+        "load_tss": 0,
+        "avg_intensity": 0
+      },
+      "Swim": {
+        "count": 0,
+        "hours": 0,
+        "distance_km": 0,
+        "load_tss": 0,
+        "avg_intensity": 0
+      },
+      "WeightTraining": {
+        "count": 0,
+        "hours": 0,
+        "distance_km": 0,
+        "load_tss": 0,
+        "avg_intensity": 0
+      }
+    },
+    "intensity_distribution": {
+      "low_intensity_hours": 0,
+      "moderate_intensity_hours": 0,
+      "high_intensity_hours": 0,
+      "low_intensity_percent": 0,
+      "moderate_intensity_percent": 0,
+      "high_intensity_percent": 0
+    },
+    "power_metrics": {
+      "avg_avg_watts": 0,
+      "avg_np": 0,
+      "avg_intensity": 0,
+      "total_kj": 0
+    },
+    "hr_metrics": {
+      "avg_avg_hr": 0,
+      "avg_max_hr": 0,
+      "avg_hrr_percent": 0
+    },
+    "pace_metrics": {
+      "avg_pace_min_per_km": 0,
+      "avg_speed_kmh": 0
+    },
+    "ctl": 0,
+    "atl": 0,
+    "tsb": 0,
+    "load_change_from_previous_week": 0,
+    "rest_days": 0,
+    "easy_days": 0,
+    "hard_days": 0
+  },
+  "daily_wellness": [
+    {
+      "id": "",
+      "athlete_id": "",
+      "date": "YYYY-MM-DD",
+      "sleepSecs": 0,
+      "sleepScore": 0,
+      "sleepQuality": 0,
+      "avgSleepingHR": 0,
+      "hrv": 0,
+      "hrvRMSSD": 0,
+      "hrvSDNN": 0,
+      "restingHR": 0,
+      "readiness": 0,
+      "weight": 0,
+      "spO2": 0,
+      "kcalConsumed": 0,
+      "soreness": 0,
+      "fatigue": 0,
+      "stress": 0,
+      "mood": 0,
+      "motivation": 0
+    }
+  ],
+  "activities": [
+    {
+      "id": "",
+      "athlete_id": "",
+      "start_date_local": "YYYY-MM-DDTHH:MM:SSZ",
+      "type": "Ride|Run|Swim|WeightTraining",
+      "name": "",
+      "description": "",
+      "moving_time": 0,
+      "elapsed_time": 0,
+      "distance": 0,
+      "avg_watts": 0,
+      "np": 0,
+      "intensity": 0,
+      "avg_hr": 0,
+      "max_hr": 0,
+      "icu_training_load": 0,
+      "average_speed": 0,
+      "pace": 0,
+      "avg_cadence": 0,
+      "total_elevation_gain": 0,
+      "calories": 0,
+      "trainer": false
+    }
+  ],
+  "recovery_analysis": {
+    "overall_status": "well_recovered",
+    "hrv_status": "good",
+    "sleep_status": "good",
+    "readiness_status": "high",
+    "hrv_vs_load_correlation": 0,
+    "sleep_vs_performance_correlation": 0,
+    "red_flags": [],
+    "recommendations": [
+      "Continue current training load",
+      "Maintain sleep quality",
+      "Monitor HRV trends"
+    ],
+    "insights": {
+      "hrv_insight": "HRV is stable and within normal range",
+      "sleep_insight": "Sleep quality is good with consistent duration",
+      "load_insight": "Training load is well-balanced with adequate recovery",
+      "subjective_insight": "Subjective metrics indicate good overall well-being"
+    }
+  },
+  "comparison_with_plan": {
+    "planned_vs_actual": {
+      "planned_hours": 0,
+      "actual_hours": 0,
+      "compliance_percent": 0
+    },
+    "by_discipline": {
+      "Swim": {
+        "planned_hours": 0,
+        "actual_hours": 0,
+        "variance_hours": 0,
+        "variance_percent": 0
+      },
+      "Bike": {
+        "planned_hours": 0,
+        "actual_hours": 0,
+        "variance_hours": 0,
+        "variance_percent": 0
+      },
+      "Run": {
+        "planned_hours": 0,
+        "actual_hours": 0,
+        "variance_hours": 0,
+        "variance_percent": 0
+      }
+    },
+    "intensity_match": "on_target",
+    "deviations": {
+      "missed_sessions": [],
+      "extra_sessions": [],
+      "modified_sessions": []
+    },
+    "overall_assessment": "Training was executed as planned with good compliance"
+  },
+  "notes": "Optional notes about the training week",
+  "tags": [
+    "base-phase",
+    "acl-recovery"
+  ]
+}
