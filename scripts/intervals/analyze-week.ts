@@ -21,6 +21,7 @@ import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
+import { generatePlanComparisonSummary } from './generate-plan-comparison-summary.js';
 import { comparePlanVsActual } from './plan-comparison/index.js';
 import type { EventData } from '../interfaces/intervals-types.js';
 import { readFileSync } from 'fs';
@@ -202,6 +203,14 @@ async function analyzeWeek(): Promise<void> {
       console.log(`  • Matched Workouts: ${planComparison.adherence_summary.matched}/${planComparison.adherence_summary.total_planned}`);
       console.log(`  • Missed Workouts: ${planComparison.adherence_summary.missed}`);
       console.log(`  • Unplanned Workouts: ${planComparison.adherence_summary.unplanned}\n`);
+
+      // Generate plan comparison summary
+      console.log('📄 Generating plan comparison summary...');
+      const planSummaryPath = generatePlanComparisonSummary(planComparison, {
+        weekStart: mondayStr,
+        outputDir: activitiesDir,
+      });
+      console.log(`✓ Saved to: ${planSummaryPath}\n`);
     }
 
     // Determine athlete ID
