@@ -12,13 +12,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      include: ['src/**/*.ts'],
       exclude: [
         'node_modules/',
         'dist/',
+        'tests/',
         '**/*.test.ts',
         '**/*.config.ts',
-        'scripts/test-setup.ts',
-        'scripts/scrapers/inspect-trainingpeaks.ts',
+        'src/scrapers/inspect-trainingpeaks.ts',
       ],
     },
 
@@ -26,10 +27,10 @@ export default defineConfig({
     testTimeout: 10000,
 
     // Include patterns
-    include: ['scripts/**/__tests__/*.test.ts'],
+    include: ['tests/**/*.test.ts'],
 
     // Exclude patterns
-    exclude: ['node_modules', 'dist'],
+    exclude: ['node_modules', 'dist', 'src'],
 
     // Reporter
     reporter: ['verbose'],
