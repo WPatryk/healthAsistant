@@ -204,9 +204,12 @@ After running the workflow, user can also:
 ## Privacy Note
 
 All data stays local:
-- Wellness data: `data/health/wellness/`
-- Activities: `data/training/analysis/`
-- Analysis: `data/training/analysis/`
+- Wellness data (JSON): `data/health/wellness/`
+- Activities (JSON): `data/training/analysis/`
+- Analysis (JSON): `data/training/analysis/`
+- Reports (Markdown - human-readable): `reports/`
+  - Weekly reports: `reports/weekly/`
+  - Training reports: `reports/training/`
 - Never pushed to git (in .gitignore)
 
 ---

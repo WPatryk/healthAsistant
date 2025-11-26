@@ -38,10 +38,11 @@
     "skipLibCheck": true
   },
   "include": [
-    "scripts/**/*.ts"
+    "src/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "tests"
   ]
 }

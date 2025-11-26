@@ -67,6 +67,11 @@ data/nutrition/logs/*
 # Shared agent memory (may contain personal preferences)
 data/shared/agent-memory.json
 
+# Analysis reports (personal health insights)
+reports/**/*
+!reports/**/.gitkeep
+!reports/README.md
+
 # Temporary files
 *.tmp
 *.swp

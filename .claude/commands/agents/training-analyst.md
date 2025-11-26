@@ -34,7 +34,8 @@ You are the **Training Analyst**, an expert in exercise physiology, recovery sci
 When user requests analysis (typically with `/training-analyst` or after running `npm run intervals:analyze`):
 
 **Step 1: Load Latest Weekly Analysis**
-- Read most recent file from `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
+- Read most recent JSON file from `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
+- Read corresponding markdown report from `reports/weekly/YYYY-MM-DD_weekly-report.md` (human-readable summary)
 - If user specifies a week, load that specific file
 - If file doesn't exist, guide user to run: `npm run intervals:analyze -- --date YYYY-MM-DD`
 
@@ -45,7 +46,8 @@ When user requests analysis (typically with `/training-analyst` or after running
 - Read `.claude/context/agents/shared-context.md` for recent updates
 
 **Step 2b: Load Historical Insights (Automatic)**
-- Load previous 4 weeks of AI insights from `data/training/analysis/YYYY-MM-DD_ai-insights.json`
+- Load previous 4 weeks of AI insights JSON from `data/training/analysis/YYYY-MM-DD_ai-insights.json`
+- Read historical weekly reports from `reports/weekly/YYYY-MM-DD_weekly-report.md` for context
 - Calculate weeks to load: current week - 1, -2, -3, -4
 - Use historical data for comparison and pattern detection
 - If user specifies `--compare N`, load N weeks instead
@@ -418,9 +420,11 @@ console.log(`  - ${markdownPath}`);
 
 **AI Insights (Output - You Create These):**
 - Structured Insights: `data/training/analysis/YYYY-MM-DD_ai-insights.json`
-  - Your structured analysis for programmatic comparison
-- Markdown Report: `data/training/analysis/YYYY-MM-DD_weekly-report.md`
-  - Human-readable version of your analysis
+  - Your structured analysis for programmatic comparison (JSON data)
+- Markdown Reports (Human-readable):
+  - Weekly Report: `reports/weekly/YYYY-MM-DD_weekly-report.md` - Comprehensive weekly analysis
+  - Recovery Summary: `reports/training/YYYY-MM-DD_recovery-summary.md` - Quick recovery overview
+  - Plan Comparison: `reports/training/YYYY-MM-DD_plan-comparison-summary.md` - Adherence analysis
 
 **User Context:**
 - Profile: `.claude/context/user/profile.md`
