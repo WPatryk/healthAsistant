@@ -28,12 +28,12 @@ export interface WellnessRepository {
   /**
    * Save wellness data for a week
    */
-  save(wellness: WellnessData[], weekStart: string): Promise<string>;
+  save(wellness: WellnessData[], weekStart: string): string;
 
   /**
    * Load wellness data for a week
    */
-  load(weekStart: string): Promise<WellnessData[] | null>;
+  load(weekStart: string): WellnessData[] | null;
 
   /**
    * Check if wellness data exists for a week
@@ -75,7 +75,7 @@ export class FileSystemWellnessRepository implements WellnessRepository {
    * @returns Path to the saved file
    * @throws Error if validation or write fails
    */
-  public async save(wellness: WellnessData[], weekStart: string): Promise<string> {
+  public save(wellness: WellnessData[], weekStart: string): string {
     const filePath = this.getFilePath(weekStart);
 
     // Ensure directory exists
@@ -121,7 +121,7 @@ export class FileSystemWellnessRepository implements WellnessRepository {
    * @returns Array of wellness data, or null if file doesn't exist
    * @throws Error if file is corrupted
    */
-  public async load(weekStart: string): Promise<WellnessData[] | null> {
+  public load(weekStart: string): WellnessData[] | null {
     const filePath = this.getFilePath(weekStart);
 
     if (!existsSync(filePath)) {
@@ -131,7 +131,7 @@ export class FileSystemWellnessRepository implements WellnessRepository {
 
     try {
       const content = readFileSync(filePath, 'utf-8');
-      const data: WellnessDataFile = JSON.parse(content);
+      const data = JSON.parse(content) as WellnessDataFile;
 
       logger.debug(`Loaded ${data.count} wellness records from ${filePath}`);
       return data.wellness;

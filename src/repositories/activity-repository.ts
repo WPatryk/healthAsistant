@@ -28,12 +28,12 @@ export interface ActivityRepository {
   /**
    * Save activity data for a week
    */
-  save(activities: ActivityData[], weekStart: string): Promise<string>;
+  save(activities: ActivityData[], weekStart: string): string;
 
   /**
    * Load activity data for a week
    */
-  load(weekStart: string): Promise<ActivityData[] | null>;
+  load(weekStart: string): ActivityData[] | null;
 
   /**
    * Check if activity data exists for a week
@@ -75,7 +75,7 @@ export class FileSystemActivityRepository implements ActivityRepository {
    * @returns Path to the saved file
    * @throws Error if validation or write fails
    */
-  public async save(activities: ActivityData[], weekStart: string): Promise<string> {
+  public save(activities: ActivityData[], weekStart: string): string {
     const filePath = this.getFilePath(weekStart);
 
     // Ensure directory exists
@@ -121,7 +121,7 @@ export class FileSystemActivityRepository implements ActivityRepository {
    * @returns Array of activity data, or null if file doesn't exist
    * @throws Error if file is corrupted
    */
-  public async load(weekStart: string): Promise<ActivityData[] | null> {
+  public load(weekStart: string): ActivityData[] | null {
     const filePath = this.getFilePath(weekStart);
 
     if (!existsSync(filePath)) {
@@ -131,7 +131,7 @@ export class FileSystemActivityRepository implements ActivityRepository {
 
     try {
       const content = readFileSync(filePath, 'utf-8');
-      const data: ActivityDataFile = JSON.parse(content);
+      const data = JSON.parse(content) as ActivityDataFile;
 
       logger.debug(`Loaded ${data.count} activities from ${filePath}`);
       return data.activities;

@@ -241,7 +241,7 @@ async function withRetry<T>(
     }
   }
 
-  throw lastError;
+  throw lastError ?? new Error(`Request failed after ${maxRetries} attempts`);
 }
 
 /**

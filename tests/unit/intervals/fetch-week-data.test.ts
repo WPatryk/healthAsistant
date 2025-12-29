@@ -161,7 +161,7 @@ describe('fetch-week-data', () => {
       saveWellnessData(mockWellness, mondayDate);
 
       const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
-      const savedData = JSON.parse(writeCall[1] as string);
+      const savedData = JSON.parse(writeCall[1] as string) as Record<string, unknown>;
 
       expect(savedData).toMatchObject({
         fetched_at: '2025-11-20T10:00:00.000Z',
@@ -248,7 +248,7 @@ describe('fetch-week-data', () => {
       saveActivitiesData(mockActivities, mondayDate);
 
       const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
-      const savedData = JSON.parse(writeCall[1] as string);
+      const savedData = JSON.parse(writeCall[1] as string) as Record<string, unknown>;
 
       expect(savedData).toMatchObject({
         fetched_at: '2025-11-20T10:00:00.000Z',
@@ -263,7 +263,10 @@ describe('fetch-week-data', () => {
       saveActivitiesData([], mondayDate);
 
       const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
-      const savedData = JSON.parse(writeCall[1] as string);
+      const savedData = JSON.parse(writeCall[1] as string) as {
+        count: number;
+        activities: unknown[];
+      };
 
       expect(savedData.count).toBe(0);
       expect(savedData.activities).toEqual([]);

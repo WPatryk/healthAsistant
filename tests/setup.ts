@@ -8,25 +8,20 @@ console.log('Node version:', process.version);
 console.log('Current directory:', process.cwd());
 console.log('Script location:', import.meta.url);
 
-// Test 1: Check if file reading works
-import { existsSync, readFileSync } from 'fs';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+// Test 1: Check if credentials loading works
+import { PATHS, CONFIG_FILES } from '../src/utils/config.js';
+import {
+  loadTrainingPeaksCredentials,
+  hasTrainingPeaksCredentials,
+} from '../src/utils/credentials.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = resolve(__dirname, '..');
+console.log('\nProject root:', PATHS.ROOT);
+console.log('Checking for credentials at:', CONFIG_FILES.TRAININGPEAKS);
+console.log('Credentials available:', hasTrainingPeaksCredentials());
 
-console.log('\nProject root:', PROJECT_ROOT);
-
-const credFile = resolve(PROJECT_ROOT, 'config/trainingpeaks.json');
-console.log('Checking for credentials at:', credFile);
-console.log('Credentials file exists:', existsSync(credFile));
-
-if (existsSync(credFile)) {
+if (hasTrainingPeaksCredentials()) {
   try {
-    const data = readFileSync(credFile, 'utf-8');
-    const creds = JSON.parse(data);
+    const creds = loadTrainingPeaksCredentials();
     console.log('✓ Credentials loaded successfully');
     console.log('  Username:', creds.username);
     console.log('  Base URL:', creds.base_url);

@@ -198,6 +198,6 @@ export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string
  */
 export async function loadWellnessData(filePath: string): Promise<WellnessData[]> {
   const { readFileSync } = await import('fs');
-  const data = JSON.parse(readFileSync(filePath, 'utf-8'));
+  const data = JSON.parse(readFileSync(filePath, 'utf-8')) as { wellness?: WellnessData[] };
   return data.wellness || [];
 }

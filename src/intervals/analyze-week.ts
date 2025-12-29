@@ -150,7 +150,7 @@ async function analyzeWeek(): Promise<void> {
 
     if (existsSync(eventsPath)) {
       console.log(`📥 Loading planned workouts from ${eventsPath}...`);
-      const eventsFile = JSON.parse(readFileSync(eventsPath, 'utf-8'));
+      const eventsFile = JSON.parse(readFileSync(eventsPath, 'utf-8')) as { events?: EventData[] };
       eventsData = eventsFile.events || [];
       hasPlanData = true;
       console.log(`✓ Loaded ${eventsData.length} planned workouts\n`);

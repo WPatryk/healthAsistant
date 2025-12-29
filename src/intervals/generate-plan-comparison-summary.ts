@@ -7,7 +7,13 @@
 
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import type { PlanComparison } from '../types/plan-comparison-types.js';
+import type {
+  PlanComparison,
+  AdherenceSummary,
+  LoadComparison,
+  MissedWorkout,
+  UnplannedWorkout,
+} from '../types/plan-comparison-types.js';
 
 export interface PlanComparisonSummaryOptions {
   weekStart: string;
@@ -295,7 +301,7 @@ function formatAdherenceStatus(status: string): string {
   }
 }
 
-function getAdherenceAssessment(adherence: any, load: any): string {
+function getAdherenceAssessment(adherence: AdherenceSummary, load: LoadComparison): string {
   const rate = adherence.adherence_rate;
   const loadDiff = Math.abs(load.load_difference_percent);
 
@@ -322,7 +328,11 @@ Adherence at ${rate}% indicates some challenges with plan execution. ${loadDiff 
 Adherence at ${rate}% indicates the current plan is not sustainable or realistic. ${loadDiff > 20 ? `Load deviation of ${loadDiff.toFixed(1)}% compounds this concern.` : ''} Recommend immediate plan review and adjustment to match your current capacity, schedule, and constraints.`;
 }
 
-function getAdherenceRecommendations(adherence: any, load: any, comparison: any): string {
+function getAdherenceRecommendations(
+  adherence: AdherenceSummary,
+  load: LoadComparison,
+  comparison: PlanComparison
+): string {
   const recommendations: string[] = [];
   const rate = adherence.adherence_rate;
   const loadDiff = Math.abs(load.load_difference_percent);
@@ -371,7 +381,7 @@ function getAdherenceRecommendations(adherence: any, load: any, comparison: any)
 
   // Missed workout patterns
   const highImpactMissed = comparison.missed_workouts.filter(
-    (m: any) => m.impact === 'high'
+    (m: MissedWorkout) => m.impact === 'high'
   ).length;
   if (highImpactMissed > 0) {
     recommendations.push(`**Address High-Impact Misses:**`);
@@ -386,7 +396,7 @@ function getAdherenceRecommendations(adherence: any, load: any, comparison: any)
 
   // Unplanned workout impacts
   const negativeUnplanned = comparison.unplanned_workouts.filter(
-    (u: any) => u.impact === 'negative'
+    (u: UnplannedWorkout) => u.impact === 'negative'
   ).length;
   if (negativeUnplanned > 0) {
     recommendations.push(`**Manage Unplanned Intensity:**`);
