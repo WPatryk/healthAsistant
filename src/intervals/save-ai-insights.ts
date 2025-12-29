@@ -43,7 +43,10 @@ export function saveAIInsights(
 /**
  * Load AI insights from JSON file
  */
-export function loadAIInsights(weekStart: string, dataDir: string = 'data/training/analysis'): AIInsights | null {
+export function loadAIInsights(
+  weekStart: string,
+  dataDir: string = 'data/training/analysis'
+): AIInsights | null {
   const filePath = join(dataDir, `${weekStart}_ai-insights.json`);
 
   if (!existsSync(filePath)) {
@@ -81,7 +84,10 @@ export function loadHistoricalInsights(
 /**
  * Load Markdown report
  */
-export function loadMarkdownReport(weekStart: string, reportDir: string = 'reports/weekly'): string | null {
+export function loadMarkdownReport(
+  weekStart: string,
+  reportDir: string = 'reports/weekly'
+): string | null {
   const filePath = join(reportDir, `${weekStart}_weekly-report.md`);
 
   if (!existsSync(filePath)) {
@@ -99,7 +105,10 @@ export function loadMarkdownReport(weekStart: string, reportDir: string = 'repor
 /**
  * Check if AI insights exist for a given week
  */
-export function hasAIInsights(weekStart: string, dataDir: string = 'data/training/analysis'): boolean {
+export function hasAIInsights(
+  weekStart: string,
+  dataDir: string = 'data/training/analysis'
+): boolean {
   const jsonPath = join(dataDir, `${weekStart}_ai-insights.json`);
   return existsSync(jsonPath);
 }
@@ -109,7 +118,13 @@ export function hasAIInsights(weekStart: string, dataDir: string = 'data/trainin
  */
 export function generateMarkdownReport(insights: AIInsights): string {
   const { week_start, analyzed_at, executive_summary } = insights;
-  const { wellness_assessment, training_assessment, fitness_assessment, acl_assessment, recommendations } = insights;
+  const {
+    wellness_assessment,
+    training_assessment,
+    fitness_assessment,
+    acl_assessment,
+    recommendations,
+  } = insights;
 
   const date = new Date(analyzed_at);
   const formattedDate = date.toLocaleString('en-US', {
@@ -153,9 +168,13 @@ ${executive_summary}
 - **Status:** ${formatStatus(wellness_assessment.readiness_status)}
 - **Assessment:** ${wellness_assessment.readiness_interpretation}
 
-${wellness_assessment.red_flags.length > 0 ? `### 🚨 Red Flags
+${
+  wellness_assessment.red_flags.length > 0
+    ? `### 🚨 Red Flags
 ${wellness_assessment.red_flags.map((flag) => `- ${flag}`).join('\n')}
-` : ''}
+`
+    : ''
+}
 
 ### Key Insights
 ${wellness_assessment.key_insights.map((insight) => `- ${insight}`).join('\n')}
@@ -215,14 +234,22 @@ ${fitness_assessment.key_insights.map((insight) => `- ${insight}`).join('\n')}
 ### Risk Assessment
 ${acl_assessment.risk_interpretation}
 
-${acl_assessment.concerns.length > 0 ? `### Concerns
+${
+  acl_assessment.concerns.length > 0
+    ? `### Concerns
 ${acl_assessment.concerns.map((concern) => `- ${concern}`).join('\n')}
-` : ''}
+`
+    : ''
+}
 
-${acl_assessment.medical_consultation_needed ? `
+${
+  acl_assessment.medical_consultation_needed
+    ? `
 ### ⚠️ Medical Consultation Required
 This training load or pattern requires review by your medical trainer before proceeding.
-` : ''}
+`
+    : ''
+}
 
 ---
 
@@ -239,13 +266,21 @@ ${recommendations.immediate_actions.map((action, i) => `${i + 1}. ${action}`).jo
 - **Intensity:** ${formatStatus(recommendations.next_week_plan.intensity_guidance)}
 - **Rest Days:** ${recommendations.next_week_plan.rest_days}
 
-${recommendations.next_week_plan.specific_modifications.length > 0 ? `#### Specific Modifications
+${
+  recommendations.next_week_plan.specific_modifications.length > 0
+    ? `#### Specific Modifications
 ${recommendations.next_week_plan.specific_modifications.map((mod) => `- ${mod}`).join('\n')}
-` : ''}
+`
+    : ''
+}
 
-${recommendations.additional_guidance.length > 0 ? `### Additional Guidance
+${
+  recommendations.additional_guidance.length > 0
+    ? `### Additional Guidance
 ${recommendations.additional_guidance.map((guidance) => `- ${guidance}`).join('\n')}
-` : ''}
+`
+    : ''
+}
 
 ### Agent Coordination Required
 ${formatAgentCoordination(recommendations.agent_coordination)}

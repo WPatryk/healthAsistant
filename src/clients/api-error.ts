@@ -27,12 +27,14 @@ export class IntervalsApiError extends Error {
    * @param status - HTTP status code (e.g., 404, 500)
    * @param response - Optional Response object for additional context
    * @param cause - Optional underlying error that caused this error
+   * @param context - Optional contextual information for debugging
    */
   constructor(
     message: string,
     public readonly status: number,
     public readonly response?: Response,
-    public readonly cause?: Error
+    public readonly cause?: Error,
+    public readonly context?: Record<string, unknown>
   ) {
     super(message);
     this.name = 'IntervalsApiError';
@@ -115,6 +117,7 @@ export class IntervalsApiError extends Error {
       name: this.name,
       message: this.message,
       status: this.status,
+      context: this.context,
       stack: this.stack,
       cause: this.cause?.message,
     };

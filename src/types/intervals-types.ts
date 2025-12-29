@@ -496,13 +496,7 @@ export type WellnessMetricKey = keyof Pick<
 
 export type ActivityMetricKey = keyof Pick<
   ActivityData,
-  | 'icu_training_load'
-  | 'avg_watts'
-  | 'np'
-  | 'intensity'
-  | 'avg_hr'
-  | 'average_speed'
-  | 'pace'
+  'icu_training_load' | 'avg_watts' | 'np' | 'intensity' | 'avg_hr' | 'average_speed' | 'pace'
 >;
 
 // ============================================================================

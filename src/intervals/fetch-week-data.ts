@@ -104,7 +104,9 @@ function calculateMondayDate(options: FetchOptions): Date {
     // Parse number of weeks ago
     const weeksAgo = parseInt(options.week, 10);
     if (isNaN(weeksAgo) || weeksAgo < 0) {
-      throw new Error(`Invalid week value: ${options.week}. Use 'last', 'current', or a positive number.`);
+      throw new Error(
+        `Invalid week value: ${options.week}. Use 'last', 'current', or a positive number.`
+      );
     }
 
     return addDays(currentMonday, -7 * weeksAgo);
@@ -117,7 +119,11 @@ function calculateMondayDate(options: FetchOptions): Date {
 /**
  * Save wellness data to JSON file
  */
-function saveWellnessData(wellness: WellnessData[], mondayDate: string, outputDir?: string): string {
+function saveWellnessData(
+  wellness: WellnessData[],
+  mondayDate: string,
+  outputDir?: string
+): string {
   const baseDir = outputDir || 'data/health/wellness';
   const filePath = join(baseDir, `${mondayDate}_wellness.json`);
 
@@ -139,7 +145,11 @@ function saveWellnessData(wellness: WellnessData[], mondayDate: string, outputDi
 /**
  * Save activities data to JSON file
  */
-function saveActivitiesData(activities: ActivityData[], mondayDate: string, outputDir?: string): string {
+function saveActivitiesData(
+  activities: ActivityData[],
+  mondayDate: string,
+  outputDir?: string
+): string {
   const baseDir = outputDir || 'data/training/analysis';
   const filePath = join(baseDir, `${mondayDate}_activities.json`);
 
@@ -218,9 +228,10 @@ async function withRetry<T>(
       }
 
       if (attempt < maxRetries) {
-        const waitTime = error instanceof IntervalsApiError && error.isRateLimited()
-          ? 60000 // Wait 1 minute for rate limit
-          : delayMs * attempt; // Exponential backoff
+        const waitTime =
+          error instanceof IntervalsApiError && error.isRateLimited()
+            ? 60000 // Wait 1 minute for rate limit
+            : delayMs * attempt; // Exponential backoff
 
         console.log(`  ⚠️  Attempt ${attempt} failed. Retrying in ${waitTime / 1000}s...`);
         console.log(`  Error: ${error instanceof Error ? error.message : String(error)}`);
@@ -288,9 +299,12 @@ async function fetchDateRange(
   const endMonday = getMondayOfWeek(toDate);
 
   // Calculate total weeks
-  const totalWeeks = Math.ceil((endMonday.getTime() - startMonday.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+  const totalWeeks =
+    Math.ceil((endMonday.getTime() - startMonday.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
 
-  console.log(`\n📅 Fetching ${totalWeeks} weeks from ${formatDate(startMonday)} to ${formatDate(endMonday)}\n`);
+  console.log(
+    `\n📅 Fetching ${totalWeeks} weeks from ${formatDate(startMonday)} to ${formatDate(endMonday)}\n`
+  );
 
   let currentMonday = new Date(startMonday);
   let weekNumber = 1;
@@ -312,7 +326,9 @@ async function fetchDateRange(
         console.log('skipped');
         skipped++;
       } else {
-        console.log(`✓ (${stats.wellness} wellness, ${stats.activities} activities, ${stats.events} events)`);
+        console.log(
+          `✓ (${stats.wellness} wellness, ${stats.activities} activities, ${stats.events} events)`
+        );
         totalWellness += stats.wellness;
         totalActivities += stats.activities;
         totalEvents += stats.events;
@@ -406,9 +422,18 @@ async function fetchWeekData(): Promise<void> {
         console.log('ℹ️  Data files already exist for this week.');
         console.log('   Use --force to refetch and overwrite existing data.\n');
 
-        const wellnessPath = join(options.output || 'data/health/wellness', `${mondayStr}_wellness.json`);
-        const activitiesPath = join(options.output || 'data/training/analysis', `${mondayStr}_activities.json`);
-        const eventsPath = join(options.output || 'data/training/analysis', `${mondayStr}_events.json`);
+        const wellnessPath = join(
+          options.output || 'data/health/wellness',
+          `${mondayStr}_wellness.json`
+        );
+        const activitiesPath = join(
+          options.output || 'data/training/analysis',
+          `${mondayStr}_activities.json`
+        );
+        const eventsPath = join(
+          options.output || 'data/training/analysis',
+          `${mondayStr}_events.json`
+        );
 
         console.log(`   Wellness: ${wellnessPath}`);
         console.log(`   Activities: ${activitiesPath}`);

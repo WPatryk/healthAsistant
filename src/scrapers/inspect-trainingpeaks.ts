@@ -65,7 +65,7 @@ async function inspectTrainingPeaks() {
     console.log('\nInstructions:');
     console.log('1. Browser will open and log you into TrainingPeaks');
     console.log('2. Navigate to your calendar if not already there');
-    console.log('3. Right-click on workout elements and choose \'Inspect\'');
+    console.log("3. Right-click on workout elements and choose 'Inspect'");
     console.log('4. Note down the CSS selectors/classes used for:');
     console.log('   - Calendar day containers (usually [data-date="YYYY-MM-DD"])');
     console.log('   - Workout cards within a day (.workout-card, .planned-workout)');
@@ -79,7 +79,7 @@ async function inspectTrainingPeaks() {
     browser = await chromium.launch({ headless: false });
     const context: BrowserContext = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
     });
 
     const page = await context.newPage();
@@ -133,7 +133,6 @@ async function inspectTrainingPeaks() {
     await waitForEnter();
 
     console.log('\nClosing browser...');
-
   } catch (error) {
     console.error('ERROR:', error);
     throw error;
@@ -153,7 +152,7 @@ function waitForEnter(): Promise<void> {
   return new Promise((resolve) => {
     const rl = readline.createInterface({
       input: process.stdin,
-      output: process.stdout
+      output: process.stdout,
     });
 
     rl.question('', () => {

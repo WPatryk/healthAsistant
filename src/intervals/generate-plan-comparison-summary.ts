@@ -53,13 +53,13 @@ function createPlanComparisonMarkdown(comparison: PlanComparison, weekStart: str
 
 **Period:** ${weekStart} to ${weekEnd}
 **Generated:** ${new Date(now).toLocaleString('en-US', {
-  weekday: 'long',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit'
-})}
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })}
 
 ---
 
@@ -87,9 +87,12 @@ ${load.load_difference_percent > 20 ? '⚠️ **Significant load deviation detec
 
 | Day | Planned | Actual | Diff | Status |
 |-----|---------|--------|------|--------|
-${load.by_day.map(day =>
-  `| ${day.day_name} | ${day.planned_load} | ${day.actual_load} | ${formatDifference(day.difference)} | ${formatAdherenceStatus(day.adherence_status)} |`
-).join('\n')}
+${load.by_day
+  .map(
+    (day) =>
+      `| ${day.day_name} | ${day.planned_load} | ${day.actual_load} | ${formatDifference(day.difference)} | ${formatAdherenceStatus(day.adherence_status)} |`
+  )
+  .join('\n')}
 
 **Legend:** ✓ Matched · ⬇️ Under · ⬆️ Over · 💤 Rest Day
 
@@ -97,52 +100,78 @@ ${load.by_day.map(day =>
 
 ## 🏃 Discipline-Specific Adherence
 
-${load.by_discipline.length > 0 ? load.by_discipline.map(disc => {
-  const deviation = Math.abs(disc.difference_percent);
-  const emoji = deviation <= 10 ? '✓' : deviation <= 20 ? 'ℹ️' : '⚠️';
-  return `### ${emoji} ${disc.discipline}
+${
+  load.by_discipline.length > 0
+    ? load.by_discipline
+        .map((disc) => {
+          const deviation = Math.abs(disc.difference_percent);
+          const emoji = deviation <= 10 ? '✓' : deviation <= 20 ? 'ℹ️' : '⚠️';
+          return `### ${emoji} ${disc.discipline}
 - **Planned:** ${disc.planned_load} TSS
 - **Actual:** ${disc.actual_load} TSS
 - **Difference:** ${formatDifference(disc.difference)} TSS (${formatLoadDifferencePercent(disc.difference_percent)}%)`;
-}).join('\n\n') : 'No discipline-specific data available.'}
+        })
+        .join('\n\n')
+    : 'No discipline-specific data available.'
+}
 
 ---
 
 ## 📊 Workout Analysis
 
 ### ✓ Matched Workouts (${comparison.matched_workouts.length})
-${comparison.matched_workouts.length > 0 ?
-  comparison.matched_workouts.map(m => {
-    const qualityBadge = m.match_quality === 'exact' ? '🎯' : m.match_quality === 'close' ? '🎪' : '⚪';
-    const deviationCount = m.deviations.length;
-    return `- **${m.date}** ${qualityBadge} ${m.match_quality} match${deviationCount > 0 ? ` (${deviationCount} deviation${deviationCount > 1 ? 's' : ''})` : ''}
+${
+  comparison.matched_workouts.length > 0
+    ? comparison.matched_workouts
+        .map((m) => {
+          const qualityBadge =
+            m.match_quality === 'exact' ? '🎯' : m.match_quality === 'close' ? '🎪' : '⚪';
+          const deviationCount = m.deviations.length;
+          return `- **${m.date}** ${qualityBadge} ${m.match_quality} match${deviationCount > 0 ? ` (${deviationCount} deviation${deviationCount > 1 ? 's' : ''})` : ''}
   - Planned: ${m.planned.name || m.planned.category}
-  - Actual: ${m.actual.name || m.actual.type}${deviationCount > 0 ? `\n  - Deviations: ${m.deviations.map(d => `${d.aspect} (${d.severity})`).join(', ')}` : ''}`;
-  }).join('\n') :
-  'No matched workouts this week.'}
+  - Actual: ${m.actual.name || m.actual.type}${deviationCount > 0 ? `\n  - Deviations: ${m.deviations.map((d) => `${d.aspect} (${d.severity})`).join(', ')}` : ''}`;
+        })
+        .join('\n')
+    : 'No matched workouts this week.'
+}
 
 **Match Quality Legend:** 🎯 Exact · 🎪 Close · ⚪ Loose
 
 ### ❌ Missed Workouts (${comparison.missed_workouts.length})
-${comparison.missed_workouts.length > 0 ?
-  comparison.missed_workouts.map(m => {
-    const impactBadge = m.impact === 'high' ? '🔴' : m.impact === 'medium' ? '🟡' : '🟢';
-    return `- **${m.date}** ${impactBadge} ${m.impact} impact
+${
+  comparison.missed_workouts.length > 0
+    ? comparison.missed_workouts
+        .map((m) => {
+          const impactBadge = m.impact === 'high' ? '🔴' : m.impact === 'medium' ? '🟡' : '🟢';
+          return `- **${m.date}** ${impactBadge} ${m.impact} impact
   - ${m.planned.name || m.planned.category}${m.planned.load ? ` (${m.planned.load} TSS)` : ''}`;
-  }).join('\n') :
-  'No missed workouts - excellent execution! ✓'}
+        })
+        .join('\n')
+    : 'No missed workouts - excellent execution! ✓'
+}
 
 **Impact Legend:** 🔴 High · 🟡 Medium · 🟢 Low
 
 ### ➕ Unplanned Workouts (${comparison.unplanned_workouts.length})
-${comparison.unplanned_workouts.length > 0 ?
-  comparison.unplanned_workouts.map(u => {
-    const categoryBadge = u.category === 'recovery' ? '♻️' : u.category === 'make_up' ? '📝' : u.category === 'spontaneous' ? '⚡' : '❓';
-    const impactBadge = u.impact === 'positive' ? '➕' : u.impact === 'negative' ? '➖' : '•';
-    return `- **${u.date}** ${categoryBadge} ${u.category} ${impactBadge} ${u.impact}
+${
+  comparison.unplanned_workouts.length > 0
+    ? comparison.unplanned_workouts
+        .map((u) => {
+          const categoryBadge =
+            u.category === 'recovery'
+              ? '♻️'
+              : u.category === 'make_up'
+                ? '📝'
+                : u.category === 'spontaneous'
+                  ? '⚡'
+                  : '❓';
+          const impactBadge = u.impact === 'positive' ? '➕' : u.impact === 'negative' ? '➖' : '•';
+          return `- **${u.date}** ${categoryBadge} ${u.category} ${impactBadge} ${u.impact}
   - ${u.actual.name || u.actual.type}${u.actual.icu_training_load ? ` (${u.actual.icu_training_load} TSS)` : ''}`;
-  }).join('\n') :
-  'No unplanned workouts - strict plan adherence! ✓'}
+        })
+        .join('\n')
+    : 'No unplanned workouts - strict plan adherence! ✓'
+}
 
 **Category Legend:** ♻️ Recovery · 📝 Make-up · ⚡ Spontaneous
 **Impact Legend:** ➕ Positive · • Neutral · ➖ Negative
@@ -169,16 +198,17 @@ ${getAdherenceRecommendations(adherence, load, comparison)}
 
 ## 📈 Next Steps
 
-${adherence.adherence_rate < 80 || Math.abs(load.load_difference_percent) > 20 ?
-`⚠️ **Plan adjustment recommended.** Consider consulting with:
+${
+  adherence.adherence_rate < 80 || Math.abs(load.load_difference_percent) > 20
+    ? `⚠️ **Plan adjustment recommended.** Consider consulting with:
 - **/triathlon-coach** - Adjust training plan for better feasibility
 - **/training-analyst** - Deep dive into patterns and constraints
 
 Or use the complete weekly review:
 \`\`\`
 /intervals-weekly-review
-\`\`\`` :
-`✓ Plan execution is on track. Continue with current approach.
+\`\`\``
+    : `✓ Plan execution is on track. Continue with current approach.
 
 For comprehensive AI-powered analysis:
 \`\`\`
@@ -188,7 +218,8 @@ For comprehensive AI-powered analysis:
 For weekly review:
 \`\`\`
 /intervals-weekly-review
-\`\`\``}
+\`\`\``
+}
 
 ---
 
@@ -251,11 +282,16 @@ function formatDifference(diff: number): string {
 
 function formatAdherenceStatus(status: string): string {
   switch (status) {
-    case 'matched': return '✓ Matched';
-    case 'under': return '⬇️ Under';
-    case 'over': return '⬆️ Over';
-    case 'rest_day': return '💤 Rest';
-    default: return status;
+    case 'matched':
+      return '✓ Matched';
+    case 'under':
+      return '⬇️ Under';
+    case 'over':
+      return '⬆️ Over';
+    case 'rest_day':
+      return '💤 Rest';
+    default:
+      return status;
   }
 }
 
@@ -322,30 +358,48 @@ function getAdherenceRecommendations(adherence: any, load: any, comparison: any)
   } else if (loadDiff > 20) {
     recommendations.push('**Moderate Load Adjustment Needed:**');
     if (load.load_difference > 0) {
-      recommendations.push('- Exceeding plan suggests either plan is too conservative or unplanned intensity creep');
+      recommendations.push(
+        '- Exceeding plan suggests either plan is too conservative or unplanned intensity creep'
+      );
       recommendations.push('- Review if unplanned hard efforts are disrupting recovery');
     } else {
-      recommendations.push('- Undershooting plan consistently - review if fatigue or time constraints are limiting');
+      recommendations.push(
+        '- Undershooting plan consistently - review if fatigue or time constraints are limiting'
+      );
     }
   }
 
   // Missed workout patterns
-  const highImpactMissed = comparison.missed_workouts.filter((m: any) => m.impact === 'high').length;
+  const highImpactMissed = comparison.missed_workouts.filter(
+    (m: any) => m.impact === 'high'
+  ).length;
   if (highImpactMissed > 0) {
     recommendations.push(`**Address High-Impact Misses:**`);
-    recommendations.push(`- ${highImpactMissed} key workout(s) missed - these are critical for progression`);
-    recommendations.push('- Prioritize scheduling key sessions when you are most likely to complete them');
+    recommendations.push(
+      `- ${highImpactMissed} key workout(s) missed - these are critical for progression`
+    );
+    recommendations.push(
+      '- Prioritize scheduling key sessions when you are most likely to complete them'
+    );
     recommendations.push('- Consider if these workouts are too difficult or poorly timed');
   }
 
   // Unplanned workout impacts
-  const negativeUnplanned = comparison.unplanned_workouts.filter((u: any) => u.impact === 'negative').length;
+  const negativeUnplanned = comparison.unplanned_workouts.filter(
+    (u: any) => u.impact === 'negative'
+  ).length;
   if (negativeUnplanned > 0) {
     recommendations.push(`**Manage Unplanned Intensity:**`);
-    recommendations.push(`- ${negativeUnplanned} unplanned high-intensity session(s) may disrupt recovery`);
-    recommendations.push('- If spontaneous rides/runs occur, reduce intensity to avoid plan disruption');
+    recommendations.push(
+      `- ${negativeUnplanned} unplanned high-intensity session(s) may disrupt recovery`
+    );
+    recommendations.push(
+      '- If spontaneous rides/runs occur, reduce intensity to avoid plan disruption'
+    );
     recommendations.push('- Build social/group workout opportunities into the plan proactively');
   }
 
-  return recommendations.length > 0 ? recommendations.join('\n') : 'Continue current approach. Execution is excellent.';
+  return recommendations.length > 0
+    ? recommendations.join('\n')
+    : 'Continue current approach. Execution is excellent.';
 }

@@ -2,12 +2,13 @@
  * intervals.icu API Client
  *
  * Provides a TypeScript client for interacting with the intervals.icu REST API.
- * Handles authentication, rate limiting, error handling, and data retrieval.
+ * Handles authentication, rate limiting, error handling, caching, and data retrieval.
  *
  * API Documentation: https://intervals.icu/api-docs.html
  * Swagger UI: https://intervals.icu/api/v1/docs/swagger-ui/index.html
  */
 
+import { z } from 'zod';
 import {
   IntervalsConfig,
   WellnessData,
@@ -15,42 +16,209 @@ import {
   EventData,
   AthleteData,
 } from '../types/intervals-types.js';
+import {
+  IntervalsConfigSchema,
+  WellnessDataSchema,
+  ActivityDataSchema,
+  EventDataSchema,
+  AthleteDataSchema,
+} from '../types/intervals-schemas.js';
 import { formatDate } from '../utils/date-helpers.js';
 import { IntervalsApiError } from './api-error.js';
+import { logger } from '../utils/logger.js';
+import { RETRY, CACHE, TIME } from '../utils/constants.js';
 
 /**
- * intervals.icu API Client
+ * Cache entry structure
+ */
+interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+  ttl: number;
+}
+
+/**
+ * intervals.icu API Client with retry logic, caching, and validation
  *
- * Usage:
- *   const client = new IntervalsApiClient(config);
- *   const wellness = await client.getWellness('2025-11-18', '2025-11-24');
- *   const activities = await client.getActivities('2025-11-18', '2025-11-24');
+ * @example
+ * ```typescript
+ * const client = new IntervalsApiClient(config);
+ * const wellness = await client.getWellness('2025-11-18', '2025-11-24');
+ * const activities = await client.getActivities('2025-11-18', '2025-11-24');
+ * ```
  */
 export class IntervalsApiClient {
   private config: IntervalsConfig;
   private authHeader: string;
+  private cache = new Map<string, CacheEntry<unknown>>();
 
   constructor(config: IntervalsConfig) {
-    this.config = config;
+    // Validate config with Zod
+    const validatedConfig = IntervalsConfigSchema.parse(config);
+    this.config = validatedConfig;
+
     // intervals.icu uses Basic Auth with username "API_KEY" and password as the actual API key
     const credentials = Buffer.from(`API_KEY:${config.api_key}`).toString('base64');
     this.authHeader = `Basic ${credentials}`;
   }
 
   /**
-   * Make a GET request to the intervals.icu API
+   * Sleep utility for retry delays
    */
-  private async get<T>(endpoint: string, params?: Record<string, string>): Promise<T> {
-    const url = new URL(`${this.config.base_url}${endpoint}`);
+  private async sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 
-    // Add query parameters
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        url.searchParams.append(key, value);
-      });
+  /**
+   * Generate cache key from endpoint and params
+   */
+  private getCacheKey(endpoint: string, params?: Record<string, string>): string {
+    const paramStr = params ? `?${new URLSearchParams(params).toString()}` : '';
+    return `${endpoint}${paramStr}`;
+  }
+
+  /**
+   * Get data from cache if available and not expired
+   */
+  private getFromCache<T>(key: string): T | null {
+    const entry = this.cache.get(key);
+    if (!entry) {
+      return null;
     }
 
-    try {
+    const isExpired = Date.now() - entry.timestamp > entry.ttl;
+    if (isExpired) {
+      this.cache.delete(key);
+      return null;
+    }
+
+    logger.debug(`Cache hit for ${key}`);
+    return entry.data as T;
+  }
+
+  /**
+   * Set data in cache
+   */
+  private setInCache<T>(key: string, data: T, ttl = CACHE.DEFAULT_TTL_MS): void {
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now(),
+      ttl,
+    });
+  }
+
+  /**
+   * Clear all cache entries
+   */
+  public clearCache(): void {
+    this.cache.clear();
+    logger.debug('Cache cleared');
+  }
+
+  /**
+   * Execute request with retry logic
+   */
+  private async requestWithRetry<T>(
+    requestFn: () => Promise<T>,
+    context?: Record<string, unknown>
+  ): Promise<T> {
+    let lastError: Error | undefined;
+
+    for (let attempt = 1; attempt <= RETRY.MAX_ATTEMPTS; attempt++) {
+      try {
+        return await requestFn();
+      } catch (error) {
+        if (error instanceof IntervalsApiError) {
+          // Don't retry on auth errors
+          if (error.isUnauthorized() || error.isForbidden()) {
+            logger.error('Authentication error, not retrying', error.toJSON());
+            throw error;
+          }
+
+          // Special handling for rate limiting
+          if (error.isRateLimited()) {
+            logger.warn(
+              `Rate limited, waiting ${RETRY.RATE_LIMIT_WAIT_MS}ms before retry ${attempt}/${RETRY.MAX_ATTEMPTS}`
+            );
+            await this.sleep(RETRY.RATE_LIMIT_WAIT_MS);
+            continue;
+          }
+
+          // Don't retry on client errors (except rate limiting)
+          if (error.isClientError() && !error.isRateLimited()) {
+            throw error;
+          }
+
+          // Retry on server errors
+          if (error.isServerError() && attempt < RETRY.MAX_ATTEMPTS) {
+            const delay = RETRY.DELAY_MS * attempt; // Exponential backoff
+            logger.warn(
+              `Server error, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
+              { context, error: error.toJSON() }
+            );
+            await this.sleep(delay);
+            continue;
+          }
+
+          throw error;
+        }
+
+        // Network or unexpected errors
+        lastError = error as Error;
+        if (attempt < RETRY.MAX_ATTEMPTS) {
+          const delay = RETRY.DELAY_MS * attempt;
+          logger.warn(
+            `Request failed, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
+            {
+              error: lastError.message,
+              context,
+            }
+          );
+          await this.sleep(delay);
+        }
+      }
+    }
+
+    throw lastError || new Error(`Request failed after ${RETRY.MAX_ATTEMPTS} attempts`);
+  }
+
+  /**
+   * Make a GET request to the intervals.icu API with retry, caching, and optional validation
+   */
+  private async get<T>(
+    endpoint: string,
+    params?: Record<string, string>,
+    options: {
+      useCache?: boolean;
+      cacheTtl?: number;
+      schema?: z.ZodSchema<T>;
+    } = {}
+  ): Promise<T> {
+    const { useCache = true, cacheTtl = CACHE.DEFAULT_TTL_MS, schema } = options;
+
+    // Check cache first
+    if (useCache) {
+      const cacheKey = this.getCacheKey(endpoint, params);
+      const cached = this.getFromCache<T>(cacheKey);
+      if (cached) {
+        return cached;
+      }
+    }
+
+    const context = { endpoint, params };
+
+    const data = await this.requestWithRetry(async () => {
+      const url = new URL(`${this.config.base_url}${endpoint}`);
+
+      // Add query parameters
+      if (params) {
+        Object.entries(params).forEach(([key, value]) => {
+          url.searchParams.append(key, value);
+        });
+      }
+
+      logger.debug(`GET ${url.toString()}`);
+
       const response = await fetch(url.toString(), {
         method: 'GET',
         headers: {
@@ -63,37 +231,52 @@ export class IntervalsApiClient {
       if (!response.ok) {
         const errorText = await response.text();
         throw new IntervalsApiError(
-          `API request failed: ${response.statusText}\n${errorText}`,
+          `API request failed: ${response.statusText}`,
           response.status,
-          response
+          response,
+          undefined,
+          { ...context, errorText }
         );
       }
 
-      const data = await response.json();
-      return data as T;
-    } catch (error) {
-      if (error instanceof IntervalsApiError) {
-        throw error;
+      const json = await response.json();
+
+      // Validate with Zod if schema provided
+      if (schema) {
+        try {
+          return schema.parse(json);
+        } catch (validationError) {
+          logger.error('Response validation failed', {
+            endpoint,
+            error: validationError,
+          });
+          // Continue without validation for now - log but don't fail
+          return json as T;
+        }
       }
-      if (error instanceof Error) {
-        throw new IntervalsApiError(
-          `Failed to fetch from intervals.icu: ${error.message}`,
-          0,
-          undefined,
-          error
-        );
-      }
-      throw error;
+
+      return json as T;
+    }, context);
+
+    // Cache the result
+    if (useCache) {
+      const cacheKey = this.getCacheKey(endpoint, params);
+      this.setInCache(cacheKey, data, cacheTtl);
     }
+
+    return data;
   }
 
   /**
-   * Make a PUT request to the intervals.icu API
+   * Make a PUT request to the intervals.icu API with retry
    */
   private async put<T>(endpoint: string, body: unknown): Promise<T> {
     const url = `${this.config.base_url}${endpoint}`;
+    const context = { endpoint, method: 'PUT' };
 
-    try {
+    return this.requestWithRetry(async () => {
+      logger.debug(`PUT ${url}`);
+
       const response = await fetch(url, {
         method: 'PUT',
         headers: {
@@ -107,28 +290,17 @@ export class IntervalsApiClient {
       if (!response.ok) {
         const errorText = await response.text();
         throw new IntervalsApiError(
-          `API request failed: ${response.statusText}\n${errorText}`,
+          `API request failed: ${response.statusText}`,
           response.status,
-          response
+          response,
+          undefined,
+          { ...context, errorText }
         );
       }
 
       const data = await response.json();
       return data as T;
-    } catch (error) {
-      if (error instanceof IntervalsApiError) {
-        throw error;
-      }
-      if (error instanceof Error) {
-        throw new IntervalsApiError(
-          `Failed to update intervals.icu: ${error.message}`,
-          0,
-          undefined,
-          error
-        );
-      }
-      throw error;
-    }
+    }, context);
   }
 
   /**
@@ -145,16 +317,20 @@ export class IntervalsApiClient {
    * @param newest - End date (YYYY-MM-DD format)
    * @returns Array of wellness data
    *
-   * Example:
-   *   const wellness = await client.getWellness('2025-11-18', '2025-11-24');
+   * @example
+   * ```typescript
+   * const wellness = await client.getWellness('2025-11-18', '2025-11-24');
+   * ```
    */
   public async getWellness(oldest: string, newest: string): Promise<WellnessData[]> {
     const endpoint = `/athlete/${this.config.athlete_id}/wellness`;
     const params = { oldest, newest };
 
-    console.log(`Fetching wellness data from ${oldest} to ${newest}...`);
-    const data = await this.get<WellnessData[]>(endpoint, params);
-    console.log(`Retrieved ${data.length} wellness records`);
+    logger.info(`Fetching wellness data from ${oldest} to ${newest}`);
+    const data = await this.get<WellnessData[]>(endpoint, params, {
+      schema: z.array(WellnessDataSchema),
+    });
+    logger.info(`Retrieved ${data.length} wellness records`);
 
     return data;
   }
@@ -168,13 +344,16 @@ export class IntervalsApiClient {
   public async getWellnessForDate(date: string): Promise<WellnessData | null> {
     const endpoint = `/athlete/${this.config.athlete_id}/wellness/${date}`;
 
-    console.log(`Fetching wellness data for ${date}...`);
+    logger.info(`Fetching wellness data for ${date}`);
     try {
-      const data = await this.get<WellnessData>(endpoint);
+      const data = await this.get<WellnessData>(endpoint, undefined, {
+        schema: WellnessDataSchema,
+      });
       return data;
     } catch (error) {
       // Return null if no data exists for this date
       if (error instanceof IntervalsApiError && error.isNotFound()) {
+        logger.debug(`No wellness data found for ${date}`);
         return null;
       }
       throw error;
@@ -194,9 +373,9 @@ export class IntervalsApiClient {
   ): Promise<WellnessData> {
     const endpoint = `/athlete/${this.config.athlete_id}/wellness/${date}`;
 
-    console.log(`Updating wellness data for ${date}...`);
+    logger.info(`Updating wellness data for ${date}`);
     const data = await this.put<WellnessData>(endpoint, wellnessData);
-    console.log(`Successfully updated wellness data`);
+    logger.info('Successfully updated wellness data');
 
     return data;
   }
@@ -208,16 +387,20 @@ export class IntervalsApiClient {
    * @param newest - End date (YYYY-MM-DD format)
    * @returns Array of activity data
    *
-   * Example:
-   *   const activities = await client.getActivities('2025-11-18', '2025-11-24');
+   * @example
+   * ```typescript
+   * const activities = await client.getActivities('2025-11-18', '2025-11-24');
+   * ```
    */
   public async getActivities(oldest: string, newest: string): Promise<ActivityData[]> {
     const endpoint = `/athlete/${this.config.athlete_id}/activities`;
     const params = { oldest, newest };
 
-    console.log(`Fetching activities from ${oldest} to ${newest}...`);
-    const data = await this.get<ActivityData[]>(endpoint, params);
-    console.log(`Retrieved ${data.length} activities`);
+    logger.info(`Fetching activities from ${oldest} to ${newest}`);
+    const data = await this.get<ActivityData[]>(endpoint, params, {
+      schema: z.array(ActivityDataSchema),
+    });
+    logger.info(`Retrieved ${data.length} activities`);
 
     return data;
   }
@@ -231,9 +414,11 @@ export class IntervalsApiClient {
   public async getActivity(activityId: string): Promise<ActivityData> {
     const endpoint = `/athlete/${this.config.athlete_id}/activities/${activityId}`;
 
-    console.log(`Fetching activity ${activityId}...`);
-    const data = await this.get<ActivityData>(endpoint);
-    console.log(`Retrieved activity: ${data.name || data.type}`);
+    logger.info(`Fetching activity ${activityId}`);
+    const data = await this.get<ActivityData>(endpoint, undefined, {
+      schema: ActivityDataSchema,
+    });
+    logger.info(`Retrieved activity: ${data.name || data.type}`);
 
     return data;
   }
@@ -244,15 +429,17 @@ export class IntervalsApiClient {
    * @param activityId - Activity ID
    * @returns Activity with streams data
    *
-   * Note: Streams include time-series data like watts, heartrate, cadence, etc.
+   * @note Streams include time-series data like watts, heartrate, cadence, etc.
    */
   public async getActivityStreams(activityId: string): Promise<ActivityData> {
     const endpoint = `/athlete/${this.config.athlete_id}/activities/${activityId}`;
     const params = { streams: 'true' };
 
-    console.log(`Fetching activity ${activityId} with streams...`);
-    const data = await this.get<ActivityData>(endpoint, params);
-    console.log(`Retrieved activity with ${data.stream_types?.length || 0} stream types`);
+    logger.info(`Fetching activity ${activityId} with streams`);
+    const data = await this.get<ActivityData>(endpoint, params, {
+      useCache: false, // Don't cache streams (large data)
+    });
+    logger.info(`Retrieved activity with ${data.stream_types?.length || 0} stream types`);
 
     return data;
   }
@@ -268,9 +455,11 @@ export class IntervalsApiClient {
     const endpoint = `/athlete/${this.config.athlete_id}/events`;
     const params = { oldest, newest };
 
-    console.log(`Fetching planned events from ${oldest} to ${newest}...`);
-    const data = await this.get<EventData[]>(endpoint, params);
-    console.log(`Retrieved ${data.length} planned events`);
+    logger.info(`Fetching planned events from ${oldest} to ${newest}`);
+    const data = await this.get<EventData[]>(endpoint, params, {
+      schema: z.array(EventDataSchema),
+    });
+    logger.info(`Retrieved ${data.length} planned events`);
 
     return data;
   }
@@ -288,14 +477,12 @@ export class IntervalsApiClient {
     // Calculate week range (Monday to Sunday)
     const monday = new Date(mondayDate);
     const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
+    sunday.setDate(monday.getDate() + TIME.SUNDAY_OFFSET);
 
     const oldest = formatDate(monday);
     const newest = formatDate(sunday);
 
-    console.log(`\n${'='.repeat(70)}`);
-    console.log(`Fetching complete week data: ${oldest} to ${newest}`);
-    console.log('='.repeat(70));
+    logger.info(`Fetching complete week data: ${oldest} to ${newest}`);
 
     // Fetch wellness and activities in parallel for better performance
     const [wellness, activities] = await Promise.all([
@@ -303,11 +490,9 @@ export class IntervalsApiClient {
       this.getActivities(oldest, newest),
     ]);
 
-    console.log(`\n${'='.repeat(70)}`);
-    console.log('Week data summary:');
-    console.log(`  Wellness records: ${wellness.length}`);
-    console.log(`  Activities: ${activities.length}`);
-    console.log(`${'='.repeat(70)}\n`);
+    logger.info(
+      `Week data summary: ${wellness.length} wellness records, ${activities.length} activities`
+    );
 
     return { wellness, activities };
   }
@@ -320,9 +505,11 @@ export class IntervalsApiClient {
   public async getAthlete(): Promise<AthleteData> {
     const endpoint = `/athlete/${this.config.athlete_id}`;
 
-    console.log(`Fetching athlete information...`);
-    const data = await this.get<AthleteData>(endpoint);
-    console.log(`Retrieved athlete: ${data.name || 'Unknown'}`);
+    logger.info('Fetching athlete information');
+    const data = await this.get<AthleteData>(endpoint, undefined, {
+      schema: AthleteDataSchema,
+    });
+    logger.info(`Retrieved athlete: ${data.name || 'Unknown'}`);
 
     return data;
   }
@@ -335,14 +522,14 @@ export class IntervalsApiClient {
    */
   public async testConnection(): Promise<boolean> {
     try {
-      console.log('Testing intervals.icu API connection...');
+      logger.info('Testing intervals.icu API connection');
       const athlete = await this.getAthlete();
-      console.log(`✓ Connection successful! Athlete: ${athlete.name || 'Unknown'}`);
+      logger.info(`✓ Connection successful! Athlete: ${athlete.name || 'Unknown'}`);
       return true;
     } catch (error) {
-      console.error('✗ Connection failed!');
+      logger.error('✗ Connection failed!');
       if (error instanceof Error) {
-        console.error(`  Error: ${error.message}`);
+        logger.error(`Error: ${error.message}`);
       }
       throw error;
     }
@@ -350,32 +537,50 @@ export class IntervalsApiClient {
 }
 
 /**
- * Create an intervals.icu API client from config file
+ * Create an intervals.icu API client from config file or environment variables
  *
- * @param configPath - Path to intervals.json config file
+ * Priority order:
+ * 1. Environment variables (INTERVALS_API_KEY, INTERVALS_ATHLETE_ID, INTERVALS_BASE_URL)
+ * 2. Config file at provided path
+ *
+ * @param configPath - Optional path to intervals.json config file
  * @returns Configured IntervalsApiClient instance
  */
-export async function createClientFromConfig(configPath: string): Promise<IntervalsApiClient> {
+export async function createClientFromConfig(configPath?: string): Promise<IntervalsApiClient> {
+  // Try environment variables first
+  if (process.env.INTERVALS_API_KEY && process.env.INTERVALS_ATHLETE_ID) {
+    logger.info('Creating client from environment variables');
+    const config: IntervalsConfig = {
+      api_key: process.env.INTERVALS_API_KEY,
+      athlete_id: process.env.INTERVALS_ATHLETE_ID,
+      base_url: process.env.INTERVALS_BASE_URL || 'https://intervals.icu/api/v1',
+    };
+    return new IntervalsApiClient(config);
+  }
+
+  // Fallback to JSON config file
+  if (!configPath) {
+    configPath = 'config/intervals.json';
+  }
+
   const { readFileSync, existsSync } = await import('fs');
 
   if (!existsSync(configPath)) {
     throw new Error(
       `Config file not found: ${configPath}\n\n` +
-        'Please create config/intervals.json with your API credentials.\n' +
+        'Please either:\n' +
+        '1. Set environment variables: INTERVALS_API_KEY, INTERVALS_ATHLETE_ID\n' +
+        '2. Create config/intervals.json with your API credentials\n' +
         'See config/intervals.json.template for the required format.'
     );
   }
 
+  logger.info(`Creating client from config file: ${configPath}`);
   const configData = readFileSync(configPath, 'utf-8');
   const config: IntervalsConfig = JSON.parse(configData);
 
-  // Validate config
-  if (!config.api_key || !config.athlete_id || !config.base_url) {
-    throw new Error(
-      'Invalid config file. Required fields: api_key, athlete_id, base_url\n' +
-        'See config/intervals.json.template for the required format.'
-    );
-  }
+  // Validate config (will throw if invalid)
+  IntervalsConfigSchema.parse(config);
 
   return new IntervalsApiClient(config);
 }

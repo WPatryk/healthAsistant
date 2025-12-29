@@ -6,7 +6,12 @@
  */
 
 import type { EventData, ActivityData } from '../../types/intervals-types.js';
-import type { MatchedWorkout, MissedWorkout, UnplannedWorkout, WorkoutDeviation } from '../../types/plan-comparison-types.js';
+import type {
+  MatchedWorkout,
+  MissedWorkout,
+  UnplannedWorkout,
+  WorkoutDeviation,
+} from '../../types/plan-comparison-types.js';
 import { formatDate, isSameDay } from '../../utils/date-helpers.js';
 
 /**
@@ -96,7 +101,11 @@ export class WorkoutMatcher {
   private findBestMatch(
     planned: EventData,
     candidates: ActivityData[]
-  ): { activity: ActivityData; quality: 'exact' | 'close' | 'loose'; deviations: WorkoutDeviation[] } | null {
+  ): {
+    activity: ActivityData;
+    quality: 'exact' | 'close' | 'loose';
+    deviations: WorkoutDeviation[];
+  } | null {
     let bestScore = 0;
     let bestActivity: ActivityData | null = null;
     let bestDeviations: WorkoutDeviation[] = [];
@@ -264,18 +273,18 @@ export class WorkoutMatcher {
     const normalized = type.toLowerCase().replace(/[^a-z]/g, '');
 
     const typeMap: Record<string, string> = {
-      'ride': 'ride',
-      'bike': 'ride',
-      'cycling': 'ride',
-      'virtualride': 'virtualride',
-      'run': 'run',
-      'running': 'run',
-      'virtualrun': 'virtualrun',
-      'swim': 'swim',
-      'swimming': 'swim',
-      'strength': 'strength',
-      'weighttraining': 'strength',
-      'workout': 'workout',
+      ride: 'ride',
+      bike: 'ride',
+      cycling: 'ride',
+      virtualride: 'virtualride',
+      run: 'run',
+      running: 'run',
+      virtualrun: 'virtualrun',
+      swim: 'swim',
+      swimming: 'swim',
+      strength: 'strength',
+      weighttraining: 'strength',
+      workout: 'workout',
     };
 
     return typeMap[normalized] || normalized;
@@ -327,7 +336,9 @@ export class WorkoutMatcher {
   /**
    * Assess the impact of an unplanned workout
    */
-  private assessUnplannedWorkoutImpact(activity: ActivityData): 'positive' | 'neutral' | 'negative' {
+  private assessUnplannedWorkoutImpact(
+    activity: ActivityData
+  ): 'positive' | 'neutral' | 'negative' {
     const load = activity.icu_training_load || 0;
     const intensity = activity.intensity || 0;
 
@@ -357,7 +368,15 @@ export function isWorkoutEvent(event: EventData): boolean {
 
   // Include: WORKOUT, RIDE, RUN, SWIM, etc.
   // Exclude: RACE, NOTE, DAY_OFF, etc.
-  const workoutCategories = ['WORKOUT', 'RIDE', 'RUN', 'SWIM', 'BIKE', 'STRENGTH', 'WEIGHTTRAINING'];
+  const workoutCategories = [
+    'WORKOUT',
+    'RIDE',
+    'RUN',
+    'SWIM',
+    'BIKE',
+    'STRENGTH',
+    'WEIGHTTRAINING',
+  ];
   const excludeCategories = ['RACE', 'NOTE', 'DAY_OFF', 'REST'];
 
   if (excludeCategories.some((cat) => category.includes(cat))) {

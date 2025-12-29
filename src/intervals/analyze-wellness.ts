@@ -43,7 +43,8 @@ function calculateCV(values: (number | null | undefined)[]): number {
   if (validValues.length < 2) return 0;
 
   const mean = validValues.reduce((sum, v) => sum + v, 0) / validValues.length;
-  const variance = validValues.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / validValues.length;
+  const variance =
+    validValues.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / validValues.length;
   const stdDev = Math.sqrt(variance);
 
   return mean === 0 ? 0 : (stdDev / mean) * 100;
@@ -53,9 +54,7 @@ function calculateCV(values: (number | null | undefined)[]): number {
  * Detect trend direction using linear regression
  * Returns 'increasing', 'stable', or 'decreasing' based on slope analysis
  */
-function detectTrend(
-  values: (number | null | undefined)[]
-): TrendDirection {
+function detectTrend(values: (number | null | undefined)[]): TrendDirection {
   const validValues = values.filter((v): v is number => v != null && !isNaN(v));
   if (validValues.length < 3) return 'stable';
 
@@ -85,7 +84,7 @@ function detectTrend(
  */
 function getMissingDays(wellnessData: WellnessData[], mondayDate: string): string[] {
   const { monday } = getWeekRange(mondayDate);
-  const existingDates = new Set(wellnessData.map(w => w.id));
+  const existingDates = new Set(wellnessData.map((w) => w.id));
 
   const missingDays: string[] = [];
   const mondayDateObj = new Date(monday);
@@ -106,35 +105,32 @@ function getMissingDays(wellnessData: WellnessData[], mondayDate: string): strin
 /**
  * Analyze wellness data for a week
  */
-export function analyzeWellness(
-  wellnessData: WellnessData[],
-  mondayDate: string
-): WellnessSummary {
+export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string): WellnessSummary {
   // Sort by date to ensure chronological order
   const sortedData = [...wellnessData].sort((a, b) => a.id.localeCompare(b.id));
 
   // Extract values for calculations
-  const hrvRmssd = sortedData.map(w => w.hrvRMSSD ?? w.hrv);
-  const hrvSdnn = sortedData.map(w => w.hrvSDNN);
-  const restingHR = sortedData.map(w => w.restingHR);
-  const sleepingHR = sortedData.map(w => w.avgSleepingHR);
-  const sleepSecs = sortedData.map(w => w.sleepSecs);
-  const sleepQuality = sortedData.map(w => w.sleepQuality);
-  const sleepScore = sortedData.map(w => w.sleepScore);
-  const readiness = sortedData.map(w => w.readiness);
-  const soreness = sortedData.map(w => w.soreness);
-  const fatigue = sortedData.map(w => w.fatigue);
-  const stress = sortedData.map(w => w.stress);
-  const mood = sortedData.map(w => w.mood);
-  const motivation = sortedData.map(w => w.motivation);
-  const weight = sortedData.map(w => w.weight);
+  const hrvRmssd = sortedData.map((w) => w.hrvRMSSD ?? w.hrv);
+  const hrvSdnn = sortedData.map((w) => w.hrvSDNN);
+  const restingHR = sortedData.map((w) => w.restingHR);
+  const sleepingHR = sortedData.map((w) => w.avgSleepingHR);
+  const sleepSecs = sortedData.map((w) => w.sleepSecs);
+  const sleepQuality = sortedData.map((w) => w.sleepQuality);
+  const sleepScore = sortedData.map((w) => w.sleepScore);
+  const readiness = sortedData.map((w) => w.readiness);
+  const soreness = sortedData.map((w) => w.soreness);
+  const fatigue = sortedData.map((w) => w.fatigue);
+  const stress = sortedData.map((w) => w.stress);
+  const mood = sortedData.map((w) => w.mood);
+  const motivation = sortedData.map((w) => w.motivation);
+  const weight = sortedData.map((w) => w.weight);
 
   // Calculate averages
   const avgHrvRmssd = calculateAverage(hrvRmssd);
   const avgHrvSdnn = calculateAverage(hrvSdnn);
   const avgRestingHR = calculateAverage(restingHR);
   const avgSleepingHR = calculateAverage(sleepingHR);
-  const avgSleepHours = calculateAverage(sleepSecs.map(s => s ? s / 3600 : null));
+  const avgSleepHours = calculateAverage(sleepSecs.map((s) => (s ? s / 3600 : null)));
   const avgSleepQuality = calculateAverage(sleepQuality);
   const avgSleepScore = calculateAverage(sleepScore);
   const avgReadiness = calculateAverage(readiness);
@@ -146,15 +142,13 @@ export function analyzeWellness(
   const avgWeight = calculateAverage(weight);
 
   // Calculate total sleep hours
-  const totalSleepHours = sleepSecs
-    .filter((s): s is number => s != null)
-    .reduce((sum, s) => sum + s, 0) / 3600;
+  const totalSleepHours =
+    sleepSecs.filter((s): s is number => s != null).reduce((sum, s) => sum + s, 0) / 3600;
 
   // Calculate weight change
   const validWeights = weight.filter((w): w is number => w != null);
-  const weightChange = validWeights.length >= 2
-    ? validWeights[validWeights.length - 1] - validWeights[0]
-    : 0;
+  const weightChange =
+    validWeights.length >= 2 ? validWeights[validWeights.length - 1] - validWeights[0] : 0;
 
   // Calculate HRV coefficient of variation
   const hrvCV = calculateCV(hrvRmssd);

@@ -187,7 +187,14 @@ async function analyzeWeek(): Promise<void> {
 
     // Analyze recovery
     console.log('⚡ Analyzing recovery status...');
-    const recoveryAnalysis = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, ctl, atl, tsb);
+    const recoveryAnalysis = analyzeRecovery(
+      wellnessData,
+      wellnessSummary,
+      trainingSummary,
+      ctl,
+      atl,
+      tsb
+    );
     console.log(`✓ Recovery analysis complete`);
     console.log(`  • Overall Status: ${recoveryAnalysis.overall_status}`);
     console.log(`  • HRV Status: ${recoveryAnalysis.hrv_status}`);
@@ -201,7 +208,9 @@ async function analyzeWeek(): Promise<void> {
       planComparison = comparePlanVsActual(eventsData, activitiesData, monday);
       console.log(`✓ Plan comparison complete`);
       console.log(`  • Adherence Rate: ${planComparison.adherence_summary.adherence_rate}%`);
-      console.log(`  • Matched Workouts: ${planComparison.adherence_summary.matched}/${planComparison.adherence_summary.total_planned}`);
+      console.log(
+        `  • Matched Workouts: ${planComparison.adherence_summary.matched}/${planComparison.adherence_summary.total_planned}`
+      );
       console.log(`  • Missed Workouts: ${planComparison.adherence_summary.missed}`);
       console.log(`  • Unplanned Workouts: ${planComparison.adherence_summary.unplanned}\n`);
 
@@ -215,7 +224,11 @@ async function analyzeWeek(): Promise<void> {
     }
 
     // Determine athlete ID
-    const athleteId = wellnessData[0]?.athlete_id || activitiesData[0]?.athlete_id || eventsData[0]?.athlete_id || 'unknown';
+    const athleteId =
+      wellnessData[0]?.athlete_id ||
+      activitiesData[0]?.athlete_id ||
+      eventsData[0]?.athlete_id ||
+      'unknown';
 
     // Create weekly analysis
     const weeklyAnalysis = {
@@ -264,7 +277,6 @@ async function analyzeWeek(): Promise<void> {
     console.log(`   Fitness (CTL): ${ctl}`);
     console.log(`   Form (TSB): ${tsb}`);
     console.log('');
-
   } catch (error) {
     console.error('\n❌ Error analyzing week:\n');
 

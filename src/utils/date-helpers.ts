@@ -5,6 +5,8 @@
  * Provides consistent date parsing, formatting, and week calculation across the application.
  */
 
+import { TIME } from './constants';
+
 /**
  * Parse date string in unambiguous formats only
  *
@@ -40,8 +42,7 @@ export function parseDate(dateStr: string): Date {
   }
 
   throw new Error(
-    `Could not parse date: "${dateStr}". ` +
-    `Only YYYY-MM-DD and ISO 8601 formats are supported.`
+    `Could not parse date: "${dateStr}". ` + `Only YYYY-MM-DD and ISO 8601 formats are supported.`
   );
 }
 
@@ -61,7 +62,7 @@ export function parseDate(dateStr: string): Date {
  */
 export function getMondayOfWeek(date: Date): Date {
   const day = date.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-  const diff = day === 0 ? -6 : 1 - day; // If Sunday, go back 6 days; otherwise go back to Monday
+  const diff = day === 0 ? -TIME.SUNDAY_OFFSET : 1 - day; // If Sunday, go back 6 days; otherwise go back to Monday
   const monday = new Date(date);
   monday.setDate(date.getDate() + diff);
   // Reset time to midnight to avoid timezone issues
@@ -76,7 +77,7 @@ export function getMondayOfWeek(date: Date): Date {
 export function getSundayOfWeek(date: Date): Date {
   const monday = getMondayOfWeek(date);
   const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
+  sunday.setDate(monday.getDate() + TIME.SUNDAY_OFFSET);
   sunday.setHours(23, 59, 59, 999);
   return sunday;
 }
@@ -90,7 +91,7 @@ export function getWeekDates(weekStartDate: string | Date): Date[] {
   const monday = getMondayOfWeek(inputDate);
   const dates: Date[] = [];
 
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < TIME.DAYS_IN_WEEK; i++) {
     const date = new Date(monday);
     date.setDate(monday.getDate() + i);
     dates.push(date);
@@ -146,7 +147,10 @@ export function getWeekRange(date: Date | string): { monday: string; sunday: str
  * Get date range for API queries
  * Returns object with oldest and newest dates in YYYY-MM-DD format
  */
-export function getDateRange(startDate: Date | string, endDate: Date | string): {
+export function getDateRange(
+  startDate: Date | string,
+  endDate: Date | string
+): {
   oldest: string;
   newest: string;
 } {
@@ -237,7 +241,7 @@ export function parseDuration(durationStr?: string): number | undefined {
     const hours = parseInt(timeMatch3[1]);
     const minutes = parseInt(timeMatch3[2]);
     const seconds = parseInt(timeMatch3[3]);
-    return hours * 60 + minutes + Math.round(seconds / 60);
+    return hours * TIME.MINUTES_PER_HOUR + minutes + Math.round(seconds / TIME.SECONDS_PER_MINUTE);
   }
 
   // Try HH:MM format
@@ -245,7 +249,7 @@ export function parseDuration(durationStr?: string): number | undefined {
   if (timeMatch2) {
     const hours = parseInt(timeMatch2[1]);
     const minutes = parseInt(timeMatch2[2]);
-    return hours * 60 + minutes;
+    return hours * TIME.MINUTES_PER_HOUR + minutes;
   }
 
   // Try minutes only
@@ -259,13 +263,13 @@ export function parseDuration(durationStr?: string): number | undefined {
   if (hourMinMatch) {
     const hours = parseInt(hourMinMatch[1]);
     const minutes = parseInt(hourMinMatch[2]);
-    return hours * 60 + minutes;
+    return hours * TIME.MINUTES_PER_HOUR + minutes;
   }
 
   // Try hours only
   const hourMatch = durationStr.match(/(\d+)\s*h(?:our)?s?/i);
   if (hourMatch) {
-    return parseInt(hourMatch[1]) * 60;
+    return parseInt(hourMatch[1]) * TIME.MINUTES_PER_HOUR;
   }
 
   return undefined;
@@ -285,23 +289,25 @@ export function parseDuration(durationStr?: string): number | undefined {
  * ```
  */
 export function secondsToHours(seconds: number): number {
-  return seconds / 3600;
+  return seconds / (TIME.MINUTES_PER_HOUR * TIME.SECONDS_PER_MINUTE);
 }
 
 /**
  * Convert seconds to minutes
  */
 export function secondsToMinutes(seconds: number): number {
-  return seconds / 60;
+  return seconds / TIME.SECONDS_PER_MINUTE;
 }
 
 /**
  * Format seconds as HH:MM:SS
  */
 export function formatDuration(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
+  const hours = Math.floor(seconds / (TIME.MINUTES_PER_HOUR * TIME.SECONDS_PER_MINUTE));
+  const minutes = Math.floor(
+    (seconds % (TIME.MINUTES_PER_HOUR * TIME.SECONDS_PER_MINUTE)) / TIME.SECONDS_PER_MINUTE
+  );
+  const secs = seconds % TIME.SECONDS_PER_MINUTE;
 
   if (hours > 0) {
     return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
@@ -314,7 +320,8 @@ export function formatDuration(seconds: number): string {
  * Get the number of days between two dates
  */
 export function daysBetween(date1: Date, date2: Date): number {
-  const oneDay = 24 * 60 * 60 * 1000; // milliseconds in a day
+  const oneDay =
+    TIME.HOURS_PER_DAY * TIME.MINUTES_PER_HOUR * TIME.SECONDS_PER_MINUTE * TIME.MS_PER_SECOND; // milliseconds in a day
   const diffMs = Math.abs(date2.getTime() - date1.getTime());
   return Math.round(diffMs / oneDay);
 }
@@ -359,6 +366,6 @@ export function getCurrentWeekMonday(): Date {
  */
 export function getPreviousWeekMonday(): Date {
   const today = new Date();
-  const lastWeek = subtractDays(today, 7);
+  const lastWeek = subtractDays(today, TIME.DAYS_IN_WEEK);
   return getMondayOfWeek(lastWeek);
 }

@@ -152,11 +152,19 @@ describe('compare-plan-actual', () => {
         icu_training_load: 48,
       };
 
-      const result = comparePlanVsActual([rideWorkout, runWorkout], [rideActivity, runActivity], weekStart);
+      const result = comparePlanVsActual(
+        [rideWorkout, runWorkout],
+        [rideActivity, runActivity],
+        weekStart
+      );
 
       expect(result.load_comparison.by_discipline).toHaveLength(2);
-      const rideDiscipline = result.load_comparison.by_discipline.find((d) => d.discipline === 'Ride');
-      const runDiscipline = result.load_comparison.by_discipline.find((d) => d.discipline === 'Run');
+      const rideDiscipline = result.load_comparison.by_discipline.find(
+        (d) => d.discipline === 'Ride'
+      );
+      const runDiscipline = result.load_comparison.by_discipline.find(
+        (d) => d.discipline === 'Run'
+      );
 
       expect(rideDiscipline?.planned_load).toBe(100);
       expect(rideDiscipline?.actual_load).toBe(95);
@@ -181,7 +189,7 @@ describe('compare-plan-actual', () => {
 
       expect(result.load_comparison.by_day).toHaveLength(7);
       // Find Monday in the by_day array
-      const mondayData = result.load_comparison.by_day.find(d => d.date === '2025-11-17');
+      const mondayData = result.load_comparison.by_day.find((d) => d.date === '2025-11-17');
       expect(mondayData).toBeDefined();
       expect(mondayData?.day_name).toBe('Monday');
       expect(mondayData?.adherence_status).toBe('matched');
@@ -252,9 +260,7 @@ describe('compare-plan-actual', () => {
     });
 
     it('should handle load over/under scenarios', () => {
-      const plannedWorkouts: EventData[] = [
-        { ...mockPlannedWorkout, load: 100 },
-      ];
+      const plannedWorkouts: EventData[] = [{ ...mockPlannedWorkout, load: 100 }];
 
       const overActivity: ActivityData = {
         ...mockActivity,
