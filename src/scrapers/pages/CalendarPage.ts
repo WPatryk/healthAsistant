@@ -114,9 +114,7 @@ export class CalendarPage {
   async extractWorkoutData(workoutElement: Locator): Promise<WorkoutElement | null> {
     try {
       // Title: <h6 class="newActivityUItitle">
-      const title = await this.getTextContent(
-        workoutElement.locator('.newActivityUItitle')
-      );
+      const title = await this.getTextContent(workoutElement.locator('.newActivityUItitle'));
 
       // Description: <span class="description"> inside .userPreferredFields
       const description = await this.getTextContent(
@@ -134,9 +132,7 @@ export class CalendarPage {
       );
 
       // TSS: <span class="value"> inside .keyStats .tss
-      const tss = await this.getTextContent(
-        workoutElement.locator('.keyStats .tss .value')
-      );
+      const tss = await this.getTextContent(workoutElement.locator('.keyStats .tss .value'));
 
       // Coach Comments: <span class="coachComments"> inside .userPreferredFields
       const coachComments = await this.getTextContent(
@@ -171,9 +167,8 @@ export class CalendarPage {
         coachComments,
         plannedDuration,
         plannedDistance,
-        plannedTss
+        plannedTss,
       };
-
     } catch (error) {
       console.error('  Error extracting workout data:', error);
       return null;

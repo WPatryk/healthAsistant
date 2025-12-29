@@ -7,6 +7,17 @@
     "moduleResolution": "bundler",
     "types": ["node"],
 
+    /* Path Mapping */
+    "baseUrl": ".",
+    "paths": {
+      "@/clients/*": ["src/clients/*"],
+      "@/intervals/*": ["src/intervals/*"],
+      "@/types/*": ["src/types/*"],
+      "@/utils/*": ["src/utils/*"],
+      "@/scrapers/*": ["src/scrapers/*"],
+      "@/repositories/*": ["src/repositories/*"]
+    },
+
     /* Interop Constraints */
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,

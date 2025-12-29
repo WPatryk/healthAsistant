@@ -117,13 +117,7 @@ export function getWeekFitnessMetrics(
 ): { ctl: number; atl: number; tsb: number } {
   const sunday = addDays(mondayDate, 6);
 
-  const metrics = calculateFitnessMetrics(
-    activities,
-    mondayDate,
-    sunday,
-    initialCTL,
-    initialATL
-  );
+  const metrics = calculateFitnessMetrics(activities, mondayDate, sunday, initialCTL, initialATL);
 
   if (metrics.length === 0) {
     return { ctl: initialCTL, atl: initialATL, tsb: initialCTL - initialATL };
@@ -157,15 +151,13 @@ export function calculateFitnessWithHistory(
   const endDate = addDays(targetWeekMonday, 6); // Sunday of target week
 
   // Filter activities within the date range
-  const relevantActivities = activities.filter(a => {
+  const relevantActivities = activities.filter((a) => {
     const activityDate = new Date(a.start_date_local.split('T')[0]);
     return activityDate >= startDate && activityDate <= endDate;
   });
 
   // Sort by date
-  relevantActivities.sort((a, b) =>
-    a.start_date_local.localeCompare(b.start_date_local)
-  );
+  relevantActivities.sort((a, b) => a.start_date_local.localeCompare(b.start_date_local));
 
   // Calculate metrics
   const metrics = calculateFitnessMetrics(
@@ -173,7 +165,7 @@ export function calculateFitnessWithHistory(
     startDate,
     endDate,
     0, // No initial CTL (we're starting fresh)
-    0  // No initial ATL
+    0 // No initial ATL
   );
 
   if (metrics.length === 0) {
@@ -182,7 +174,7 @@ export function calculateFitnessWithHistory(
 
   // Return metrics from the end of the target week
   const targetWeekEnd = formatDate(endDate);
-  const weekEndMetrics = metrics.find(m => m.date === targetWeekEnd);
+  const weekEndMetrics = metrics.find((m) => m.date === targetWeekEnd);
 
   if (weekEndMetrics) {
     return {

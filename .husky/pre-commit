@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Run lint-staged (auto-fixes and formats code)
+npx lint-staged
+
+# Type check
+npm run type-check
+
+# Run tests
+npm test

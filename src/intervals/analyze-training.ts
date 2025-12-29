@@ -36,17 +36,17 @@ function normalizeActivityType(type: string): string {
 
   // Map common variations
   const typeMap: Record<string, string> = {
-    'ride': 'Ride',
-    'bike': 'Ride',
-    'cycling': 'Ride',
-    'run': 'Run',
-    'running': 'Run',
-    'swim': 'Swim',
-    'swimming': 'Swim',
-    'weighttraining': 'WeightTraining',
-    'weights': 'WeightTraining',
-    'strength': 'WeightTraining',
-    'gym': 'WeightTraining',
+    ride: 'Ride',
+    bike: 'Ride',
+    cycling: 'Ride',
+    run: 'Run',
+    running: 'Run',
+    swim: 'Swim',
+    swimming: 'Swim',
+    weighttraining: 'WeightTraining',
+    weights: 'WeightTraining',
+    strength: 'WeightTraining',
+    gym: 'WeightTraining',
   };
 
   return typeMap[normalized] || type;
@@ -101,23 +101,14 @@ function calculateByDiscipline(activities: ActivityData[]): Record<string, Disci
 
   for (const discipline of disciplines) {
     const disciplineActivities = activities.filter(
-      a => normalizeActivityType(a.type) === discipline
+      (a) => normalizeActivityType(a.type) === discipline
     );
 
     const count = disciplineActivities.length;
-    const hours = disciplineActivities.reduce(
-      (sum, a) => sum + (a.moving_time || 0) / 3600,
-      0
-    );
-    const distance = disciplineActivities.reduce(
-      (sum, a) => sum + (a.distance || 0) / 1000,
-      0
-    );
-    const load = disciplineActivities.reduce(
-      (sum, a) => sum + (a.icu_training_load || 0),
-      0
-    );
-    const avgIntensity = calculateAverage(disciplineActivities.map(a => a.intensity));
+    const hours = disciplineActivities.reduce((sum, a) => sum + (a.moving_time || 0) / 3600, 0);
+    const distance = disciplineActivities.reduce((sum, a) => sum + (a.distance || 0) / 1000, 0);
+    const load = disciplineActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
+    const avgIntensity = calculateAverage(disciplineActivities.map((a) => a.intensity));
 
     stats[discipline] = {
       count,
@@ -203,27 +194,35 @@ export function analyzeTraining(
   const intensityDistribution = calculateIntensityDistribution(activities);
 
   // Calculate power metrics
-  const activitiesWithPower = activities.filter(a => a.avg_watts && a.avg_watts > 0);
-  const avgAvgWatts = calculateAverage(activitiesWithPower.map(a => a.avg_watts));
-  const avgNP = calculateAverage(activitiesWithPower.map(a => a.np));
-  const avgIntensity = calculateAverage(activities.map(a => a.intensity));
-  const totalKJ = activitiesWithPower.reduce((sum, a) => sum + ((a.avg_watts || 0) * (a.moving_time || 0) / 1000), 0);
+  const activitiesWithPower = activities.filter((a) => a.avg_watts && a.avg_watts > 0);
+  const avgAvgWatts = calculateAverage(activitiesWithPower.map((a) => a.avg_watts));
+  const avgNP = calculateAverage(activitiesWithPower.map((a) => a.np));
+  const avgIntensity = calculateAverage(activities.map((a) => a.intensity));
+  const totalKJ = activitiesWithPower.reduce(
+    (sum, a) => sum + ((a.avg_watts || 0) * (a.moving_time || 0)) / 1000,
+    0
+  );
 
   // Calculate HR metrics
-  const activitiesWithHR = activities.filter(a => a.avg_hr && a.avg_hr > 0);
-  const avgAvgHR = calculateAverage(activitiesWithHR.map(a => a.avg_hr));
-  const avgMaxHR = calculateAverage(activitiesWithHR.map(a => a.max_hr));
-  const avgHRRPercent = calculateAverage(activities.map(a => a.hrr));
+  const activitiesWithHR = activities.filter((a) => a.avg_hr && a.avg_hr > 0);
+  const avgAvgHR = calculateAverage(activitiesWithHR.map((a) => a.avg_hr));
+  const avgMaxHR = calculateAverage(activitiesWithHR.map((a) => a.max_hr));
+  const avgHRRPercent = calculateAverage(activities.map((a) => a.hrr));
 
   // Calculate pace metrics
-  const runActivities = activities.filter(a => normalizeActivityType(a.type) === 'Run' && a.distance && a.distance > 0);
-  const avgPaceMinPerKm = runActivities.length > 0
-    ? calculateAverage(runActivities.map(a => {
-        const hours = (a.moving_time || 0) / 3600;
-        const km = (a.distance || 0) / 1000;
-        return km > 0 ? (hours * 60) / km : null;
-      }))
-    : 0;
+  const runActivities = activities.filter(
+    (a) => normalizeActivityType(a.type) === 'Run' && a.distance && a.distance > 0
+  );
+  const avgPaceMinPerKm =
+    runActivities.length > 0
+      ? calculateAverage(
+          runActivities.map((a) => {
+            const hours = (a.moving_time || 0) / 3600;
+            const km = (a.distance || 0) / 1000;
+            return km > 0 ? (hours * 60) / km : null;
+          })
+        )
+      : 0;
   const avgSpeedKmh = avgPaceMinPerKm > 0 ? 60 / avgPaceMinPerKm : 0;
 
   // Count day types
@@ -233,9 +232,8 @@ export function analyzeTraining(
   const tsb = ctl - atl;
 
   // Calculate load change from previous week
-  const loadChange = previousWeekLoad > 0
-    ? ((totalLoad - previousWeekLoad) / previousWeekLoad) * 100
-    : 0;
+  const loadChange =
+    previousWeekLoad > 0 ? ((totalLoad - previousWeekLoad) / previousWeekLoad) * 100 : 0;
 
   return {
     total_load_tss: Math.round(totalLoad),

@@ -59,7 +59,14 @@ export interface FitnessAssessment {
   ctl_trend: 'declining' | 'stable' | 'building_slowly' | 'building' | 'building_rapidly';
   atl_status: 'very_low' | 'low' | 'moderate' | 'high' | 'very_high' | 'extreme';
   atl_trend: 'declining' | 'stable' | 'increasing' | 'spiking';
-  tsb_status: 'overtrained' | 'severely_fatigued' | 'fatigued' | 'productive' | 'fresh' | 'rested' | 'detraining';
+  tsb_status:
+    | 'overtrained'
+    | 'severely_fatigued'
+    | 'fatigued'
+    | 'productive'
+    | 'fresh'
+    | 'rested'
+    | 'detraining';
   tsb_interpretation: string;
   form_forecast: 'improving' | 'stable' | 'declining' | 'critical';
   fitness_trajectory: 'excellent' | 'good' | 'sustainable' | 'unsustainable' | 'poor' | 'dangerous';
@@ -89,7 +96,12 @@ export interface NextWeekPlan {
   target_tss_max: number;
   change_from_current: string; // e.g., "-40%"
   focus: 'recovery' | 'maintenance' | 'base_building' | 'build' | 'peak' | 'taper';
-  intensity_guidance: 'rest' | 'only_low_intensity' | 'mostly_low_intensity' | 'polarized' | 'threshold_focus';
+  intensity_guidance:
+    | 'rest'
+    | 'only_low_intensity'
+    | 'mostly_low_intensity'
+    | 'polarized'
+    | 'threshold_focus';
   rest_days: number;
   specific_modifications: string[];
 }
@@ -152,7 +164,12 @@ export interface FollowUp {
 // ============================================================================
 
 export interface HistoricalPattern {
-  pattern_type: 'recurring_crash' | 'recovery_deficit' | 'overreaching_cycle' | 'adaptation_success' | 'injury_risk_pattern';
+  pattern_type:
+    | 'recurring_crash'
+    | 'recovery_deficit'
+    | 'overreaching_cycle'
+    | 'adaptation_success'
+    | 'injury_risk_pattern';
   description: string;
   occurrences: PatternOccurrence[];
   first_detected: string; // ISO 8601

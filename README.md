@@ -1,5 +1,10 @@
 # Health Assistant
 
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Code Style: Prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://prettier.io/)
+[![Linter: ESLint](https://img.shields.io/badge/linter-ESLint-4B32C3.svg)](https://eslint.org/)
+
 > Comprehensive health management system with AI agents for triathlon training, nutrition, and injury recovery
 
 ## Quick Start
@@ -20,11 +25,20 @@ npm install
 # Run tests
 npm test
 
+# Run tests with coverage
+npm run test:coverage
+
 # Build TypeScript
 npm run build
 
 # Type checking
 npm run type-check
+
+# Lint code
+npm run lint
+
+# Format code
+npm run format
 ```
 
 ## Project Structure
@@ -77,11 +91,26 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 
 ## Technology Stack
 
-- **TypeScript** - Type-safe code
-- **Vitest** - Fast unit testing
-- **Playwright** - Web scraping
-- **Intervals.icu API** - Training data integration
+### Core
+- **TypeScript 5.7** - Strict type safety with full type checking
+- **Node.js** - ESM modules
+- **Zod** - Runtime validation schemas
+- **dotenv** - Environment variable management
+
+### Testing & Quality
+- **Vitest** - Fast unit testing with 136 passing tests
+- **ESLint** - Code linting with TypeScript rules
+- **Prettier** - Code formatting
+- **Husky** - Git hooks for code quality
+
+### Integrations
+- **Playwright** - Web scraping automation
+- **Intervals.icu API** - Training data with retry logic and caching
+- **TrainingPeaks** - Coach plan import
+
+### AI System
 - **Claude Code** - AI agent orchestration
+- **7 Specialized Agents** - Domain experts for health management
 
 ## License
 

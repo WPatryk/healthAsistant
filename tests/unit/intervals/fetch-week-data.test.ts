@@ -5,7 +5,11 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { calculateMondayDate, saveWellnessData, saveActivitiesData } from '../../../src/intervals/fetch-week-data.js';
+import {
+  calculateMondayDate,
+  saveWellnessData,
+  saveActivitiesData,
+} from '../../../src/intervals/fetch-week-data.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
 import type { WellnessData, ActivityData } from '../../../src/types/intervals-types.js';
 import * as fs from 'fs';
@@ -131,7 +135,9 @@ describe('fetch-week-data', () => {
       const filePath = saveWellnessData(mockWellness, mondayDate);
 
       expect(filePath).toBe(join('data', 'health', 'wellness', '2025-11-17_wellness.json'));
-      expect(fs.mkdirSync).toHaveBeenCalledWith(join('data', 'health', 'wellness'), { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith(join('data', 'health', 'wellness'), {
+        recursive: true,
+      });
       expect(fs.writeFileSync).toHaveBeenCalledWith(
         join('data', 'health', 'wellness', '2025-11-17_wellness.json'),
         expect.stringContaining('"week_start": "2025-11-17"'),
@@ -145,7 +151,9 @@ describe('fetch-week-data', () => {
       const filePath = saveWellnessData(mockWellness, mondayDate, customDir);
 
       expect(filePath).toBe(join('custom', 'output', 'dir', '2025-11-17_wellness.json'));
-      expect(fs.mkdirSync).toHaveBeenCalledWith(join('custom', 'output', 'dir'), { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith(join('custom', 'output', 'dir'), {
+        recursive: true,
+      });
     });
 
     it('should include metadata in saved file', () => {
@@ -214,7 +222,9 @@ describe('fetch-week-data', () => {
       const filePath = saveActivitiesData(mockActivities, mondayDate);
 
       expect(filePath).toBe(join('data', 'training', 'analysis', '2025-11-17_activities.json'));
-      expect(fs.mkdirSync).toHaveBeenCalledWith(join('data', 'training', 'analysis'), { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith(join('data', 'training', 'analysis'), {
+        recursive: true,
+      });
       expect(fs.writeFileSync).toHaveBeenCalledWith(
         join('data', 'training', 'analysis', '2025-11-17_activities.json'),
         expect.stringContaining('"week_start": "2025-11-17"'),
@@ -228,7 +238,9 @@ describe('fetch-week-data', () => {
       const filePath = saveActivitiesData(mockActivities, mondayDate, customDir);
 
       expect(filePath).toBe(join('custom', 'training', 'dir', '2025-11-17_activities.json'));
-      expect(fs.mkdirSync).toHaveBeenCalledWith(join('custom', 'training', 'dir'), { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith(join('custom', 'training', 'dir'), {
+        recursive: true,
+      });
     });
 
     it('should include metadata in saved file', () => {
@@ -283,7 +295,9 @@ describe('fetch-week-data', () => {
     });
 
     it('should handle both wellness and activities in same session', () => {
-      const mockWellness: WellnessData[] = [{ id: '2025-11-17', athlete_id: 'test-athlete-123', date: '2025-11-17', restingHR: 45 }];
+      const mockWellness: WellnessData[] = [
+        { id: '2025-11-17', athlete_id: 'test-athlete-123', date: '2025-11-17', restingHR: 45 },
+      ];
       const mockActivities: ActivityData[] = [
         {
           id: 'act-1',

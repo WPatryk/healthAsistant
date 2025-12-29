@@ -153,10 +153,11 @@ function convertToWorkout(
   return {
     day: dayName,
     date: dateStr,
-    description: workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : ''),
+    description:
+      workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : ''),
     duration_minutes: parseDuration(workoutElement.duration),
     discipline: workoutElement.discipline,
-    trainer_notes: workoutElement.coachComments || null
+    trainer_notes: workoutElement.coachComments || null,
   };
 }
 
@@ -216,7 +217,7 @@ async function scrapeTrainingPeaks(
 
     const context: BrowserContext = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
     });
 
     const page = await context.newPage();
@@ -261,7 +262,7 @@ async function scrapeTrainingPeaks(
         // No workouts found, add placeholder
         workouts.push({
           day: dayName,
-          date: dateStr
+          date: dateStr,
         });
       } else {
         // Extract data from each workout
@@ -298,9 +299,8 @@ async function scrapeTrainingPeaks(
       week_start_date: actualMonday,
       week_end_date: actualSunday,
       workouts,
-      note: 'Scraped using Page Object Model - update selectors in CalendarPage.ts if needed'
+      note: 'Scraped using Page Object Model - update selectors in CalendarPage.ts if needed',
     };
-
   } catch (error) {
     console.error('ERROR during scraping:', error);
     return null;

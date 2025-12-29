@@ -27,7 +27,10 @@ export function analyzeRecovery(
   tsb: number
 ): RecoveryAnalysis {
   // Calculate correlations
-  const hrvVsLoadCorrelation = calculateHRVLoadCorrelation(wellnessData, trainingSummary.total_load_tss);
+  const hrvVsLoadCorrelation = calculateHRVLoadCorrelation(
+    wellnessData,
+    trainingSummary.total_load_tss
+  );
   const sleepVsPerformanceCorrelation = calculateSleepPerformanceCorrelation(wellnessData);
 
   // Assess individual statuses
@@ -306,8 +309,13 @@ function detectRedFlags(
   }
 
   // Load spike red flag
-  if (trainingSummary.load_change_from_previous_week != null && trainingSummary.load_change_from_previous_week > 30) {
-    flags.push(`Excessive load increase: ${trainingSummary.load_change_from_previous_week}% spike from previous week`);
+  if (
+    trainingSummary.load_change_from_previous_week != null &&
+    trainingSummary.load_change_from_previous_week > 30
+  ) {
+    flags.push(
+      `Excessive load increase: ${trainingSummary.load_change_from_previous_week}% spike from previous week`
+    );
   }
 
   return flags;
@@ -391,7 +399,9 @@ function generateRecoveryRecommendations(
 
   // Critical recommendations for at-risk status
   if (overallStatus === 'at_risk') {
-    recommendations.push('URGENT: Take 2-3 full rest days immediately to prevent injury or illness');
+    recommendations.push(
+      'URGENT: Take 2-3 full rest days immediately to prevent injury or illness'
+    );
     recommendations.push('Consult with medical trainer before resuming training');
     recommendations.push('Focus on sleep: aim for 9+ hours per night until recovery improves');
   }
@@ -405,8 +415,12 @@ function generateRecoveryRecommendations(
 
   // HRV-specific recommendations
   if (hrvStatus === 'low') {
-    recommendations.push('HRV indicates poor recovery: Avoid high-intensity training until HRV improves');
-    recommendations.push('Monitor HRV daily and only train hard when HRV is within 10% of baseline');
+    recommendations.push(
+      'HRV indicates poor recovery: Avoid high-intensity training until HRV improves'
+    );
+    recommendations.push(
+      'Monitor HRV daily and only train hard when HRV is within 10% of baseline'
+    );
   } else if (hrvStatus === 'moderate') {
     recommendations.push('HRV is moderate: Limit high-intensity work to 1-2 sessions this week');
   }
@@ -423,7 +437,7 @@ function generateRecoveryRecommendations(
   // Readiness-specific recommendations
   if (readinessStatus === 'low') {
     recommendations.push('Low readiness suggests you need extra recovery time');
-    recommendations.push('Skip or modify today\'s workout if readiness doesn\'t improve');
+    recommendations.push("Skip or modify today's workout if readiness doesn't improve");
   }
 
   // Training load recommendations
@@ -474,14 +488,14 @@ function generateRecoveryInsights(
     hrvLoadCorrelation < -0.5
       ? 'Strong negative correlation with training load - this is expected adaptation'
       : hrvLoadCorrelation < 0
-      ? 'Mild negative correlation with load - normal training response'
-      : 'Positive correlation with load - unusual pattern, may indicate incomplete recovery from previous training'
+        ? 'Mild negative correlation with load - normal training response'
+        : 'Positive correlation with load - unusual pattern, may indicate incomplete recovery from previous training'
   }. ${
     avgHRV > 60
       ? 'HRV is in healthy range.'
       : avgHRV > 40
-      ? 'HRV is moderate, monitor for further decline.'
-      : 'HRV is low, indicating significant fatigue or stress.'
+        ? 'HRV is moderate, monitor for further decline.'
+        : 'HRV is low, indicating significant fatigue or stress.'
   }`;
 
   // Sleep insight
@@ -491,14 +505,14 @@ function generateRecoveryInsights(
     sleepPerformanceCorrelation > 0.5
       ? 'Strong positive correlation with readiness - sleep quality directly impacts your performance'
       : sleepPerformanceCorrelation > 0.3
-      ? 'Moderate correlation with readiness - sleep is influencing recovery'
-      : 'Weak correlation with readiness - other factors may be more limiting'
+        ? 'Moderate correlation with readiness - sleep is influencing recovery'
+        : 'Weak correlation with readiness - other factors may be more limiting'
   }. ${
     avgSleep >= 8
       ? 'Sleep duration is good for athletic recovery.'
       : avgSleep >= 7
-      ? 'Sleep is adequate but could be improved for optimal recovery.'
-      : 'Sleep is insufficient for high training loads.'
+        ? 'Sleep is adequate but could be improved for optimal recovery.'
+        : 'Sleep is insufficient for high training loads.'
   }`;
 
   // Load insight
@@ -508,10 +522,10 @@ function generateRecoveryInsights(
     tsb > 10
       ? 'excellent freshness - ready for hard training or racing'
       : tsb > -10
-      ? 'productive training zone - good balance of load and recovery'
-      : tsb > -30
-      ? 'accumulated fatigue - approaching overreaching territory'
-      : 'severe fatigue - high injury and illness risk'
+        ? 'productive training zone - good balance of load and recovery'
+        : tsb > -30
+          ? 'accumulated fatigue - approaching overreaching territory'
+          : 'severe fatigue - high injury and illness risk'
   }. ${
     trainingSummary.intensity_distribution.low_intensity_percent > 75
       ? 'Good polarized intensity distribution supports recovery.'
@@ -533,8 +547,8 @@ function generateRecoveryInsights(
     avgFatigue > 6 || avgSoreness > 6
       ? 'Elevated fatigue/soreness indicates incomplete recovery'
       : avgFatigue > 4 || avgSoreness > 4
-      ? 'Moderate fatigue/soreness is typical during training blocks'
-      : 'Low fatigue/soreness indicates good recovery'
+        ? 'Moderate fatigue/soreness is typical during training blocks'
+        : 'Low fatigue/soreness indicates good recovery'
   }. ${
     avgMood < 5 || avgStress > 6
       ? 'Low mood or high stress can impair recovery - consider mental recovery strategies'

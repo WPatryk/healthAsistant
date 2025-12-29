@@ -7,7 +7,11 @@
 
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import type { RecoveryAnalysis, WellnessSummary, TrainingSummary } from '../types/intervals-types.js';
+import type {
+  RecoveryAnalysis,
+  WellnessSummary,
+  TrainingSummary,
+} from '../types/intervals-types.js';
 
 export interface RecoverySummaryOptions {
   weekStart: string;
@@ -69,13 +73,13 @@ function createRecoveryMarkdown(
 
 **Period:** ${weekStart} to ${weekEnd}
 **Generated:** ${new Date(now).toLocaleString('en-US', {
-  weekday: 'long',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit'
-})}
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })}
 
 ---
 
@@ -105,15 +109,21 @@ ${getStatusDescription(recovery.overall_status)}
 
 ---
 
-${recovery.red_flags.length > 0 ? `## 🚨 Red Flags
+${
+  recovery.red_flags.length > 0
+    ? `## 🚨 Red Flags
 
 ${recovery.red_flags.map((flag, i) => `${i + 1}. ${flag}`).join('\n')}
 
-` : '## ✅ No Red Flags Detected\n\nRecovery markers are within normal ranges.\n\n'}---
+`
+    : '## ✅ No Red Flags Detected\n\nRecovery markers are within normal ranges.\n\n'
+}---
 
 ## 💡 Key Recommendations
 
-${getTopRecommendations(recovery, tsb).map((rec, i) => `${i + 1}. ${rec}`).join('\n')}
+${getTopRecommendations(recovery, tsb)
+  .map((rec, i) => `${i + 1}. ${rec}`)
+  .join('\n')}
 
 ---
 
@@ -128,11 +138,15 @@ ${formatInsight('Subjective Wellness', recovery.insights.subjective_insight)}
 
 ## 📈 Correlations
 
-${recovery.hrv_vs_load_correlation !== undefined
-  ? `**HRV vs Training Load:** ${formatCorrelation(recovery.hrv_vs_load_correlation)}\n`
-  : ''}${recovery.sleep_vs_performance_correlation !== undefined
-  ? `**Sleep vs Performance:** ${formatCorrelation(recovery.sleep_vs_performance_correlation)}\n`
-  : ''}
+${
+  recovery.hrv_vs_load_correlation !== undefined
+    ? `**HRV vs Training Load:** ${formatCorrelation(recovery.hrv_vs_load_correlation)}\n`
+    : ''
+}${
+    recovery.sleep_vs_performance_correlation !== undefined
+      ? `**Sleep vs Performance:** ${formatCorrelation(recovery.sleep_vs_performance_correlation)}\n`
+      : ''
+  }
 
 ---
 
@@ -170,10 +184,10 @@ function getWeekEndDate(weekStart: string): string {
 
 function getRecoveryStatusEmoji(status: string): string {
   const emojiMap: Record<string, string> = {
-    'well_recovered': '🟢',
-    'recovering': '🟡',
-    'fatigued': '🟠',
-    'at_risk': '🔴',
+    well_recovered: '🟢',
+    recovering: '🟡',
+    fatigued: '🟠',
+    at_risk: '🔴',
   };
   return emojiMap[status] || '⚪';
 }
@@ -192,16 +206,20 @@ function formatStatusWithEmoji(status: string, type: 'hrv' | 'sleep' | 'readines
     readiness: { high: '🟢', moderate: '🟡', low: '🔴' },
   };
 
-  const emoji = emojiMaps[type][status as keyof typeof emojiMaps[typeof type]] || '⚪';
+  const emoji = emojiMaps[type][status as keyof (typeof emojiMaps)[typeof type]] || '⚪';
   return `${emoji} ${formatStatus(status)}`;
 }
 
 function getStatusDescription(status: string): string {
   const descriptions: Record<string, string> = {
-    'well_recovered': 'Your body is well-recovered and ready for training. Recovery markers are strong, and you can proceed with planned workouts.',
-    'recovering': 'You are currently recovering from recent training load. While not fully recovered, you can continue with moderate training. Avoid hard efforts until recovery improves.',
-    'fatigued': 'Significant fatigue is present. Your body needs additional recovery time. Consider reducing training volume and intensity, prioritize sleep, and monitor closely.',
-    'at_risk': '⚠️ **CRITICAL**: Multiple markers indicate high overtraining risk. Immediate rest is recommended. Consult with your medical trainer before resuming hard training.',
+    well_recovered:
+      'Your body is well-recovered and ready for training. Recovery markers are strong, and you can proceed with planned workouts.',
+    recovering:
+      'You are currently recovering from recent training load. While not fully recovered, you can continue with moderate training. Avoid hard efforts until recovery improves.',
+    fatigued:
+      'Significant fatigue is present. Your body needs additional recovery time. Consider reducing training volume and intensity, prioritize sleep, and monitor closely.',
+    at_risk:
+      '⚠️ **CRITICAL**: Multiple markers indicate high overtraining risk. Immediate rest is recommended. Consult with your medical trainer before resuming hard training.',
   };
 
   return descriptions[status] || 'Recovery status assessment complete.';
@@ -226,7 +244,7 @@ function getTopRecommendations(recovery: RecoveryAnalysis, tsb: number): string[
     if (tsb < -30) {
       recommendations.push('Take 2-3 days of complete rest or very easy active recovery');
       recommendations.push('Prioritize 8+ hours of sleep per night');
-      recommendations.push('Reduce next week\'s training volume by 30-40%');
+      recommendations.push("Reduce next week's training volume by 30-40%");
     } else if (tsb < -10) {
       recommendations.push('Include at least 2 rest days this week');
       recommendations.push('Keep intensity low-to-moderate (avoid Zone 4-5)');

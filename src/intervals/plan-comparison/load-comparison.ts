@@ -26,7 +26,10 @@ export class LoadComparator {
     weekStartDate: Date
   ): LoadComparison {
     const plannedTotalLoad = plannedWorkouts.reduce((sum, w) => sum + (w.load || 0), 0);
-    const actualTotalLoad = actualActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
+    const actualTotalLoad = actualActivities.reduce(
+      (sum, a) => sum + (a.icu_training_load || 0),
+      0
+    );
     const loadDifference = actualTotalLoad - plannedTotalLoad;
     const loadDifferencePercent =
       plannedTotalLoad > 0 ? (loadDifference / plannedTotalLoad) * 100 : 0;
@@ -138,18 +141,18 @@ export class LoadComparator {
     const normalized = type.toLowerCase().replace(/[^a-z]/g, '');
 
     const typeMap: Record<string, string> = {
-      'ride': 'ride',
-      'bike': 'ride',
-      'cycling': 'ride',
-      'virtualride': 'virtualride',
-      'run': 'run',
-      'running': 'run',
-      'virtualrun': 'virtualrun',
-      'swim': 'swim',
-      'swimming': 'swim',
-      'strength': 'strength',
-      'weighttraining': 'strength',
-      'workout': 'workout',
+      ride: 'ride',
+      bike: 'ride',
+      cycling: 'ride',
+      virtualride: 'virtualride',
+      run: 'run',
+      running: 'run',
+      virtualrun: 'virtualrun',
+      swim: 'swim',
+      swimming: 'swim',
+      strength: 'strength',
+      weighttraining: 'strength',
+      workout: 'workout',
     };
 
     return typeMap[normalized] || normalized;
