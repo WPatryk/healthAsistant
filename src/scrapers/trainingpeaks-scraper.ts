@@ -70,7 +70,7 @@ function loadCredentials(): Credentials {
   }
 
   const data = readFileSync(CONFIG_FILE, 'utf-8');
-  return JSON.parse(data);
+  return JSON.parse(data) as Credentials;
 }
 
 /**

@@ -577,7 +577,7 @@ export async function createClientFromConfig(configPath?: string): Promise<Inter
 
   logger.info(`Creating client from config file: ${configPath}`);
   const configData = readFileSync(configPath, 'utf-8');
-  const config: IntervalsConfig = JSON.parse(configData);
+  const config = JSON.parse(configData) as IntervalsConfig;
 
   // Validate config (will throw if invalid)
   IntervalsConfigSchema.parse(config);

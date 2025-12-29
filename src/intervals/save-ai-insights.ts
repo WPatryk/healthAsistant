@@ -138,7 +138,7 @@ export function generateMarkdownReport(insights: AIInsights): string {
 
   const weekEnd = getWeekEndDate(week_start);
 
-  let markdown = `# Training Analysis: Week of ${week_start}
+  const markdown = `# Training Analysis: Week of ${week_start}
 
 **Period:** ${week_start} to ${weekEnd}
 **Generated:** ${formattedDate}

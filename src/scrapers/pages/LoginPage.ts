@@ -55,7 +55,7 @@ export class LoginPage {
       await this.cookieConsentButton.waitFor({ state: 'visible', timeout: 2000 });
       await this.cookieConsentButton.click();
       console.log('Cookie consent accepted');
-    } catch (error) {
+    } catch {
       // Banner not present or already accepted - this is fine
       console.log('No cookie consent banner (already accepted)');
     }

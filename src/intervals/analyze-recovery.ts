@@ -331,7 +331,7 @@ function checkConsecutivePoorSleep(wellnessData: WellnessData[]): number {
   // Filter out records without dates and sort by date
   const sorted = wellnessData
     .filter((day) => day.date != null)
-    .sort((a, b) => a.date!.localeCompare(b.date!));
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   for (const day of sorted) {
     const sleepHours = day.sleepSecs ? day.sleepSecs / 3600 : 0;

@@ -89,7 +89,7 @@ export class CalendarPage {
     const activitiesContainer = dayContainer.locator('.activities');
     try {
       await activitiesContainer.waitFor({ state: 'attached', timeout: 5000 });
-    } catch (error) {
+    } catch {
       console.log(`  Day ${dateString} activities container not loaded`);
       return [];
     }

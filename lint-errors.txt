@@ -1,0 +1,140 @@
+
+> health-assistant@1.0.0 lint
+> eslint src tests --ext .ts
+
+
+D:\workspace\health-assistant\healthAsistant\src\intervals\generate-plan-comparison-summary.ts
+  298:44  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  298:55  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  299:9   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  299:26  error    Unsafe member access .adherence_rate on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  300:29  error    Unsafe argument of type `any` assigned to a parameter of type `number`  @typescript-eslint/no-unsafe-argument
+  300:34  error    Unsafe member access .load_difference_percent on an `any` value         @typescript-eslint/no-unsafe-member-access
+  325:49  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  325:60  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  325:77  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  327:9   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  327:26  error    Unsafe member access .adherence_rate on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  328:29  error    Unsafe argument of type `any` assigned to a parameter of type `number`  @typescript-eslint/no-unsafe-argument
+  328:34  error    Unsafe member access .load_difference_percent on an `any` value         @typescript-eslint/no-unsafe-member-access
+  350:14  error    Unsafe member access .load_difference on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  360:14  error    Unsafe member access .load_difference on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  373:9   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  373:28  error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  373:39  error    Unsafe member access .missed_workouts on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  374:9   warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  374:19  error    Unsafe member access .impact on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  375:5   error    Unsafe member access .length on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  388:9   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  388:29  error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  388:40  error    Unsafe member access .unplanned_workouts on an `any` value              @typescript-eslint/no-unsafe-member-access
+  389:9   warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  389:19  error    Unsafe member access .impact on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  390:5   error    Unsafe member access .length on an `any` value                          @typescript-eslint/no-unsafe-member-access
+
+D:\workspace\health-assistant\healthAsistant\src\intervals\save-ai-insights.ts
+  339:48   warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  342:20   error    Unsafe member access .medical_trainer on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  343:55   error    Unsafe member access .medical_trainer on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  345:20   error    Unsafe member access .triathlon_coach on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  346:55   error    Unsafe member access .triathlon_coach on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  348:20   error    Unsafe member access .strength_coach on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  349:54   error    Unsafe member access .strength_coach on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  351:20   error    Unsafe member access .nutritionist on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  352:52   error    Unsafe member access .nutritionist on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  358:41   warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  361:19   error    Unsafe member access .vs_previous_week on an `any` value                @typescript-eslint/no-unsafe-member-access
+  362:11   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  362:30   error    Unsafe member access .vs_previous_week on an `any` value                @typescript-eslint/no-unsafe-member-access
+  363:46   error    Unsafe member access .previous_week_date on an `any` value              @typescript-eslint/no-unsafe-member-access
+  364:26   error    Unsafe member access .tss_change_percent on an `any` value              @typescript-eslint/no-unsafe-member-access
+  364:67   error    Unsafe member access .tss_change_percent on an `any` value              @typescript-eslint/no-unsafe-member-access
+  364:96   error    Unsafe member access .tss_change_absolute on an `any` value             @typescript-eslint/no-unsafe-member-access
+  364:138  error    Unsafe member access .tss_change_absolute on an `any` value             @typescript-eslint/no-unsafe-member-access
+  365:26   error    Unsafe member access .hrv_change_percent on an `any` value              @typescript-eslint/no-unsafe-member-access
+  365:67   error    Unsafe member access .hrv_change_percent on an `any` value              @typescript-eslint/no-unsafe-member-access
+  365:96   error    Unsafe member access .hrv_change_absolute on an `any` value             @typescript-eslint/no-unsafe-member-access
+  365:138  error    Unsafe member access .hrv_change_absolute on an `any` value             @typescript-eslint/no-unsafe-member-access
+  366:26   error    Unsafe member access .tsb_change on an `any` value                      @typescript-eslint/no-unsafe-member-access
+  366:59   error    Unsafe member access .tsb_change on an `any` value                      @typescript-eslint/no-unsafe-member-access
+  367:28   error    Unsafe member access .sleep_change_hours on an `any` value              @typescript-eslint/no-unsafe-member-access
+  367:69   error    Unsafe member access .sleep_change_hours on an `any` value              @typescript-eslint/no-unsafe-member-access
+  369:19   error    Unsafe member access .trend_interpretation on an `any` value            @typescript-eslint/no-unsafe-member-access
+  374:19   error    Unsafe member access .vs_4_week_average on an `any` value               @typescript-eslint/no-unsafe-member-access
+  375:11   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  375:31   error    Unsafe member access .vs_4_week_average on an `any` value               @typescript-eslint/no-unsafe-member-access
+  377:28   error    Unsafe member access .avg_tss on an `any` value                         @typescript-eslint/no-unsafe-member-access
+  377:65   error    Unsafe member access .tss_deviation_percent on an `any` value           @typescript-eslint/no-unsafe-member-access
+  377:110  error    Unsafe member access .tss_deviation_percent on an `any` value           @typescript-eslint/no-unsafe-member-access
+  378:28   error    Unsafe member access .avg_hrv on an `any` value                         @typescript-eslint/no-unsafe-member-access
+  378:68   error    Unsafe member access .hrv_deviation_percent on an `any` value           @typescript-eslint/no-unsafe-member-access
+  378:113  error    Unsafe member access .hrv_deviation_percent on an `any` value           @typescript-eslint/no-unsafe-member-access
+  379:28   error    Unsafe member access .avg_tsb on an `any` value                         @typescript-eslint/no-unsafe-member-access
+  380:29   error    Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  380:35   error    Unsafe member access .trend on an `any` value                           @typescript-eslint/no-unsafe-member-access
+  383:3    error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  383:3    error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  383:9    error    Unsafe member access .key_observations on an `any` value                @typescript-eslint/no-unsafe-member-access
+  383:59   error    Unsafe member access .join on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  388:19   error    Unsafe member access .patterns_detected on an `any` value               @typescript-eslint/no-unsafe-member-access
+  388:52   error    Unsafe member access .patterns_detected on an `any` value               @typescript-eslint/no-unsafe-member-access
+  390:3    error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  390:3    error    Unsafe call of a(n) `any` typed value                                   @typescript-eslint/no-unsafe-call
+  390:15   error    Unsafe member access .patterns_detected on an `any` value               @typescript-eslint/no-unsafe-member-access
+  390:74   error    Unsafe member access .join on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  395:19   error    Unsafe member access .recommendation_adherence on an `any` value        @typescript-eslint/no-unsafe-member-access
+  396:11   error    Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  396:29   error    Unsafe member access .recommendation_adherence on an `any` value        @typescript-eslint/no-unsafe-member-access
+  398:35   error    Unsafe member access .previous_recommendation_date on an `any` value    @typescript-eslint/no-unsafe-member-access
+  399:26   error    Unsafe member access .recommended_tss on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  400:21   error    Unsafe member access .actual_tss on an `any` value                      @typescript-eslint/no-unsafe-member-access
+  401:32   error    Unsafe member access .recommended_rest_days on an `any` value           @typescript-eslint/no-unsafe-member-access
+  402:27   error    Unsafe member access .actual_rest_days on an `any` value                @typescript-eslint/no-unsafe-member-access
+  403:30   error    Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  403:34   error    Unsafe member access .adherence_status on an `any` value                @typescript-eslint/no-unsafe-member-access
+  405:19   error    Unsafe member access .impact_on_current_status on an `any` value        @typescript-eslint/no-unsafe-member-access
+
+D:\workspace\health-assistant\healthAsistant\src\scrapers\inspect-trainingpeaks.ts
+  52:3  error  Unsafe return of a value of type `any`  @typescript-eslint/no-unsafe-return
+
+D:\workspace\health-assistant\healthAsistant\src\scrapers\trainingpeaks-scraper.ts
+  73:3  error  Unsafe return of a value of type `any`  @typescript-eslint/no-unsafe-return
+
+D:\workspace\health-assistant\healthAsistant\tests\setup.ts
+  29:11  error  Unsafe assignment of an `any` value               @typescript-eslint/no-unsafe-assignment
+  31:38  error  Unsafe member access .username on an `any` value  @typescript-eslint/no-unsafe-member-access
+  32:38  error  Unsafe member access .base_url on an `any` value  @typescript-eslint/no-unsafe-member-access
+
+D:\workspace\health-assistant\healthAsistant\tests\unit\clients\intervals-client.test.ts
+   56:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+   64:11  error  Unsafe assignment of an `any` value            @typescript-eslint/no-unsafe-assignment
+   65:13  error  Unsafe assignment of an `any` value            @typescript-eslint/no-unsafe-assignment
+  105:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  115:11  error  Unsafe assignment of an `any` value            @typescript-eslint/no-unsafe-assignment
+  128:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  159:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  176:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  190:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  217:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  237:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  273:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  301:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  330:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  366:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  400:11  error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  404:11  error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  445:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  462:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  479:9   error  Async method 'json' has no 'await' expression  @typescript-eslint/require-await
+  492:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+  514:9   error  Async method 'text' has no 'await' expression  @typescript-eslint/require-await
+
+D:\workspace\health-assistant\healthAsistant\tests\unit\intervals\fetch-week-data.test.ts
+  164:13  error  Unsafe assignment of an `any` value                 @typescript-eslint/no-unsafe-assignment
+  251:13  error  Unsafe assignment of an `any` value                 @typescript-eslint/no-unsafe-assignment
+  266:13  error  Unsafe assignment of an `any` value                 @typescript-eslint/no-unsafe-assignment
+  268:24  error  Unsafe member access .count on an `any` value       @typescript-eslint/no-unsafe-member-access
+  269:24  error  Unsafe member access .activities on an `any` value  @typescript-eslint/no-unsafe-member-access
+
+Ôťľ 119 problems (110 errors, 9 warnings)
+

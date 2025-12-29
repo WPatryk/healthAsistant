@@ -26,7 +26,7 @@ console.log('Credentials file exists:', existsSync(credFile));
 if (existsSync(credFile)) {
   try {
     const data = readFileSync(credFile, 'utf-8');
-    const creds = JSON.parse(data);
+    const creds = JSON.parse(data) as { username?: string; base_url?: string };
     console.log('✓ Credentials loaded successfully');
     console.log('  Username:', creds.username);
     console.log('  Base URL:', creds.base_url);
