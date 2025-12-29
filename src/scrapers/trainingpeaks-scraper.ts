@@ -7,27 +7,11 @@
  */
 
 import { chromium, Browser, BrowserContext } from 'playwright';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { writeFileSync, existsSync, mkdirSync } from 'fs';
+import { resolve } from 'path';
 import { LoginPage, CalendarPage, type WorkoutElement } from './pages/index.js';
-
-// Get __dirname equivalent in ESM
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Project paths
-const PROJECT_ROOT = resolve(__dirname, '../..');
-const CONFIG_FILE = resolve(PROJECT_ROOT, 'config/trainingpeaks.json');
-const DATA_DIR = resolve(PROJECT_ROOT, 'data/training/plans');
-const SCREENSHOTS_DIR = resolve(PROJECT_ROOT, 'data/screenshots');
-
-interface Credentials {
-  username: string;
-  password: string;
-  base_url: string;
-  calendar_url: string;
-}
+import { PATHS } from '../utils/config.js';
+import { loadTrainingPeaksCredentials } from '../utils/credentials.js';
 
 interface Workout {
   day: string;
@@ -49,29 +33,6 @@ interface WeekData {
   note?: string;
 }
 
-/**
- * Load TrainingPeaks credentials from config file
- */
-function loadCredentials(): Credentials {
-  console.log(`Looking for credentials at: ${CONFIG_FILE}`);
-
-  if (!existsSync(CONFIG_FILE)) {
-    console.error('\n' + '='.repeat(70));
-    console.error('ERROR: Credentials file not found!');
-    console.error('='.repeat(70));
-    console.error(`\nExpected location: ${CONFIG_FILE}`);
-    console.error('\nPlease follow these steps:');
-    console.error('1. Copy the template:');
-    console.error('   cp config/trainingpeaks.json.template config/trainingpeaks.json');
-    console.error('\n2. Edit config/trainingpeaks.json with your TrainingPeaks credentials');
-    console.error('\n3. Run this command again');
-    console.error('='.repeat(70) + '\n');
-    process.exit(1);
-  }
-
-  const data = readFileSync(CONFIG_FILE, 'utf-8');
-  return JSON.parse(data) as Credentials;
-}
 
 /**
  * Parse date string in various formats
@@ -200,7 +161,7 @@ async function scrapeTrainingPeaks(
   weekStartDate: string,
   headless: boolean = true
 ): Promise<WeekData | null> {
-  const creds = loadCredentials();
+  const creds = loadTrainingPeaksCredentials();
   const weekDates = getWeekDates(weekStartDate);
   const actualMonday = formatDate(weekDates[0]);
   const actualSunday = formatDate(weekDates[6]);
@@ -279,10 +240,10 @@ async function scrapeTrainingPeaks(
     }
 
     // Take screenshot for debugging
-    if (!existsSync(SCREENSHOTS_DIR)) {
-      mkdirSync(SCREENSHOTS_DIR, { recursive: true });
+    if (!existsSync(PATHS.SCREENSHOTS_DIR)) {
+      mkdirSync(PATHS.SCREENSHOTS_DIR, { recursive: true });
     }
-    const screenshotPath = resolve(SCREENSHOTS_DIR, `trainingpeaks-${actualMonday}.png`);
+    const screenshotPath = resolve(PATHS.SCREENSHOTS_DIR, `trainingpeaks-${actualMonday}.png`);
     await calendarPage.takeScreenshot(screenshotPath);
 
     console.log('\n' + '='.repeat(60));
@@ -320,11 +281,11 @@ function saveWorkoutData(data: WeekData, weekStartDate: string): string | null {
   }
 
   // Ensure data directory exists
-  if (!existsSync(DATA_DIR)) {
-    mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(PATHS.TRAINING_PLANS_DIR)) {
+    mkdirSync(PATHS.TRAINING_PLANS_DIR, { recursive: true });
   }
 
-  const filename = resolve(DATA_DIR, `trainer-plan-${weekStartDate}.json`);
+  const filename = resolve(PATHS.TRAINING_PLANS_DIR, `trainer-plan-${weekStartDate}.json`);
 
   writeFileSync(filename, JSON.stringify(data, null, 2));
   console.log(`\nWorkout data saved to: ${filename}`);
@@ -376,4 +337,4 @@ try {
   process.exit(1);
 }
 
-export { scrapeTrainingPeaks, loadCredentials, getWeekDates, formatDate };
+export { scrapeTrainingPeaks, getWeekDates, formatDate };
