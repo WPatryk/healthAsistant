@@ -10,6 +10,7 @@
 The healthAssistant project is **well-architected** with clean separation of concerns, proper TypeScript implementation, and follows best practices for browser automation. Recent optimizations have achieved **4x-5x performance improvements**. The project is production-ready but would benefit from additional polish in documentation, testing, and error recovery.
 
 **Overall Grade**: A- (92/100)
+
 - Code Quality: A (95/100)
 - Architecture: A (96/100)
 - Documentation: B+ (88/100)
@@ -21,6 +22,7 @@ The healthAssistant project is **well-architected** with clean separation of con
 ## ✅ What's Working Excellently
 
 ### 1. Code Quality & Architecture
+
 - ✅ **Page Object Model** properly implemented
 - ✅ **TypeScript** with strict typing throughout
 - ✅ **Clean separation** of concerns (LoginPage, CalendarPage, scraper logic)
@@ -30,6 +32,7 @@ The healthAssistant project is **well-architected** with clean separation of con
 - ✅ **Playwright best practices** (element-based waits, no networkidle abuse)
 
 ### 2. Project Structure
+
 ```
 ✅ Clear hierarchy (.claude/, data/, scripts/, templates/)
 ✅ Agent-based architecture
@@ -38,6 +41,7 @@ The healthAssistant project is **well-architected** with clean separation of con
 ```
 
 ### 3. Recent Improvements (This Session)
+
 - ✅ Converted from Python to TypeScript
 - ✅ Implemented Page Object Model
 - ✅ Fixed race conditions in headless mode
@@ -45,6 +49,7 @@ The healthAssistant project is **well-architected** with clean separation of con
 - ✅ Auto-detect Monday for any input date
 - ✅ Proper cookie consent handling
 - ✅ Screenshots moved to organized directory structure
+- ✅ **Garmin Sleep Analysis** (Q1-Q6 tiering implemented)
 
 ---
 
@@ -55,6 +60,7 @@ The healthAssistant project is **well-architected** with clean separation of con
 **Status**: ✅ FIXED (this session)
 
 Created missing directories with init script:
+
 ```bash
 data/training/plans/   # For scraped weekly plans
 data/nutrition/        # For meal plans
@@ -70,6 +76,7 @@ data/screenshots/      # For debug screenshots
 **Status**: ✅ PARTIALLY FIXED (this session)
 
 Updated `scripts/scrapers/README.md`:
+
 - ✅ Removed "placeholder logic" warnings
 - ✅ Added Page Object Model documentation
 - ✅ Updated selectors list with actual values
@@ -78,6 +85,7 @@ Updated `scripts/scrapers/README.md`:
 - ✅ Updated "Current Status" section
 
 **Still TODO**:
+
 - Update `/import-trainer-plan` tool documentation
 - Add setup instructions to main README.md
 
@@ -88,11 +96,13 @@ Updated `scripts/scrapers/README.md`:
 #### 1. **Code Duplication** ✅ FIXED
 
 **Issue**: Credentials loading was duplicated in 3 files:
+
 - `trainingpeaks-scraper.ts`
 - `inspect-trainingpeaks.ts`
 - `tests/setup.ts`
 
 **Solution Implemented**:
+
 ```typescript
 // src/utils/credentials.ts
 export function loadTrainingPeaksCredentials(): TrainingPeaksCredentials { ... }
@@ -100,6 +110,7 @@ export function hasTrainingPeaksCredentials(): boolean { ... }
 ```
 
 **Improvements Made**:
+
 - ✅ Centralized credentials loading in `src/utils/credentials.ts`
 - ✅ Environment variables take priority over JSON config
 - ✅ Zod schema validation for type safety
@@ -116,6 +127,7 @@ export function hasTrainingPeaksCredentials(): boolean { ... }
 **Issue**: Path calculation differed between scripts
 
 **Solution Implemented**:
+
 ```typescript
 // src/utils/config.ts
 export const PATHS = {
@@ -143,6 +155,7 @@ export const CONFIG_FILES = {
 **Issue**: Missing type definitions for TrainingPeaks credentials
 
 **Solution Implemented**:
+
 ```typescript
 // src/types/trainingpeaks-types.ts
 export const TrainingPeaksCredentialsSchema = z.object({
@@ -165,6 +178,7 @@ export type TrainingPeaksCredentials = z.infer<typeof TrainingPeaksCredentialsSc
 **Issue**: 87 ESLint errors across the codebase
 
 **Errors Fixed**:
+
 - ✅ 60 errors in `save-ai-insights.ts` (proper typing for formatting functions)
 - ✅ 22 errors in `intervals-client.test.ts` (async/await patterns, test matchers)
 - ✅ 5 errors in `fetch-week-data.test.ts` (JSON.parse typing)
@@ -180,6 +194,7 @@ export type TrainingPeaksCredentials = z.infer<typeof TrainingPeaksCredentialsSc
 **Issue**: If scraper fails on day 4 of 7, all progress lost.
 
 **Recommendation**: Implement checkpointing
+
 ```typescript
 interface Checkpoint {
   week: string;
@@ -208,6 +223,7 @@ if (checkpoint) {
 **Issue**: Scraped data not validated before saving.
 
 **Recommendation**: Add validation layer
+
 ```typescript
 function validateWorkout(workout: Workout): ValidationResult {
   const errors: string[] = [];
@@ -226,7 +242,7 @@ function validateWorkout(workout: Workout): ValidationResult {
 
   return {
     valid: errors.length === 0,
-    errors
+    errors,
   };
 }
 ```
@@ -239,13 +255,15 @@ function validateWorkout(workout: Workout): ValidationResult {
 #### 5. **Logging Inconsistency** (Not Yet Fixed)
 
 **Issue**: Mix of console.log styles:
+
 ```typescript
-console.log('✓ Login successful');    // Good
-console.log('Login successful');      // Missing status indicator
+console.log('✓ Login successful'); // Good
+console.log('Login successful'); // Missing status indicator
 console.log(`  Day ${dateString}...`); // Inconsistent indentation
 ```
 
 **Recommendation**: Standardize logging
+
 ```typescript
 // utils/logger.ts
 export const logger = {
@@ -253,7 +271,7 @@ export const logger = {
   error: (msg: string) => console.error(`✗ ${msg}`),
   info: (msg: string) => console.log(`  ${msg}`),
   warn: (msg: string) => console.warn(`⚠ ${msg}`),
-  debug: (msg: string) => process.env.DEBUG && console.log(`[DEBUG] ${msg}`)
+  debug: (msg: string) => process.env.DEBUG && console.log(`[DEBUG] ${msg}`),
 };
 ```
 
@@ -269,6 +287,7 @@ export const logger = {
 **Status**: Not yet implemented
 
 **Recommendation**: Add Jest tests
+
 ```bash
 npm install --save-dev jest @types/jest ts-jest
 
@@ -287,6 +306,7 @@ npm install --save-dev jest @types/jest ts-jest
 **Status**: Not yet implemented
 
 **Recommendation**: Add error tracking
+
 ```typescript
 // utils/errorTracking.ts
 export function trackError(error: Error, context: object) {
@@ -294,7 +314,7 @@ export function trackError(error: Error, context: object) {
     timestamp: new Date().toISOString(),
     message: error.message,
     stack: error.stack,
-    context
+    context,
   };
 
   // Save to file
@@ -310,6 +330,7 @@ export function trackError(error: Error, context: object) {
 ## 🎯 Recommended Action Plan
 
 ### Phase 1: Documentation (This Week) ✅ MOSTLY DONE
+
 - ✅ Create missing directories
 - ✅ Update scraper README
 - ⏳ Update main README with init script
@@ -321,6 +342,7 @@ export function trackError(error: Error, context: object) {
 ---
 
 ### Phase 2: Code Quality (Next Week)
+
 1. Extract shared utilities (credentials, paths)
 2. Add data validation before saving
 3. Standardize logging across project
@@ -331,6 +353,7 @@ export function trackError(error: Error, context: object) {
 ---
 
 ### Phase 3: Robustness (Next Month)
+
 5. Implement checkpoint/resume for scraper
 6. Add basic Jest tests (80% coverage)
 7. Add error tracking/logging
@@ -341,6 +364,7 @@ export function trackError(error: Error, context: object) {
 ---
 
 ### Phase 4: Features (Future - 2-3 Months)
+
 9. Multi-week scraping (`--weeks 4`)
 10. Diff detection (only scrape if changed)
 11. Export to CSV/JSON for analysis
@@ -354,6 +378,7 @@ export function trackError(error: Error, context: object) {
 ## 📈 Performance Metrics
 
 ### Before Optimization
+
 - Login: ~10 seconds
 - Calendar load: ~5 seconds
 - Per workout extraction: ~2 seconds
@@ -361,6 +386,7 @@ export function trackError(error: Error, context: object) {
 - **Total for 7-day week**: ~35-45 seconds
 
 ### After Optimization (This Session)
+
 - Login: ~4 seconds
 - Calendar load: ~2 seconds
 - Per workout extraction: ~0.5 seconds
@@ -370,6 +396,7 @@ export function trackError(error: Error, context: object) {
 **Improvement**: **4x-5x faster** 🚀
 
 ### Key Optimizations Applied
+
 1. ✅ Removed all `waitForTimeout()` artificial delays (saved 4+ seconds)
 2. ✅ Reduced element wait timeouts (2000ms → 500ms) (saved 15-20 seconds)
 3. ✅ Changed navigation to `domcontentloaded` instead of `networkidle`
@@ -381,6 +408,7 @@ export function trackError(error: Error, context: object) {
 ## 🏗️ Architecture Assessment
 
 ### Strengths
+
 - ✅ **Clear separation of concerns** (Pages, Scraper, Utils)
 - ✅ **Type safety** throughout with TypeScript
 - ✅ **Testable design** (Page Objects make mocking easy)
@@ -388,6 +416,7 @@ export function trackError(error: Error, context: object) {
 - ✅ **Security conscious** (gitignore, local storage)
 
 ### Areas for Future Enhancement
+
 - 🔄 **Modularity**: Extract more shared utilities
 - 🔄 **Error recovery**: Add retry mechanisms
 - 🔄 **Observability**: Add logging/monitoring
@@ -398,18 +427,18 @@ export function trackError(error: Error, context: object) {
 
 ## 📚 Technical Debt Summary
 
-| Item | Priority | Effort | Impact | Status |
-|------|----------|--------|--------|--------|
-| Missing directories | Critical | 10 min | High | ✅ Fixed |
-| Documentation updates | High | 1 hour | Medium | ✅ Mostly done |
-| Code duplication | Medium | 30 min | Medium | ✅ **Fixed** (Dec 2025) |
-| Hardcoded paths | Medium | 20 min | Low | ✅ **Fixed** (Dec 2025) |
-| Type safety & validation | High | 2 hours | High | ✅ **Fixed** (Dec 2025) |
-| Lint errors (87 total) | High | 2 hours | High | ✅ **Fixed** (Dec 2025) |
-| Logging inconsistency | Low | 30 min | Low | ⏳ Pending |
-| No checkpointing | Medium | 3 hours | Medium | ⏳ Pending |
-| No tests | High | 6 hours | High | ⏳ Pending |
-| No error tracking | Medium | 1 hour | Medium | ⏳ Pending |
+| Item                     | Priority | Effort  | Impact | Status                  |
+| ------------------------ | -------- | ------- | ------ | ----------------------- |
+| Missing directories      | Critical | 10 min  | High   | ✅ Fixed                |
+| Documentation updates    | High     | 1 hour  | Medium | ✅ Mostly done          |
+| Code duplication         | Medium   | 30 min  | Medium | ✅ **Fixed** (Dec 2025) |
+| Hardcoded paths          | Medium   | 20 min  | Low    | ✅ **Fixed** (Dec 2025) |
+| Type safety & validation | High     | 2 hours | High   | ✅ **Fixed** (Dec 2025) |
+| Lint errors (87 total)   | High     | 2 hours | High   | ✅ **Fixed** (Dec 2025) |
+| Logging inconsistency    | Low      | 30 min  | Low    | ⏳ Pending              |
+| No checkpointing         | Medium   | 3 hours | Medium | ⏳ Pending              |
+| No tests                 | High     | 6 hours | High   | ⏳ Pending              |
+| No error tracking        | Medium   | 1 hour  | Medium | ⏳ Pending              |
 
 **Total Technical Debt Remaining**: ~10.5 hours of work to reach "excellent" status
 **Recent Progress**: ✅ Eliminated 3.5 hours of technical debt (Dec 2025)
@@ -419,6 +448,7 @@ export function trackError(error: Error, context: object) {
 ## 🎓 Best Practices Applied
 
 ### Code Quality ✅
+
 - ✅ TypeScript strict mode
 - ✅ ESLint clean (0 errors) - Fixed Dec 2025
 - ✅ Consistent naming conventions
@@ -428,6 +458,7 @@ export function trackError(error: Error, context: object) {
 - ✅ Centralized configuration management
 
 ### Playwright Best Practices ✅
+
 - ✅ No artificial delays (`waitForTimeout` removed)
 - ✅ Element-based waits
 - ✅ Proper locator strategies (ID > Class > Text)
@@ -436,6 +467,7 @@ export function trackError(error: Error, context: object) {
 - ✅ Screenshots for debugging
 
 ### Security ✅
+
 - ✅ Credentials in gitignore
 - ✅ No hardcoded secrets
 - ✅ Local-only storage
@@ -446,6 +478,7 @@ export function trackError(error: Error, context: object) {
 ## 🚀 Future Enhancements (Roadmap)
 
 ### Short Term (1-3 Months)
+
 - [ ] Multi-week scraping
 - [ ] Diff detection (skip unchanged weeks)
 - [ ] CSV export for analytics
@@ -453,6 +486,7 @@ export function trackError(error: Error, context: object) {
 - [ ] Progress indicators
 
 ### Medium Term (3-6 Months)
+
 - [ ] TrainingPeaks API integration (requires approval)
 - [ ] Workout type classification (ML)
 - [ ] Performance analytics dashboard
@@ -460,6 +494,7 @@ export function trackError(error: Error, context: object) {
 - [ ] Auto-sync via cron
 
 ### Long Term (6-12 Months)
+
 - [ ] Real-time plan updates
 - [ ] Plan comparison tool (AI vs Real coach)
 - [ ] Predictive analytics (injury risk, fatigue)
@@ -471,6 +506,7 @@ export function trackError(error: Error, context: object) {
 ## 💡 Key Recommendations
 
 ### Immediate (Do Now) ✅ DONE
+
 1. ✅ Run `scripts/init-directories.sh`
 2. ✅ Update scraper README
 3. ✅ Extract shared utilities (credentials, paths) - Dec 2025
@@ -478,16 +514,19 @@ export function trackError(error: Error, context: object) {
 5. ✅ Add type safety with Zod validation - Dec 2025
 
 ### This Week
+
 6. Update main README with setup instructions
 7. Add data validation layer
 8. Test the refactored infrastructure
 
 ### This Month
+
 6. Add basic test coverage (80%+)
 7. Implement checkpointing
 8. Standardize logging
 
 ### Ongoing
+
 9. Monitor for TrainingPeaks UI changes
 10. Keep dependencies updated
 11. Review and refactor as project grows
@@ -499,6 +538,7 @@ export function trackError(error: Error, context: object) {
 The healthAssistant project is in **excellent shape** for a production system. The recent refactoring to TypeScript with Page Object Model was a great architectural decision. Performance optimizations have made the scraper fast and reliable.
 
 **Next Steps**:
+
 1. Address remaining documentation
 2. Add validation and error handling
 3. Implement tests for long-term maintenance
@@ -518,6 +558,7 @@ The healthAssistant project is in **excellent shape** for a production system. T
 ## 🧪 Comprehensive Testing Plan
 
 ### Overview
+
 This testing plan ensures the refactored shared infrastructure works correctly without breaking existing functionality. All tests should be run in the `feature/codingAgents` branch before merging to main.
 
 ---
@@ -525,6 +566,7 @@ This testing plan ensures the refactored shared infrastructure works correctly w
 ### Pre-Test Setup
 
 #### 1. Environment Verification
+
 ```bash
 # Verify Node.js version
 node --version  # Should be v18+ or v20+
@@ -541,6 +583,7 @@ npm run type-check
 ---
 
 #### 2. Lint Verification
+
 ```bash
 # Run ESLint
 npm run lint
@@ -553,6 +596,7 @@ npm run lint
 ### Phase 1: Unit-Level Tests
 
 #### Test 1.1: Configuration Module
+
 ```bash
 # Create a simple test script
 cat > test-config.ts << 'EOF'
@@ -576,6 +620,7 @@ npx tsx test-config.ts
 ```
 
 **Expected Output**:
+
 ```
 ROOT: D:\workspace\health-assistant\healthAsistant
 CONFIG_DIR: D:\workspace\health-assistant\healthAsistant\config
@@ -587,6 +632,7 @@ DATA_DIR: D:\workspace\health-assistant\healthAsistant\data
 ---
 
 #### Test 1.2: Credentials Module (JSON Config)
+
 ```bash
 # Test with existing JSON config
 npx tsx -e "
@@ -612,6 +658,7 @@ if (hasTrainingPeaksCredentials()) {
 ```
 
 **Expected Output** (if config file exists):
+
 ```
 Has credentials: true
 ✓ Credentials loaded
@@ -623,6 +670,7 @@ Has credentials: true
 ---
 
 #### Test 1.3: Credentials Module (Environment Variables)
+
 ```bash
 # Test environment variable priority
 TRAININGPEAKS_USERNAME=test_user \
@@ -646,6 +694,7 @@ if (creds.username === 'test_user' && creds.base_url === 'https://test.example.c
 ```
 
 **Expected Output**:
+
 ```
 Username: test_user
 Base URL: https://test.example.com
@@ -655,6 +704,7 @@ Base URL: https://test.example.com
 ---
 
 #### Test 1.4: Zod Validation
+
 ```bash
 # Test validation with invalid data
 npx tsx -e "
@@ -693,6 +743,7 @@ console.log('✓ All validation tests passed');
 ```
 
 **Expected Output**:
+
 ```
 ✓ Validation correctly rejects invalid URL
 ✓ Validation correctly rejects empty username
@@ -704,12 +755,14 @@ console.log('✓ All validation tests passed');
 ### Phase 2: Integration Tests
 
 #### Test 2.1: Test Setup Script
+
 ```bash
 # Run the updated test setup script
 npx tsx tests/setup.ts
 ```
 
 **Expected Output**:
+
 ```
 Test script starting...
 Node version: v20.x.x
@@ -728,12 +781,14 @@ Test script complete.
 ---
 
 #### Test 2.2: TrainingPeaks Scraper (Dry Run)
+
 ```bash
 # Test scraper with --help (should not require credentials)
 npx tsx src/scrapers/trainingpeaks-scraper.ts --help
 ```
 
 **Expected Output**:
+
 ```
 Usage: npm run scrape <date> [options]
 ...
@@ -744,6 +799,7 @@ Usage: npm run scrape <date> [options]
 ---
 
 #### Test 2.3: TrainingPeaks Inspector (If Credentials Available)
+
 ```bash
 # Only run if you have credentials configured
 # This will open a browser - close it after verifying login works
@@ -753,6 +809,7 @@ npx tsx src/scrapers/inspect-trainingpeaks.ts
 ```
 
 **Expected Behavior**:
+
 1. Browser opens
 2. Logs into TrainingPeaks automatically
 3. Navigates to calendar
@@ -760,6 +817,7 @@ npx tsx src/scrapers/inspect-trainingpeaks.ts
 5. Press Enter to close
 
 **Expected Console Output**:
+
 ```
 Starting TrainingPeaks inspector...
 Launching browser...
@@ -778,6 +836,7 @@ BROWSER IS NOW OPEN FOR INSPECTION
 ### Phase 3: Regression Tests
 
 #### Test 3.1: Scraper Full Run (Optional - Requires Credentials)
+
 ```bash
 # Test scraping a week (replace with a valid date)
 npx tsx src/scrapers/trainingpeaks-scraper.ts 2025-12-23 --headless
@@ -787,6 +846,7 @@ ls -la data/training/plans/trainer-plan-*.json
 ```
 
 **Expected Output**:
+
 ```
 Scraping TrainingPeaks for week containing: 2025-12-23
 ...
@@ -800,6 +860,7 @@ Workout data saved to: ...data\training\plans\trainer-plan-2025-12-22.json
 ```
 
 **Verify**:
+
 - JSON file created in correct location
 - JSON is valid (try opening it)
 - Screenshot saved in `data/screenshots/`
@@ -807,6 +868,7 @@ Workout data saved to: ...data\training\plans\trainer-plan-2025-12-22.json
 ---
 
 #### Test 3.2: Verify No Breaking Changes
+
 ```bash
 # Run existing tests (if any)
 npm test
@@ -819,6 +881,7 @@ console.log('✓ Barrel exports working');
 ```
 
 **Expected Output**:
+
 ```
 ✓ Barrel exports working
 ```
@@ -828,6 +891,7 @@ console.log('✓ Barrel exports working');
 ### Phase 4: Type Safety Tests
 
 #### Test 4.1: TypeScript Compilation
+
 ```bash
 # Verify all TypeScript compiles
 npm run type-check
@@ -838,6 +902,7 @@ npm run type-check
 ---
 
 #### Test 4.2: Import Path Verification
+
 ```bash
 # Test that all new imports resolve correctly
 npx tsx -e "
@@ -855,6 +920,7 @@ console.log('✓ All imports resolved successfully');
 ```
 
 **Expected Output**:
+
 ```
 ✓ All imports resolved successfully
 ```
@@ -864,6 +930,7 @@ console.log('✓ All imports resolved successfully');
 ### Phase 5: Error Handling Tests
 
 #### Test 5.1: Missing Credentials File
+
 ```bash
 # Temporarily rename config file (if it exists)
 mv config/trainingpeaks.json config/trainingpeaks.json.bak 2>/dev/null || true
@@ -887,6 +954,7 @@ mv config/trainingpeaks.json.bak config/trainingpeaks.json 2>/dev/null || true
 ```
 
 **Expected Output**:
+
 ```
 ✓ Correctly throws error for missing credentials
   Error message: TrainingPeaks credentials not found...
