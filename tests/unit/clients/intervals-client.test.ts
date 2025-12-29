@@ -53,15 +53,18 @@ describe('IntervalsApiClient', () => {
     it('should create proper Basic Auth header', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ name: 'Test Athlete' }),
+        json: () => Promise.resolve({ name: 'Test Athlete' }),
       });
 
       await client.getAthlete();
 
       expect(mockFetch).toHaveBeenCalledWith(
         expect.any(String),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         expect.objectContaining({
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           headers: expect.objectContaining({
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             Authorization: expect.stringMatching(/^Basic /),
           }),
         })
@@ -102,7 +105,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockWellness,
+        json: () => Promise.resolve(mockWellness),
       });
 
       const result = await client.getWellness('2025-11-20', '2025-11-21');
@@ -110,8 +113,10 @@ describe('IntervalsApiClient', () => {
       expect(result).toEqual(mockWellness);
       expect(mockFetch).toHaveBeenCalledWith(
         'https://intervals.icu/api/v1/athlete/test-athlete-id/wellness?oldest=2025-11-20&newest=2025-11-21',
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         expect.objectContaining({
           method: 'GET',
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
             Accept: 'application/json',
@@ -125,7 +130,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 401,
         statusText: 'Unauthorized',
-        text: async () => 'Invalid API key',
+        text: () => Promise.resolve('Invalid API key'),
       });
 
       await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(
@@ -156,7 +161,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockWellness,
+        json: () => Promise.resolve(mockWellness),
       });
 
       const result = await client.getWellnessForDate('2025-11-20');
@@ -173,7 +178,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 404,
         statusText: 'Not Found',
-        text: async () => 'No wellness data',
+        text: () => Promise.resolve('No wellness data'),
       });
 
       const result = await client.getWellnessForDate('2025-11-20');
@@ -187,7 +192,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 500,
         statusText: 'Internal Server Error',
-        text: async () => 'Server error',
+        text: () => Promise.resolve('Server error'),
       });
 
       await expect(client.getWellnessForDate('2025-11-20')).rejects.toThrow(IntervalsApiError);
@@ -214,7 +219,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockResponse,
+        json: () => Promise.resolve(mockResponse),
       });
 
       const result = await client.updateWellness('2025-11-20', updateData);
@@ -234,7 +239,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 403,
         statusText: 'Forbidden',
-        text: async () => 'No permission',
+        text: () => Promise.resolve('No permission'),
       });
 
       await expect(client.updateWellness('2025-11-20', { restingHR: 46 })).rejects.toThrow(
@@ -270,7 +275,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockActivities,
+        json: () => Promise.resolve(mockActivities),
       });
 
       const result = await client.getActivities('2025-11-20', '2025-11-21');
@@ -298,7 +303,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockActivity,
+        json: () => Promise.resolve(mockActivity),
       });
 
       const result = await client.getActivity('activity-1');
@@ -327,7 +332,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockActivity,
+        json: () => Promise.resolve(mockActivity),
       });
 
       const result = await client.getActivityStreams('activity-1');
@@ -363,7 +368,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockEvents,
+        json: () => Promise.resolve(mockEvents),
       });
 
       const result = await client.getEvents('2025-11-20', '2025-11-22');
@@ -397,11 +402,11 @@ describe('IntervalsApiClient', () => {
       mockFetch
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => mockWellness,
+          json: () => Promise.resolve(mockWellness),
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => mockActivities,
+          json: () => Promise.resolve(mockActivities),
         });
 
       const result = await client.getWeekData('2025-11-18');
@@ -442,7 +447,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAthlete,
+        json: () => Promise.resolve(mockAthlete),
       });
 
       const result = await client.getAthlete();
@@ -459,7 +464,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 401,
         statusText: 'Unauthorized',
-        text: async () => 'Invalid credentials',
+        text: () => Promise.resolve('Invalid credentials'),
       });
 
       await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
@@ -476,7 +481,7 @@ describe('IntervalsApiClient', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAthlete,
+        json: () => Promise.resolve(mockAthlete),
       });
 
       const result = await client.testConnection();
@@ -489,7 +494,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 401,
         statusText: 'Unauthorized',
-        text: async () => 'Invalid API key',
+        text: () => Promise.resolve('Invalid API key'),
       });
 
       await expect(client.testConnection()).rejects.toThrow(IntervalsApiError);
@@ -511,7 +516,7 @@ describe('IntervalsApiClient', () => {
         ok: false,
         status: 401,
         statusText: 'Unauthorized',
-        text: async () => 'Invalid API key',
+        text: () => Promise.resolve('Invalid API key'),
       });
 
       try {

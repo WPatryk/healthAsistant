@@ -7,7 +7,7 @@
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import type { AIInsights } from '../types/ai-insights-types.js';
+import type { AIInsights, AgentCoordination, Comparisons } from '../types/ai-insights-types.js';
 
 /**
  * Save AI insights in both JSON and Markdown formats
@@ -336,7 +336,7 @@ function formatPriority(priority: string): string {
   return `${emoji[priority] || ''} ${formatStatus(priority)}`;
 }
 
-function formatAgentCoordination(coordination: any): string {
+function formatAgentCoordination(coordination: AgentCoordination): string {
   const items: string[] = [];
 
   if (coordination.medical_trainer) {
@@ -355,7 +355,7 @@ function formatAgentCoordination(coordination: any): string {
   return items.length > 0 ? items.join('\n') : '- None required at this time';
 }
 
-function formatComparisons(comparisons: any): string {
+function formatComparisons(comparisons: Comparisons): string {
   let section = '## 📈 Historical Comparison\n\n';
 
   if (comparisons.vs_previous_week) {
@@ -380,14 +380,14 @@ function formatComparisons(comparisons: any): string {
 - **Trend:** ${formatStatus(multi.trend)}
 
 #### Key Observations
-${multi.key_observations.map((obs: string) => `- ${obs}`).join('\n')}
+${multi.key_observations.map((obs) => `- ${obs}`).join('\n')}
 
 `;
   }
 
   if (comparisons.patterns_detected && comparisons.patterns_detected.length > 0) {
     section += `### Patterns Detected
-${comparisons.patterns_detected.map((pattern: string) => `- ${pattern}`).join('\n')}
+${comparisons.patterns_detected.map((pattern) => `- ${pattern}`).join('\n')}
 
 `;
   }

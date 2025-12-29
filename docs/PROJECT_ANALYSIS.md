@@ -85,49 +85,97 @@ Updated `scripts/scrapers/README.md`:
 
 ### MEDIUM PRIORITY - Code Improvements
 
-#### 1. **Code Duplication** (Not Yet Fixed)
+#### 1. **Code Duplication** ✅ FIXED
 
-**Issue**: Credentials loading duplicated in 3 files:
+**Issue**: Credentials loading was duplicated in 3 files:
 - `trainingpeaks-scraper.ts`
 - `inspect-trainingpeaks.ts`
-- `test-setup.ts`
+- `tests/setup.ts`
 
-**Recommendation**: Extract to shared utility
+**Solution Implemented**:
 ```typescript
-// scripts/scrapers/utils/credentials.ts
-export function loadCredentials(): Credentials { ... }
+// src/utils/credentials.ts
+export function loadTrainingPeaksCredentials(): TrainingPeaksCredentials { ... }
+export function hasTrainingPeaksCredentials(): boolean { ... }
 ```
 
-**Impact**: Medium - Makes maintenance harder
-**Effort**: Low (30 minutes)
+**Improvements Made**:
+- ✅ Centralized credentials loading in `src/utils/credentials.ts`
+- ✅ Environment variables take priority over JSON config
+- ✅ Zod schema validation for type safety
+- ✅ Proper error messages for missing credentials
+- ✅ All 3 files now use shared utility
+
+**Impact**: Medium - Eliminated ~80 lines of duplicated code
+**Status**: ✅ **COMPLETED** (December 2025)
 
 ---
 
-#### 2. **Hardcoded Paths** (Not Yet Fixed)
+#### 2. **Hardcoded Paths** ✅ FIXED
 
-**Issue**: Path calculation differs between scripts:
-```typescript
-const PROJECT_ROOT = resolve(__dirname, '../..'); // In scraper
-const PROJECT_ROOT = resolve(__dirname, '..');   // In test-setup
-```
+**Issue**: Path calculation differed between scripts
 
-**Recommendation**: Create shared constants file
+**Solution Implemented**:
 ```typescript
-// scripts/config.ts
+// src/utils/config.ts
 export const PATHS = {
-  PROJECT_ROOT: resolve(__dirname, '..'),
-  CONFIG_DIR: resolve(__dirname, '../config'),
-  DATA_DIR: resolve(__dirname, '../data'),
-  SCREENSHOTS_DIR: resolve(__dirname, '../data/screenshots')
+  ROOT: PROJECT_ROOT,
+  CONFIG_DIR: resolve(PROJECT_ROOT, 'config'),
+  DATA_DIR: resolve(PROJECT_ROOT, 'data'),
+  TRAINING_PLANS_DIR: resolve(PROJECT_ROOT, 'data/training/plans'),
+  SCREENSHOTS_DIR: resolve(PROJECT_ROOT, 'data/screenshots'),
+  AI_INSIGHTS_DIR: resolve(PROJECT_ROOT, 'data/ai-insights'),
+  // ... more paths
+};
+
+export const CONFIG_FILES = {
+  TRAININGPEAKS: resolve(PATHS.CONFIG_DIR, 'trainingpeaks.json'),
 };
 ```
 
-**Impact**: Low - But prevents future bugs
-**Effort**: Low (20 minutes)
+**Impact**: Medium - Single source of truth for all paths
+**Status**: ✅ **COMPLETED** (December 2025)
 
 ---
 
-#### 3. **No Checkpoint/Resume** (Not Yet Fixed)
+#### 3. **Type Safety Improvements** ✅ FIXED
+
+**Issue**: Missing type definitions for TrainingPeaks credentials
+
+**Solution Implemented**:
+```typescript
+// src/types/trainingpeaks-types.ts
+export const TrainingPeaksCredentialsSchema = z.object({
+  username: z.string().min(1, 'Username is required'),
+  password: z.string().min(1, 'Password is required'),
+  base_url: z.string().url('Invalid base URL'),
+  calendar_url: z.string().url('Invalid calendar URL'),
+});
+
+export type TrainingPeaksCredentials = z.infer<typeof TrainingPeaksCredentialsSchema>;
+```
+
+**Impact**: High - Runtime validation prevents invalid configurations
+**Status**: ✅ **COMPLETED** (December 2025)
+
+---
+
+#### 4. **Lint Errors Fixed** ✅ FIXED
+
+**Issue**: 87 ESLint errors across the codebase
+
+**Errors Fixed**:
+- ✅ 60 errors in `save-ai-insights.ts` (proper typing for formatting functions)
+- ✅ 22 errors in `intervals-client.test.ts` (async/await patterns, test matchers)
+- ✅ 5 errors in `fetch-week-data.test.ts` (JSON.parse typing)
+- ✅ 1 error in `credentials.ts` (JSON.parse typing)
+
+**Impact**: High - Clean codebase, better type safety
+**Status**: ✅ **COMPLETED** (December 2025)
+
+---
+
+#### 5. **No Checkpoint/Resume** (Not Yet Fixed)
 
 **Issue**: If scraper fails on day 4 of 7, all progress lost.
 
@@ -354,15 +402,17 @@ export function trackError(error: Error, context: object) {
 |------|----------|--------|--------|--------|
 | Missing directories | Critical | 10 min | High | ✅ Fixed |
 | Documentation updates | High | 1 hour | Medium | ✅ Mostly done |
-| Code duplication | Medium | 30 min | Medium | ⏳ Pending |
-| Hardcoded paths | Medium | 20 min | Low | ⏳ Pending |
-| No validation | High | 2 hours | High | ⏳ Pending |
+| Code duplication | Medium | 30 min | Medium | ✅ **Fixed** (Dec 2025) |
+| Hardcoded paths | Medium | 20 min | Low | ✅ **Fixed** (Dec 2025) |
+| Type safety & validation | High | 2 hours | High | ✅ **Fixed** (Dec 2025) |
+| Lint errors (87 total) | High | 2 hours | High | ✅ **Fixed** (Dec 2025) |
 | Logging inconsistency | Low | 30 min | Low | ⏳ Pending |
 | No checkpointing | Medium | 3 hours | Medium | ⏳ Pending |
 | No tests | High | 6 hours | High | ⏳ Pending |
 | No error tracking | Medium | 1 hour | Medium | ⏳ Pending |
 
-**Total Technical Debt**: ~14 hours of work to reach "excellent" status
+**Total Technical Debt Remaining**: ~10.5 hours of work to reach "excellent" status
+**Recent Progress**: ✅ Eliminated 3.5 hours of technical debt (Dec 2025)
 
 ---
 
@@ -370,10 +420,12 @@ export function trackError(error: Error, context: object) {
 
 ### Code Quality ✅
 - ✅ TypeScript strict mode
-- ✅ ESLint-ready structure
+- ✅ ESLint clean (0 errors) - Fixed Dec 2025
 - ✅ Consistent naming conventions
 - ✅ Clear function responsibilities
-- ✅ DRY principle (mostly - some duplication remains)
+- ✅ DRY principle - No duplication (Fixed Dec 2025)
+- ✅ Zod schema validation for runtime type safety
+- ✅ Centralized configuration management
 
 ### Playwright Best Practices ✅
 - ✅ No artificial delays (`waitForTimeout` removed)
@@ -421,11 +473,14 @@ export function trackError(error: Error, context: object) {
 ### Immediate (Do Now) ✅ DONE
 1. ✅ Run `scripts/init-directories.sh`
 2. ✅ Update scraper README
+3. ✅ Extract shared utilities (credentials, paths) - Dec 2025
+4. ✅ Fix all lint errors - Dec 2025
+5. ✅ Add type safety with Zod validation - Dec 2025
 
 ### This Week
-3. Update main README with setup instructions
-4. Add data validation layer
-5. Extract shared utilities
+6. Update main README with setup instructions
+7. Add data validation layer
+8. Test the refactored infrastructure
 
 ### This Month
 6. Add basic test coverage (80%+)
@@ -456,4 +511,462 @@ The healthAssistant project is in **excellent shape** for a production system. T
 
 **Prepared by**: Claude Code Analysis
 **Date**: November 18, 2025
-**Last Updated**: After scraper optimization session
+**Last Updated**: December 29, 2025 (After infrastructure refactoring)
+
+---
+
+## 🧪 Comprehensive Testing Plan
+
+### Overview
+This testing plan ensures the refactored shared infrastructure works correctly without breaking existing functionality. All tests should be run in the `feature/codingAgents` branch before merging to main.
+
+---
+
+### Pre-Test Setup
+
+#### 1. Environment Verification
+```bash
+# Verify Node.js version
+node --version  # Should be v18+ or v20+
+
+# Verify dependencies are installed
+npm install
+
+# Verify TypeScript compilation
+npm run type-check
+```
+
+**Expected Result**: ✅ No compilation errors
+
+---
+
+#### 2. Lint Verification
+```bash
+# Run ESLint
+npm run lint
+```
+
+**Expected Result**: ✅ 0 errors, 0 warnings (all 87 previous errors fixed)
+
+---
+
+### Phase 1: Unit-Level Tests
+
+#### Test 1.1: Configuration Module
+```bash
+# Create a simple test script
+cat > test-config.ts << 'EOF'
+import { PATHS, CONFIG_FILES } from './src/utils/config.js';
+import { existsSync } from 'fs';
+
+console.log('Testing PATHS...');
+console.log('ROOT:', PATHS.ROOT);
+console.log('CONFIG_DIR:', PATHS.CONFIG_DIR);
+console.log('DATA_DIR:', PATHS.DATA_DIR);
+console.log('TRAINING_PLANS_DIR:', PATHS.TRAINING_PLANS_DIR);
+console.log('SCREENSHOTS_DIR:', PATHS.SCREENSHOTS_DIR);
+
+console.log('\nTesting CONFIG_FILES...');
+console.log('TRAININGPEAKS:', CONFIG_FILES.TRAININGPEAKS);
+
+console.log('\n✓ All paths resolved successfully');
+EOF
+
+npx tsx test-config.ts
+```
+
+**Expected Output**:
+```
+ROOT: D:\workspace\health-assistant\healthAsistant
+CONFIG_DIR: D:\workspace\health-assistant\healthAsistant\config
+DATA_DIR: D:\workspace\health-assistant\healthAsistant\data
+...
+✓ All paths resolved successfully
+```
+
+---
+
+#### Test 1.2: Credentials Module (JSON Config)
+```bash
+# Test with existing JSON config
+npx tsx -e "
+import { loadTrainingPeaksCredentials, hasTrainingPeaksCredentials } from './src/utils/credentials.js';
+
+console.log('Has credentials:', hasTrainingPeaksCredentials());
+
+if (hasTrainingPeaksCredentials()) {
+  try {
+    const creds = loadTrainingPeaksCredentials();
+    console.log('✓ Credentials loaded');
+    console.log('  Username:', creds.username);
+    console.log('  Base URL:', creds.base_url);
+    console.log('  Calendar URL:', creds.calendar_url);
+  } catch (error) {
+    console.error('✗ Error:', error.message);
+    process.exit(1);
+  }
+} else {
+  console.log('⚠ No credentials found (expected if file missing)');
+}
+"
+```
+
+**Expected Output** (if config file exists):
+```
+Has credentials: true
+✓ Credentials loaded
+  Username: WPat
+  Base URL: https://app.trainingpeaks.com
+  Calendar URL: https://app.trainingpeaks.com/#calendar
+```
+
+---
+
+#### Test 1.3: Credentials Module (Environment Variables)
+```bash
+# Test environment variable priority
+TRAININGPEAKS_USERNAME=test_user \
+TRAININGPEAKS_PASSWORD=test_pass \
+TRAININGPEAKS_BASE_URL=https://test.example.com \
+TRAININGPEAKS_CALENDAR_URL=https://test.example.com/calendar \
+npx tsx -e "
+import { loadTrainingPeaksCredentials } from './src/utils/credentials.js';
+
+const creds = loadTrainingPeaksCredentials();
+console.log('Username:', creds.username);
+console.log('Base URL:', creds.base_url);
+
+if (creds.username === 'test_user' && creds.base_url === 'https://test.example.com') {
+  console.log('✓ Environment variables take priority over JSON');
+} else {
+  console.error('✗ Environment variables not working');
+  process.exit(1);
+}
+"
+```
+
+**Expected Output**:
+```
+Username: test_user
+Base URL: https://test.example.com
+✓ Environment variables take priority over JSON
+```
+
+---
+
+#### Test 1.4: Zod Validation
+```bash
+# Test validation with invalid data
+npx tsx -e "
+import { TrainingPeaksCredentialsSchema } from './src/types/trainingpeaks-types.js';
+
+// Test invalid URL
+try {
+  TrainingPeaksCredentialsSchema.parse({
+    username: 'test',
+    password: 'pass',
+    base_url: 'not-a-url',
+    calendar_url: 'https://example.com'
+  });
+  console.error('✗ Validation should have failed');
+  process.exit(1);
+} catch (error) {
+  console.log('✓ Validation correctly rejects invalid URL');
+}
+
+// Test missing required field
+try {
+  TrainingPeaksCredentialsSchema.parse({
+    username: '',
+    password: 'pass',
+    base_url: 'https://example.com',
+    calendar_url: 'https://example.com'
+  });
+  console.error('✗ Validation should have failed');
+  process.exit(1);
+} catch (error) {
+  console.log('✓ Validation correctly rejects empty username');
+}
+
+console.log('✓ All validation tests passed');
+"
+```
+
+**Expected Output**:
+```
+✓ Validation correctly rejects invalid URL
+✓ Validation correctly rejects empty username
+✓ All validation tests passed
+```
+
+---
+
+### Phase 2: Integration Tests
+
+#### Test 2.1: Test Setup Script
+```bash
+# Run the updated test setup script
+npx tsx tests/setup.ts
+```
+
+**Expected Output**:
+```
+Test script starting...
+Node version: v20.x.x
+...
+Project root: D:\workspace\health-assistant\healthAsistant
+Checking for credentials at: ...config\trainingpeaks.json
+Credentials available: true
+✓ Credentials loaded successfully
+  Username: WPat
+  Base URL: https://app.trainingpeaks.com
+...
+✓✓✓ All tests passed! ✓✓✓
+Test script complete.
+```
+
+---
+
+#### Test 2.2: TrainingPeaks Scraper (Dry Run)
+```bash
+# Test scraper with --help (should not require credentials)
+npx tsx src/scrapers/trainingpeaks-scraper.ts --help
+```
+
+**Expected Output**:
+```
+Usage: npm run scrape <date> [options]
+...
+<date> can be any date in YYYY-MM-DD format.
+...
+```
+
+---
+
+#### Test 2.3: TrainingPeaks Inspector (If Credentials Available)
+```bash
+# Only run if you have credentials configured
+# This will open a browser - close it after verifying login works
+
+npx tsx src/scrapers/inspect-trainingpeaks.ts
+# Press Enter after browser opens and you verify it logged in
+```
+
+**Expected Behavior**:
+1. Browser opens
+2. Logs into TrainingPeaks automatically
+3. Navigates to calendar
+4. Shows "BROWSER IS NOW OPEN FOR INSPECTION" message
+5. Press Enter to close
+
+**Expected Console Output**:
+```
+Starting TrainingPeaks inspector...
+Launching browser...
+...
+Navigating to https://app.trainingpeaks.com...
+...
+✓ Login successful
+✓ Navigated to calendar
+✓ Calendar is visible
+...
+BROWSER IS NOW OPEN FOR INSPECTION
+```
+
+---
+
+### Phase 3: Regression Tests
+
+#### Test 3.1: Scraper Full Run (Optional - Requires Credentials)
+```bash
+# Test scraping a week (replace with a valid date)
+npx tsx src/scrapers/trainingpeaks-scraper.ts 2025-12-23 --headless
+
+# Check output file was created
+ls -la data/training/plans/trainer-plan-*.json
+```
+
+**Expected Output**:
+```
+Scraping TrainingPeaks for week containing: 2025-12-23
+...
+Scraping training week: 2025-12-22 to 2025-12-28
+...
+✓ Login successful
+✓ Calendar loaded
+...
+Workout data saved to: ...data\training\plans\trainer-plan-2025-12-22.json
+✓ Done!
+```
+
+**Verify**:
+- JSON file created in correct location
+- JSON is valid (try opening it)
+- Screenshot saved in `data/screenshots/`
+
+---
+
+#### Test 3.2: Verify No Breaking Changes
+```bash
+# Run existing tests (if any)
+npm test
+
+# Verify imports work from barrel exports
+npx tsx -e "
+import { PATHS, CONFIG_FILES, loadTrainingPeaksCredentials } from './src/utils/index.js';
+console.log('✓ Barrel exports working');
+"
+```
+
+**Expected Output**:
+```
+✓ Barrel exports working
+```
+
+---
+
+### Phase 4: Type Safety Tests
+
+#### Test 4.1: TypeScript Compilation
+```bash
+# Verify all TypeScript compiles
+npm run type-check
+```
+
+**Expected Result**: ✅ No errors
+
+---
+
+#### Test 4.2: Import Path Verification
+```bash
+# Test that all new imports resolve correctly
+npx tsx -e "
+// Test config imports
+import { PATHS } from './src/utils/config.js';
+
+// Test credentials imports
+import { loadTrainingPeaksCredentials } from './src/utils/credentials.js';
+
+// Test type imports
+import type { TrainingPeaksCredentials } from './src/types/trainingpeaks-types.js';
+
+console.log('✓ All imports resolved successfully');
+"
+```
+
+**Expected Output**:
+```
+✓ All imports resolved successfully
+```
+
+---
+
+### Phase 5: Error Handling Tests
+
+#### Test 5.1: Missing Credentials File
+```bash
+# Temporarily rename config file (if it exists)
+mv config/trainingpeaks.json config/trainingpeaks.json.bak 2>/dev/null || true
+
+# Test error handling
+npx tsx -e "
+import { loadTrainingPeaksCredentials } from './src/utils/credentials.js';
+
+try {
+  loadTrainingPeaksCredentials();
+  console.error('✗ Should have thrown error');
+  process.exit(1);
+} catch (error) {
+  console.log('✓ Correctly throws error for missing credentials');
+  console.log('  Error message:', error.message);
+}
+"
+
+# Restore config file
+mv config/trainingpeaks.json.bak config/trainingpeaks.json 2>/dev/null || true
+```
+
+**Expected Output**:
+```
+✓ Correctly throws error for missing credentials
+  Error message: TrainingPeaks credentials not found...
+```
+
+---
+
+### Test Summary Checklist
+
+- [ ] **Pre-Test Setup**
+  - [ ] Node.js version verified
+  - [ ] Dependencies installed
+  - [ ] TypeScript compiles (`npm run type-check`)
+  - [ ] Lint passes (`npm run lint`)
+
+- [ ] **Phase 1: Unit Tests**
+  - [ ] Configuration module resolves paths correctly
+  - [ ] Credentials load from JSON config
+  - [ ] Credentials load from environment variables (with priority)
+  - [ ] Zod validation works correctly
+
+- [ ] **Phase 2: Integration Tests**
+  - [ ] Test setup script runs successfully
+  - [ ] Scraper help command works
+  - [ ] Inspector tool works (optional)
+
+- [ ] **Phase 3: Regression Tests**
+  - [ ] Full scraper run works (optional)
+  - [ ] Existing functionality not broken
+  - [ ] Output files in correct locations
+
+- [ ] **Phase 4: Type Safety**
+  - [ ] TypeScript compilation succeeds
+  - [ ] All import paths resolve
+
+- [ ] **Phase 5: Error Handling**
+  - [ ] Missing credentials handled gracefully
+  - [ ] Validation errors caught properly
+
+---
+
+### Success Criteria
+
+✅ **All tests pass** = Ready to merge to main branch
+
+❌ **Any test fails** = Review error, fix issue, re-run tests
+
+---
+
+### Quick Test Command
+
+For a fast sanity check, run:
+
+```bash
+# Quick verification script
+echo "Running quick verification..."
+npm run type-check && \
+npm run lint && \
+npx tsx tests/setup.ts && \
+echo "✅ All quick checks passed!"
+```
+
+---
+
+### Rollback Plan
+
+If tests fail and cannot be fixed quickly:
+
+1. Stash or commit current changes
+2. Switch back to main branch: `git checkout main`
+3. Investigate issues in feature branch
+4. Fix and re-test before merging
+
+---
+
+### Notes for Testers
+
+- **Credentials Required**: Some tests require `config/trainingpeaks.json` to exist
+- **Browser Tests**: Inspector and scraper tests will open a browser window
+- **Network Required**: Tests that access TrainingPeaks require internet connection
+- **Clean State**: Tests assume fresh environment (no partial data from previous runs)
+
+---

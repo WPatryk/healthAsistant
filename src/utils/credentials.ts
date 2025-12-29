@@ -89,12 +89,10 @@ function loadFromConfigFile(): TrainingPeaksCredentials | null {
 
   try {
     const data = readFileSync(CONFIG_FILES.TRAININGPEAKS, 'utf-8');
-    const parsed = JSON.parse(data);
+    const parsed: unknown = JSON.parse(data);
     return validateCredentials(parsed);
   } catch (error) {
-    throw new Error(
-      `Failed to parse credentials file: ${(error as Error).message}`
-    );
+    throw new Error(`Failed to parse credentials file: ${(error as Error).message}`);
   }
 }
 
@@ -105,9 +103,7 @@ function validateCredentials(data: unknown): TrainingPeaksCredentials {
   const result = TrainingPeaksCredentialsSchema.safeParse(data);
 
   if (!result.success) {
-    const errors = result.error.errors
-      .map((e) => `${e.path.join('.')}: ${e.message}`)
-      .join(', ');
+    const errors = result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ');
     throw new Error(`Invalid credentials: ${errors}`);
   }
 
