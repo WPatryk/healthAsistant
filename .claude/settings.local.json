@@ -20,7 +20,8 @@
       "Bash(npx husky:*)",
       "Bash(npm run format:*)",
       "Bash(npm run lint)",
-      "Bash(npm run lint:*)"
+      "Bash(npm run lint:*)",
+      "Bash(npx vitest:*)"
     ],
     "deny": [],
     "ask": []
