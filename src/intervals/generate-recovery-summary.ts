@@ -102,7 +102,7 @@ ${getStatusDescription(recovery.overall_status)}
 - **Average Resting HR:** ${wellness.avg_resting_hr?.toFixed(0) || 'N/A'} bpm (${wellness.resting_hr_trend || 'N/A'})
 
 ### Training Load
-- **Weekly TSS:** ${training.total_load_tss} (${training.total_hours.toFixed(1)} hours)
+- **Weekly TSS:** ${training.total_load_tss} (${training.total_hours_formatted || training.total_hours.toFixed(1) + 'h'})
 - **CTL (Fitness):** ${ctl.toFixed(1)}
 - **ATL (Fatigue):** ${atl.toFixed(1)}
 - **TSB (Form):** ${tsb.toFixed(1)} → ${interpretTSB(tsb)}

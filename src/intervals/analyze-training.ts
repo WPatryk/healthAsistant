@@ -6,7 +6,7 @@
  */
 
 import type { ActivityData, TrainingSummary } from '../types/intervals-types.js';
-import { formatDate, getWeekRange } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, formatHoursAsTime } from '../utils/date-helpers.js';
 
 /**
  * Discipline statistics
@@ -14,6 +14,7 @@ import { formatDate, getWeekRange } from '../utils/date-helpers.js';
 interface DisciplineStats {
   count: number;
   hours: number;
+  hours_formatted?: string; // HH:MM format
   distance_km: number;
   load_tss: number;
   avg_intensity: number;
@@ -50,6 +51,20 @@ function normalizeActivityType(type: string): string {
   };
 
   return typeMap[normalized] || type;
+}
+
+/**
+ * Detect if an activity is a breathing exercise
+ * Breathing exercises help with recovery and sleep quality
+ */
+function isBreathingExercise(activity: ActivityData): boolean {
+  const name = (activity.name || '').toLowerCase();
+  const type = activity.type.toLowerCase();
+
+  // Check for breathing-related keywords in name or type
+  const breathingKeywords = ['relax', 'focus', 'breath', 'breathing', 'meditation', 'mindfulness'];
+
+  return breathingKeywords.some((keyword) => name.includes(keyword) || type.includes(keyword));
 }
 
 /**
@@ -110,9 +125,11 @@ function calculateByDiscipline(activities: ActivityData[]): Record<string, Disci
     const load = disciplineActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
     const avgIntensity = calculateAverage(disciplineActivities.map((a) => a.intensity));
 
+    const roundedHours = Math.round(hours * 10) / 10;
     stats[discipline] = {
       count,
-      hours: Math.round(hours * 10) / 10,
+      hours: roundedHours,
+      hours_formatted: formatHoursAsTime(roundedHours),
       distance_km: Math.round(distance * 10) / 10,
       load_tss: Math.round(load),
       avg_intensity: Math.round(avgIntensity * 100) / 100,
@@ -159,7 +176,15 @@ function countDayTypes(activities: ActivityData[], mondayDate: string) {
       continue;
     }
 
-    const dayLoad = dayActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
+    // Exclude breathing exercises from training load calculation
+    const trainingActivities = dayActivities.filter((a) => !isBreathingExercise(a));
+    const dayLoad = trainingActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
+
+    // If only breathing exercises on this day, treat as rest/recovery day
+    if (trainingActivities.length === 0) {
+      restDays++;
+      continue;
+    }
 
     // Classify based on training load
     if (dayLoad < 50) {
@@ -182,35 +207,39 @@ export function analyzeTraining(
   atl: number = 0,
   previousWeekLoad: number = 0
 ): TrainingSummary {
-  // Calculate totals
-  const totalLoad = activities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
+  // Separate breathing exercises from training activities
+  const breathingExercises = activities.filter(isBreathingExercise);
+  const trainingActivities = activities.filter((a) => !isBreathingExercise(a));
+
+  // Calculate totals (excluding breathing exercises from training load)
+  const totalLoad = trainingActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0);
   const totalHours = activities.reduce((sum, a) => sum + (a.moving_time || 0), 0) / 3600;
-  const totalDistance = activities.reduce((sum, a) => sum + (a.distance || 0), 0) / 1000;
+  const totalDistance = trainingActivities.reduce((sum, a) => sum + (a.distance || 0), 0) / 1000;
 
-  // Calculate by discipline
-  const byDiscipline = calculateByDiscipline(activities);
+  // Calculate by discipline (using only training activities)
+  const byDiscipline = calculateByDiscipline(trainingActivities);
 
-  // Calculate intensity distribution
-  const intensityDistribution = calculateIntensityDistribution(activities);
+  // Calculate intensity distribution (excluding breathing exercises)
+  const intensityDistribution = calculateIntensityDistribution(trainingActivities);
 
-  // Calculate power metrics
-  const activitiesWithPower = activities.filter((a) => a.avg_watts && a.avg_watts > 0);
+  // Calculate power metrics (excluding breathing exercises)
+  const activitiesWithPower = trainingActivities.filter((a) => a.avg_watts && a.avg_watts > 0);
   const avgAvgWatts = calculateAverage(activitiesWithPower.map((a) => a.avg_watts));
   const avgNP = calculateAverage(activitiesWithPower.map((a) => a.np));
-  const avgIntensity = calculateAverage(activities.map((a) => a.intensity));
+  const avgIntensity = calculateAverage(trainingActivities.map((a) => a.intensity));
   const totalKJ = activitiesWithPower.reduce(
     (sum, a) => sum + ((a.avg_watts || 0) * (a.moving_time || 0)) / 1000,
     0
   );
 
-  // Calculate HR metrics
-  const activitiesWithHR = activities.filter((a) => a.avg_hr && a.avg_hr > 0);
+  // Calculate HR metrics (excluding breathing exercises)
+  const activitiesWithHR = trainingActivities.filter((a) => a.avg_hr && a.avg_hr > 0);
   const avgAvgHR = calculateAverage(activitiesWithHR.map((a) => a.avg_hr));
   const avgMaxHR = calculateAverage(activitiesWithHR.map((a) => a.max_hr));
-  const avgHRRPercent = calculateAverage(activities.map((a) => a.hrr));
+  const avgHRRPercent = calculateAverage(trainingActivities.map((a) => a.hrr));
 
-  // Calculate pace metrics
-  const runActivities = activities.filter(
+  // Calculate pace metrics (excluding breathing exercises)
+  const runActivities = trainingActivities.filter(
     (a) => normalizeActivityType(a.type) === 'Run' && a.distance && a.distance > 0
   );
   const avgPaceMinPerKm =
@@ -225,7 +254,7 @@ export function analyzeTraining(
       : 0;
   const avgSpeedKmh = avgPaceMinPerKm > 0 ? 60 / avgPaceMinPerKm : 0;
 
-  // Count day types
+  // Count day types (excluding breathing exercises from load calculation)
   const { rest_days, easy_days, hard_days } = countDayTypes(activities, mondayDate);
 
   // Calculate TSB (Training Stress Balance)
@@ -235,11 +264,22 @@ export function analyzeTraining(
   const loadChange =
     previousWeekLoad > 0 ? ((totalLoad - previousWeekLoad) / previousWeekLoad) * 100 : 0;
 
+  // Calculate breathing exercise stats
+  const breathingHours =
+    breathingExercises.reduce((sum, a) => sum + (a.moving_time || 0), 0) / 3600;
+  const roundedTotalHours = Math.round(totalHours * 10) / 10;
+  const roundedBreathingHours = Math.round(breathingHours * 10) / 10;
+
   return {
     total_load_tss: Math.round(totalLoad),
-    total_hours: Math.round(totalHours * 10) / 10,
+    total_hours: roundedTotalHours,
+    total_hours_formatted: formatHoursAsTime(roundedTotalHours),
     total_distance_km: Math.round(totalDistance * 10) / 10,
     activities_count: activities.length,
+    breathing_exercises_count: breathingExercises.length,
+    breathing_hours: roundedBreathingHours,
+    breathing_hours_formatted: formatHoursAsTime(roundedBreathingHours),
+    training_activities_count: trainingActivities.length,
     by_discipline: byDiscipline,
     intensity_distribution: intensityDistribution,
     power_metrics: {

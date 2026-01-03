@@ -96,7 +96,7 @@ function calculateHRVLoadCorrelation(wellnessData: WellnessData[], totalLoad: nu
 
   for (const day of wellnessData) {
     const hrv = day.hrvRMSSD ?? day.hrv;
-    if (hrv != null && !isNaN(hrv)) {
+    if (hrv != null && !isNaN(hrv) && day.date) {
       hrvValues.push(hrv);
       dates.push(day.date);
     }
@@ -357,7 +357,7 @@ function checkConsecutivePoorSleep(wellnessData: WellnessData[]): number {
 
   // Filter out records without dates and sort by date
   const sorted = wellnessData
-    .filter((day) => day.date != null)
+    .filter((day): day is WellnessData & { date: string } => day.date != null)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   for (const day of sorted) {

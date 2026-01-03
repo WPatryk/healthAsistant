@@ -21,48 +21,48 @@ export interface IntervalsConfig {
 
 export interface WellnessData {
   id: string;
-  athlete_id: string;
-  date: string; // YYYY-MM-DD format
+  athlete_id?: string; // Not always returned by API
+  date?: string; // YYYY-MM-DD format - Not always returned by API
 
   // Sleep metrics
-  sleepSecs?: number; // Sleep duration in seconds
-  sleepScore?: number; // Sleep score (0-100)
-  sleepQuality?: number; // Sleep quality rating
-  avgSleepingHR?: number; // Average heart rate during sleep
+  sleepSecs?: number | null; // Sleep duration in seconds - API can return null
+  sleepScore?: number | null; // Sleep score (0-100)
+  sleepQuality?: number | null; // Sleep quality rating
+  avgSleepingHR?: number | null; // Average heart rate during sleep
 
   // Heart Rate Variability
-  hrv?: number; // Legacy HRV field (rMSSD)
-  hrvRMSSD?: number; // HRV rMSSD (root mean square of successive differences)
-  hrvSDNN?: number; // HRV SDNN (standard deviation of NN intervals)
+  hrv?: number | null; // Legacy HRV field (rMSSD)
+  hrvRMSSD?: number | null; // HRV rMSSD (root mean square of successive differences)
+  hrvSDNN?: number | null; // HRV SDNN (standard deviation of NN intervals)
 
   // Heart Rate
-  restingHR?: number; // Resting heart rate
+  restingHR?: number | null; // Resting heart rate
 
   // Readiness & Recovery
-  readiness?: number; // Overall readiness score
+  readiness?: number | null; // Overall readiness score
 
   // Body Metrics
-  weight?: number; // Weight in kg
-  spO2?: number; // Blood oxygen saturation
-  systolicBP?: number; // Systolic blood pressure
-  diastolicBP?: number; // Diastolic blood pressure
+  weight?: number | null; // Weight in kg - API can return null
+  spO2?: number | null; // Blood oxygen saturation
+  systolicBP?: number | null; // Systolic blood pressure
+  diastolicBP?: number | null; // Diastolic blood pressure
 
   // Nutrition
-  kcalConsumed?: number; // Calories consumed
-  hydration?: number; // Hydration rating
-  hydrationVolume?: number; // Hydration volume in liters
-  bloodGlucose?: number; // Blood glucose level
+  kcalConsumed?: number | null; // Calories consumed
+  hydration?: number | null; // Hydration rating
+  hydrationVolume?: number | null; // Hydration volume in liters
+  bloodGlucose?: number | null; // Blood glucose level
 
   // Subjective Metrics (typically 1-10 scale)
-  soreness?: number;
-  fatigue?: number;
-  stress?: number;
-  mood?: number;
-  motivation?: number;
+  soreness?: number | null;
+  fatigue?: number | null;
+  stress?: number | null;
+  mood?: number | null;
+  motivation?: number | null;
 
   // Menstrual Cycle
-  menstrualPhase?: string;
-  menstrualPhasePredicted?: string;
+  menstrualPhase?: string | null; // API can return null
+  menstrualPhasePredicted?: string | null;
 
   // Lifestyle Context (for accurate recovery analysis)
   context_flags?: {
@@ -90,51 +90,51 @@ export interface WellnessData {
 
 export interface ActivityData {
   id: string;
-  athlete_id: string;
+  athlete_id?: string; // Not always returned by API
   start_date_local: string; // ISO 8601 format
 
   // Basic Info
   type: string; // Ride, Run, Swim, WeightTraining, etc.
   name?: string;
-  description?: string;
+  description?: string | null; // API can return null
 
   // Duration & Distance
-  moving_time?: number; // Moving time in seconds
-  elapsed_time?: number; // Total elapsed time in seconds
-  coasting_time?: number; // Coasting time in seconds
-  distance?: number; // Distance in meters
+  moving_time?: number | null; // Moving time in seconds
+  elapsed_time?: number | null; // Total elapsed time in seconds
+  coasting_time?: number | null; // Coasting time in seconds - API can return null
+  distance?: number | null; // Distance in meters - API can return null
 
   // Power Metrics (cycling)
-  avg_watts?: number; // Average power (includes zeros)
-  weighted_avg_watts?: number; // Weighted average power
-  np?: number; // Normalized Power (NP)
-  intensity?: number; // Intensity Factor (IF) = NP/FTP
-  variability_index?: number; // VI = NP / avg watts
-  efficiency_factor?: number; // EF = NP / avg HR
+  avg_watts?: number | null; // Average power (includes zeros)
+  weighted_avg_watts?: number | null; // Weighted average power
+  np?: number | null; // Normalized Power (NP)
+  intensity?: number | null; // Intensity Factor (IF) = NP/FTP
+  variability_index?: number | null; // VI = NP / avg watts
+  efficiency_factor?: number | null; // EF = NP / avg HR
 
   // Heart Rate Metrics
-  avg_hr?: number; // Average heart rate
-  max_hr?: number; // Maximum heart rate
-  hrr?: number; // Heart rate reserve percentage
+  avg_hr?: number | null; // Average heart rate
+  max_hr?: number | null; // Maximum heart rate
+  hrr?: number | null; // Heart rate reserve percentage
 
   // Training Load
-  icu_training_load?: number; // intervals.icu training load (TSS equivalent)
-  trimp?: number; // Training Impulse
-  atl?: number; // Acute Training Load (Fatigue)
-  ctl?: number; // Chronic Training Load (Fitness)
-  tsb?: number; // Training Stress Balance (Form)
+  icu_training_load?: number | null; // intervals.icu training load (TSS equivalent)
+  trimp?: number | null; // Training Impulse
+  atl?: number | null; // Acute Training Load (Fatigue)
+  ctl?: number | null; // Chronic Training Load (Fitness)
+  tsb?: number | null; // Training Stress Balance (Form)
 
   // Pace/Speed (running/swimming)
-  average_speed?: number; // m/s
-  pace?: number; // seconds per km
-  gap?: number; // Grade Adjusted Pace
-  ngp?: number; // Normalized Graded Pace
+  average_speed?: number | null; // m/s - API can return null
+  pace?: number | null; // seconds per km - API can return null
+  gap?: number | null; // Grade Adjusted Pace - API can return null
+  ngp?: number | null; // Normalized Graded Pace - API can return null
 
   // Cadence
-  avg_cadence?: number;
+  avg_cadence?: number | null;
 
   // Elevation (outdoor activities)
-  total_elevation_gain?: number; // meters
+  total_elevation_gain?: number | null; // meters - API can return null
 
   // Zones & Distribution
   pace_zone_distribution?: number[]; // Time in each pace zone
@@ -232,20 +232,20 @@ export interface AthleteData {
   id: string;
   name: string;
   email?: string;
-  created: string;
+  created?: string; // Not always returned by API
   premium?: boolean;
   power_zones?: number[];
   hr_zones?: number[];
   pace_zones?: number[];
-  ftp?: number;
-  fthr?: number;
-  threshold_pace?: number;
-  weight?: number;
-  max_hr?: number;
-  resting_hr?: number;
-  ctl?: number;
-  atl?: number;
-  tsb?: number;
+  ftp?: number | null;
+  fthr?: number | null;
+  threshold_pace?: number | null;
+  weight?: number | null; // API can return null
+  max_hr?: number | null;
+  resting_hr?: number | null;
+  ctl?: number | null;
+  atl?: number | null;
+  tsb?: number | null;
 }
 
 // ============================================================================
@@ -298,8 +298,15 @@ export interface TrainingSummary {
   // Overview
   total_load_tss: number;
   total_hours: number;
+  total_hours_formatted?: string; // HH:MM format
   total_distance_km?: number;
   activities_count: number;
+
+  // Recovery activities tracking
+  breathing_exercises_count?: number; // Count of breathing/recovery exercises
+  breathing_hours?: number; // Hours spent on breathing exercises
+  breathing_hours_formatted?: string; // HH:MM format
+  training_activities_count?: number; // Count of actual training activities (excludes breathing)
 
   // By discipline
   by_discipline: {
@@ -352,6 +359,7 @@ export interface TrainingSummary {
 export interface DisciplineStats {
   count: number;
   hours: number;
+  hours_formatted?: string; // HH:MM format
   distance_km?: number;
   load_tss: number;
   avg_intensity?: number;

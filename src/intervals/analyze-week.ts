@@ -120,7 +120,7 @@ async function analyzeWeek(): Promise<void> {
 
     if (!existsSync(wellnessPath)) {
       console.error(`❌ Wellness data not found: ${wellnessPath}`);
-      console.error('   Run: npm run intervals:fetch -- --date ${mondayStr}\n');
+      console.error(`   Run: npm run intervals:fetch -- --date ${mondayStr}\n`);
       process.exit(1);
     }
 
