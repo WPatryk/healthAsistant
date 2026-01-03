@@ -317,6 +317,26 @@ export function formatDuration(seconds: number): string {
 }
 
 /**
+ * Format decimal hours as HH:MM (e.g., 1.5 hours => "1:30")
+ *
+ * @param hours - Duration in decimal hours (e.g., 1.5 for 1 hour 30 minutes)
+ * @returns Formatted string in HH:MM format
+ *
+ * @example
+ * ```typescript
+ * formatHoursAsTime(1.5)   // => "1:30"
+ * formatHoursAsTime(0.25)  // => "0:15"
+ * formatHoursAsTime(2.75)  // => "2:45"
+ * formatHoursAsTime(0.8)   // => "0:48"
+ * ```
+ */
+export function formatHoursAsTime(hours: number): string {
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * TIME.MINUTES_PER_HOUR);
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+
+/**
  * Get the number of days between two dates
  */
 export function daysBetween(date1: Date, date2: Date): number {

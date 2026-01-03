@@ -12,6 +12,7 @@ import { resolve } from 'path';
 import { LoginPage, CalendarPage, type WorkoutElement } from './pages/index.js';
 import { PATHS } from '../utils/config.js';
 import { loadTrainingPeaksCredentials } from '../utils/credentials.js';
+import { formatDate, getWeekDates } from '../utils/date-helpers.js';
 
 interface Workout {
   day: string;
@@ -31,74 +32,6 @@ interface WeekData {
   week_end_date: string;
   workouts: Workout[];
   note?: string;
-}
-
-
-/**
- * Parse date string in various formats
- */
-function parseDate(dateStr: string): Date {
-  const formats = [
-    // YYYY-MM-DD
-    /^(\d{4})-(\d{2})-(\d{2})$/,
-    // MM/DD/YYYY
-    /^(\d{2})\/(\d{2})\/(\d{4})$/,
-    // DD/MM/YYYY
-    /^(\d{2})\/(\d{2})\/(\d{4})$/,
-  ];
-
-  // Try YYYY-MM-DD first
-  const match1 = dateStr.match(formats[0]);
-  if (match1) {
-    return new Date(parseInt(match1[1]), parseInt(match1[2]) - 1, parseInt(match1[3]));
-  }
-
-  // Try other formats...
-  const date = new Date(dateStr);
-  if (!isNaN(date.getTime())) {
-    return date;
-  }
-
-  throw new Error(`Could not parse date: ${dateStr}`);
-}
-
-/**
- * Get the Monday of the week for any given date
- * TrainingPeaks weeks run Monday-Sunday
- */
-function getMondayOfWeek(date: Date): Date {
-  const day = date.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-  const diff = day === 0 ? -6 : 1 - day; // If Sunday, go back 6 days; otherwise go back to Monday
-  const monday = new Date(date);
-  monday.setDate(date.getDate() + diff);
-  return monday;
-}
-
-/**
- * Get all 7 days of the week starting from given date (auto-adjusts to Monday)
- */
-function getWeekDates(weekStartDate: string): Date[] {
-  const inputDate = parseDate(weekStartDate);
-  const monday = getMondayOfWeek(inputDate);
-  const dates: Date[] = [];
-
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + i);
-    dates.push(date);
-  }
-
-  return dates;
-}
-
-/**
- * Format date as YYYY-MM-DD
- */
-function formatDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 /**
@@ -337,4 +270,4 @@ try {
   process.exit(1);
 }
 
-export { scrapeTrainingPeaks, getWeekDates, formatDate };
+export { scrapeTrainingPeaks };
