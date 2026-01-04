@@ -20,15 +20,14 @@ import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
-import { getMondayOfWeek, formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
+import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
 import type { WellnessData, ActivityData, EventData } from '../types/intervals-types.js';
 
 /**
- * CLI Options
+ * CLI Options (extends shared BaseWeekOptions)
  */
-interface FetchOptions {
-  date?: string; // Specific date (any day in the week)
-  week?: string; // 'last', 'current', or number of weeks ago
+interface FetchOptions extends BaseWeekOptions {
   from?: string; // Start date for range (YYYY-MM-DD)
   to?: string; // End date for range (YYYY-MM-DD)
   force?: boolean; // Force refetch even if data exists
@@ -74,46 +73,6 @@ function parseCliArgs(): FetchOptions {
     console.error('Error parsing arguments:', error);
     process.exit(1);
   }
-}
-
-/**
- * Calculate the Monday date based on options
- */
-function calculateMondayDate(options: FetchOptions): Date {
-  if (options.date) {
-    // User provided specific date - find the Monday of that week
-    const date = new Date(options.date);
-    if (isNaN(date.getTime())) {
-      throw new Error(`Invalid date format: ${options.date}. Use YYYY-MM-DD format.`);
-    }
-    return getMondayOfWeek(date);
-  }
-
-  if (options.week) {
-    const today = new Date();
-    const currentMonday = getMondayOfWeek(today);
-
-    if (options.week === 'current') {
-      return currentMonday;
-    }
-
-    if (options.week === 'last') {
-      return addDays(currentMonday, -7);
-    }
-
-    // Parse number of weeks ago
-    const weeksAgo = parseInt(options.week, 10);
-    if (isNaN(weeksAgo) || weeksAgo < 0) {
-      throw new Error(
-        `Invalid week value: ${options.week}. Use 'last', 'current', or a positive number.`
-      );
-    }
-
-    return addDays(currentMonday, -7 * weeksAgo);
-  }
-
-  // Default: current week
-  return getMondayOfWeek(new Date());
 }
 
 /**
@@ -411,7 +370,7 @@ async function fetchWeekData(): Promise<void> {
       await fetchDateRange(client, fromDate, toDate, options);
     } else {
       // Single week fetching
-      const monday = calculateMondayDate(options);
+      const monday = calculateMondayFromOptions(options);
       const mondayStr = formatDate(monday);
       const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
 
@@ -520,4 +479,5 @@ if (isMainModule) {
   });
 }
 
-export { fetchWeekData, parseCliArgs, calculateMondayDate, saveWellnessData, saveActivitiesData };
+export { fetchWeekData, parseCliArgs, saveWellnessData, saveActivitiesData };
+export { calculateMondayFromOptions } from '../utils/cli-helpers.js';

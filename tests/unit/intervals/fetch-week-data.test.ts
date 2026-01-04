@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  calculateMondayDate,
+  calculateMondayFromOptions,
   saveWellnessData,
   saveActivitiesData,
 } from '../../../src/intervals/fetch-week-data.js';
@@ -27,26 +27,26 @@ describe('fetch-week-data', () => {
     vi.clearAllMocks();
   });
 
-  describe('calculateMondayDate', () => {
+  describe('calculateMondayFromOptions', () => {
     it('should return current Monday when no options provided', () => {
       const today = new Date('2025-11-20'); // Thursday
       vi.useFakeTimers();
       vi.setSystemTime(today);
 
-      const result = calculateMondayDate({});
+      const result = calculateMondayFromOptions({});
 
       expect(formatDate(result)).toBe('2025-11-17'); // Monday of that week
       vi.useRealTimers();
     });
 
     it('should return Monday for specific date', () => {
-      const result = calculateMondayDate({ date: '2025-11-20' }); // Thursday
+      const result = calculateMondayFromOptions({ date: '2025-11-20' }); // Thursday
 
       expect(formatDate(result)).toBe('2025-11-17'); // Monday
     });
 
     it('should handle when date is already Monday', () => {
-      const result = calculateMondayDate({ date: '2025-11-17' }); // Monday
+      const result = calculateMondayFromOptions({ date: '2025-11-17' }); // Monday
 
       expect(formatDate(result)).toBe('2025-11-17'); // Same Monday
     });
@@ -56,7 +56,7 @@ describe('fetch-week-data', () => {
       vi.useFakeTimers();
       vi.setSystemTime(today);
 
-      const result = calculateMondayDate({ week: 'current' });
+      const result = calculateMondayFromOptions({ week: 'current' });
 
       expect(formatDate(result)).toBe('2025-11-17');
       vi.useRealTimers();
@@ -67,7 +67,7 @@ describe('fetch-week-data', () => {
       vi.useFakeTimers();
       vi.setSystemTime(today);
 
-      const result = calculateMondayDate({ week: 'last' });
+      const result = calculateMondayFromOptions({ week: 'last' });
 
       expect(formatDate(result)).toBe('2025-11-10'); // Previous Monday
       vi.useRealTimers();
@@ -78,22 +78,24 @@ describe('fetch-week-data', () => {
       vi.useFakeTimers();
       vi.setSystemTime(today);
 
-      const result = calculateMondayDate({ week: '2' }); // 2 weeks ago
+      const result = calculateMondayFromOptions({ week: '2' }); // 2 weeks ago
 
       expect(formatDate(result)).toBe('2025-11-03');
       vi.useRealTimers();
     });
 
     it('should throw error for invalid date format', () => {
-      expect(() => calculateMondayDate({ date: 'invalid-date' })).toThrow('Invalid date format');
+      expect(() => calculateMondayFromOptions({ date: 'invalid-date' })).toThrow(
+        'Invalid date format'
+      );
     });
 
     it('should throw error for invalid week value', () => {
-      expect(() => calculateMondayDate({ week: 'invalid' })).toThrow('Invalid week value');
+      expect(() => calculateMondayFromOptions({ week: 'invalid' })).toThrow('Invalid week value');
     });
 
     it('should throw error for negative week number', () => {
-      expect(() => calculateMondayDate({ week: '-1' })).toThrow('Invalid week value');
+      expect(() => calculateMondayFromOptions({ week: '-1' })).toThrow('Invalid week value');
     });
   });
 
@@ -323,19 +325,19 @@ describe('fetch-week-data', () => {
 
   describe('date handling edge cases', () => {
     it('should handle year boundaries correctly', () => {
-      const result = calculateMondayDate({ date: '2025-01-01' }); // Wednesday, Jan 1
+      const result = calculateMondayFromOptions({ date: '2025-01-01' }); // Wednesday, Jan 1
 
       expect(formatDate(result)).toBe('2024-12-30'); // Monday is in previous year
     });
 
     it('should handle leap year dates', () => {
-      const result = calculateMondayDate({ date: '2024-02-29' }); // Thursday, leap day
+      const result = calculateMondayFromOptions({ date: '2024-02-29' }); // Thursday, leap day
 
       expect(formatDate(result)).toBe('2024-02-26'); // Monday
     });
 
     it('should handle dates at end of month', () => {
-      const result = calculateMondayDate({ date: '2025-03-31' }); // Monday
+      const result = calculateMondayFromOptions({ date: '2025-03-31' }); // Monday
 
       expect(formatDate(result)).toBe('2025-03-31'); // Same day
     });
