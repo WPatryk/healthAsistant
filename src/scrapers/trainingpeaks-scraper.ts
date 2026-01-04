@@ -12,7 +12,7 @@ import { resolve } from 'path';
 import { LoginPage, CalendarPage, type WorkoutElement } from './pages/index.js';
 import { PATHS } from '../utils/config.js';
 import { loadTrainingPeaksCredentials } from '../utils/credentials.js';
-import { formatDate, getWeekDates } from '../utils/date-helpers.js';
+import { formatDate, getWeekDates, parseDuration } from '../utils/date-helpers.js';
 
 interface Workout {
   day: string;
@@ -53,38 +53,6 @@ function convertToWorkout(
     discipline: workoutElement.discipline,
     trainer_notes: workoutElement.coachComments || null,
   };
-}
-
-/**
- * Parse duration string to minutes
- * Examples: "1:30" -> 90, "45min" -> 45, "1h 30m" -> 90
- */
-function parseDuration(durationStr?: string): number | undefined {
-  if (!durationStr) return undefined;
-
-  // Try HH:MM format
-  const timeMatch = durationStr.match(/(\d+):(\d+)/);
-  if (timeMatch) {
-    const hours = parseInt(timeMatch[1]);
-    const minutes = parseInt(timeMatch[2]);
-    return hours * 60 + minutes;
-  }
-
-  // Try minutes only
-  const minMatch = durationStr.match(/(\d+)\s*min/i);
-  if (minMatch) {
-    return parseInt(minMatch[1]);
-  }
-
-  // Try hours and minutes
-  const hourMinMatch = durationStr.match(/(\d+)\s*h(?:our)?s?\s*(\d+)?\s*m(?:in)?/i);
-  if (hourMinMatch) {
-    const hours = parseInt(hourMinMatch[1]);
-    const minutes = hourMinMatch[2] ? parseInt(hourMinMatch[2]) : 0;
-    return hours * 60 + minutes;
-  }
-
-  return undefined;
 }
 
 /**

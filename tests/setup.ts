@@ -44,7 +44,6 @@ try {
   await page.goto('https://www.google.com');
   console.log('✓ Navigated to Google');
 
-  await page.waitForTimeout(3000);
   await browser.close();
   console.log('✓ Browser closed');
 

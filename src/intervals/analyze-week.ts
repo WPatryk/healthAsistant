@@ -6,16 +6,19 @@
  * and generates comprehensive weekly analysis reports.
  *
  * Usage:
- *   npm run intervals:analyze                     # Current week
- *   npm run intervals:analyze -- --date 2025-11-18  # Specific week
- *   npm run intervals:analyze -- --week last      # Last week
+ *   npm run intervals:analyze                        # Current week
+ *   npm run intervals:analyze -- --date 2025-11-18   # Specific week
+ *   npm run intervals:analyze -- --week last         # Last week
+ *   npm run intervals:analyze -- --compare 4         # Compare last 4 weeks
+ *   npm run intervals:analyze -- --compare 4 --date 2025-11-18  # Compare 4 weeks ending at date
  */
 
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
-import { getMondayOfWeek, formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
+import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
 import { analyzeWellness, loadWellnessData } from './analyze-wellness.js';
 import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
@@ -23,16 +26,34 @@ import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
 import { generatePlanComparisonSummary } from './generate-plan-comparison-summary.js';
 import { comparePlanVsActual } from './plan-comparison/index.js';
-import type { EventData } from '../types/intervals-types.js';
+import type { EventData, WeeklyAnalysis } from '../types/intervals-types.js';
 import { readFileSync } from 'fs';
 
 /**
- * CLI Options
+ * Weekly comparison data structure
  */
-interface AnalyzeOptions {
-  date?: string; // Specific date (any day in the week)
-  week?: string; // 'last', 'current', or number of weeks ago
+interface WeeklyComparisonData {
+  week_start: string;
+  week_end: string;
+  ctl: number;
+  atl: number;
+  tsb: number;
+  total_tss: number;
+  total_hours: number;
+  activities_count: number;
+  avg_hrv: number | null;
+  avg_sleep_hours: number | null;
+  avg_resting_hr: number | null;
+  rest_days: number;
+  recovery_status: string;
+}
+
+/**
+ * CLI Options (extends shared BaseWeekOptions)
+ */
+interface AnalyzeOptions extends BaseWeekOptions {
   output?: string; // Custom output directory
+  compare?: string; // Number of weeks to compare (e.g., '4' for last 4 weeks)
 }
 
 /**
@@ -54,6 +75,10 @@ function parseCliArgs(): AnalyzeOptions {
           type: 'string',
           short: 'o',
         },
+        compare: {
+          type: 'string',
+          short: 'c',
+        },
       },
       allowPositionals: false,
     });
@@ -66,48 +91,13 @@ function parseCliArgs(): AnalyzeOptions {
 }
 
 /**
- * Calculate the Monday date based on options
- */
-function calculateMondayDate(options: AnalyzeOptions): Date {
-  if (options.date) {
-    const date = new Date(options.date);
-    if (isNaN(date.getTime())) {
-      throw new Error(`Invalid date format: ${options.date}. Use YYYY-MM-DD format.`);
-    }
-    return getMondayOfWeek(date);
-  }
-
-  if (options.week) {
-    const today = new Date();
-    const currentMonday = getMondayOfWeek(today);
-
-    if (options.week === 'current') {
-      return currentMonday;
-    }
-
-    if (options.week === 'last') {
-      return addDays(currentMonday, -7);
-    }
-
-    const weeksAgo = parseInt(options.week, 10);
-    if (isNaN(weeksAgo) || weeksAgo < 0) {
-      throw new Error(`Invalid week value: ${options.week}`);
-    }
-
-    return addDays(currentMonday, -7 * weeksAgo);
-  }
-
-  return getMondayOfWeek(new Date());
-}
-
-/**
  * Main analyze function
  */
 async function analyzeWeek(): Promise<void> {
   console.log('📊 intervals.icu Weekly Analysis Generator\n');
 
   const options = parseCliArgs();
-  const monday = calculateMondayDate(options);
+  const monday = calculateMondayFromOptions(options);
   const mondayStr = formatDate(monday);
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
 
@@ -297,10 +287,257 @@ const argvFile = process.argv[1] ? resolve(process.argv[1]) : null;
 const isMainModule = argvFile && currentFile === argvFile;
 
 if (isMainModule) {
-  analyzeWeek().catch((error) => {
-    console.error('Unhandled error:', error);
-    process.exit(1);
-  });
+  const options = parseCliArgs();
+
+  // Handle --compare flag
+  if (options.compare) {
+    const numWeeks = parseInt(options.compare, 10);
+    if (isNaN(numWeeks) || numWeeks < 2) {
+      console.error('❌ --compare requires a number >= 2 (e.g., --compare 4)');
+      process.exit(1);
+    }
+
+    const endMonday = calculateMondayFromOptions(options);
+    const dataDir = options.output || 'data/training/analysis';
+
+    try {
+      runComparison(numWeeks, endMonday, dataDir);
+    } catch (error) {
+      console.error('Unhandled error:', error);
+      process.exit(1);
+    }
+  } else {
+    // Regular single-week analysis
+    analyzeWeek().catch((error) => {
+      console.error('Unhandled error:', error);
+      process.exit(1);
+    });
+  }
 }
 
-export { analyzeWeek, parseCliArgs, calculateMondayDate };
+/**
+ * Load weekly analysis file for a specific Monday date
+ */
+function loadWeeklyAnalysis(mondayStr: string, dataDir: string): WeeklyAnalysis | null {
+  const analysisPath = join(dataDir, `${mondayStr}_weekly-analysis.json`);
+
+  if (!existsSync(analysisPath)) {
+    return null;
+  }
+
+  try {
+    const content = readFileSync(analysisPath, 'utf-8');
+    return JSON.parse(content) as WeeklyAnalysis;
+  } catch {
+    console.warn(`⚠️  Could not parse analysis file: ${analysisPath}`);
+    return null;
+  }
+}
+
+/**
+ * Extract comparison data from weekly analysis
+ */
+function extractComparisonData(analysis: WeeklyAnalysis): WeeklyComparisonData {
+  const { wellness_summary, training_summary, recovery_analysis } = analysis;
+
+  return {
+    week_start: analysis.week_start_date,
+    week_end: analysis.week_end_date,
+    ctl: training_summary.ctl ?? 0,
+    atl: training_summary.atl ?? 0,
+    tsb: training_summary.tsb ?? 0,
+    total_tss: training_summary.total_load_tss,
+    total_hours: training_summary.total_hours,
+    activities_count: training_summary.activities_count,
+    avg_hrv: wellness_summary.avg_hrv_rmssd ?? null,
+    avg_sleep_hours: wellness_summary.avg_sleep_hours ?? null,
+    avg_resting_hr: wellness_summary.avg_resting_hr ?? null,
+    rest_days: training_summary.rest_days,
+    recovery_status: recovery_analysis.overall_status,
+  };
+}
+
+/**
+ * Calculate trend indicator
+ */
+function getTrendIndicator(current: number | null, previous: number | null): string {
+  if (current === null || previous === null) return '—';
+  const diff = current - previous;
+  const pct = previous !== 0 ? Math.round((diff / Math.abs(previous)) * 100) : 0;
+
+  if (Math.abs(pct) < 3) return '→';
+  return diff > 0 ? `↑ +${pct}%` : `↓ ${pct}%`;
+}
+
+/**
+ * Generate multi-week comparison report
+ */
+function generateComparisonReport(weeks: WeeklyComparisonData[]): string {
+  const reportsDir = 'reports/training';
+  mkdirSync(reportsDir, { recursive: true });
+
+  const newestWeek = weeks[0];
+  const oldestWeek = weeks[weeks.length - 1];
+  const outputPath = join(reportsDir, `${newestWeek.week_start}_comparison-${weeks.length}w.md`);
+
+  // Calculate trends (newest vs oldest)
+  const ctlTrend = getTrendIndicator(newestWeek.ctl, oldestWeek.ctl);
+  const tsbTrend = getTrendIndicator(newestWeek.tsb, oldestWeek.tsb);
+  const loadTrend = getTrendIndicator(newestWeek.total_tss, oldestWeek.total_tss);
+  const hrvTrend = getTrendIndicator(newestWeek.avg_hrv, oldestWeek.avg_hrv);
+
+  // Calculate averages
+  const avgTss = Math.round(weeks.reduce((sum, w) => sum + w.total_tss, 0) / weeks.length);
+  const avgHours = (weeks.reduce((sum, w) => sum + w.total_hours, 0) / weeks.length).toFixed(1);
+  const avgActivities = Math.round(
+    weeks.reduce((sum, w) => sum + w.activities_count, 0) / weeks.length
+  );
+
+  // Build report
+  const lines: string[] = [
+    `# ${weeks.length}-Week Training Comparison`,
+    '',
+    `**Period**: ${oldestWeek.week_start} to ${newestWeek.week_end}`,
+    `**Generated**: ${new Date().toISOString()}`,
+    '',
+    '---',
+    '',
+    '## 📈 Trends Overview',
+    '',
+    '| Metric | Oldest Week | Newest Week | Trend |',
+    '|--------|-------------|-------------|-------|',
+    `| CTL (Fitness) | ${oldestWeek.ctl} | ${newestWeek.ctl} | ${ctlTrend} |`,
+    `| TSB (Form) | ${oldestWeek.tsb} | ${newestWeek.tsb} | ${tsbTrend} |`,
+    `| Weekly Load (TSS) | ${oldestWeek.total_tss} | ${newestWeek.total_tss} | ${loadTrend} |`,
+    `| Avg HRV | ${oldestWeek.avg_hrv ?? 'N/A'} | ${newestWeek.avg_hrv ?? 'N/A'} | ${hrvTrend} |`,
+    '',
+    '## 📊 Weekly Breakdown',
+    '',
+    '| Week | TSS | Hours | Activities | CTL | ATL | TSB | HRV | Sleep | Recovery |',
+    '|------|-----|-------|------------|-----|-----|-----|-----|-------|----------|',
+  ];
+
+  // Add each week (newest first)
+  for (const week of weeks) {
+    const hrvStr = week.avg_hrv !== null ? `${week.avg_hrv}` : 'N/A';
+    const sleepStr = week.avg_sleep_hours !== null ? `${week.avg_sleep_hours}h` : 'N/A';
+    lines.push(
+      `| ${week.week_start} | ${week.total_tss} | ${week.total_hours}h | ${week.activities_count} | ${week.ctl} | ${week.atl} | ${week.tsb} | ${hrvStr} | ${sleepStr} | ${week.recovery_status} |`
+    );
+  }
+
+  lines.push(
+    '',
+    '## 📉 Period Averages',
+    '',
+    `- **Avg Weekly TSS**: ${avgTss}`,
+    `- **Avg Weekly Hours**: ${avgHours}h`,
+    `- **Avg Activities/Week**: ${avgActivities}`,
+    '',
+    '## 💡 Fitness Trajectory',
+    ''
+  );
+
+  // Fitness trajectory assessment
+  const ctlChange = newestWeek.ctl - oldestWeek.ctl;
+  if (ctlChange > 5) {
+    lines.push('✅ **Building**: CTL increasing steadily. Fitness is improving.');
+  } else if (ctlChange > 0) {
+    lines.push('→ **Maintaining**: CTL relatively stable. Consider progressive overload.');
+  } else if (ctlChange > -5) {
+    lines.push('⚠️ **Slight Decline**: CTL slightly decreasing. May need to increase volume.');
+  } else {
+    lines.push('🔴 **Declining**: CTL dropping significantly. Review training consistency.');
+  }
+
+  // TSB assessment
+  lines.push('');
+  if (newestWeek.tsb > 15) {
+    lines.push('💤 **Form**: Well-rested. Good for race or key workout.');
+  } else if (newestWeek.tsb > 0) {
+    lines.push('⚡ **Form**: Fresh. Ready for normal training.');
+  } else if (newestWeek.tsb > -20) {
+    lines.push('💪 **Form**: Productive fatigue. Normal training adaptation.');
+  } else if (newestWeek.tsb > -35) {
+    lines.push('⚠️ **Form**: Fatigued. Monitor recovery closely.');
+  } else {
+    lines.push('🔴 **Form**: Overreaching territory. Consider recovery week.');
+  }
+
+  lines.push('', '---', '', '*Generated by intervals.icu Weekly Analysis*', '');
+
+  const content = lines.join('\n');
+  writeFileSync(outputPath, content, 'utf-8');
+
+  return outputPath;
+}
+
+/**
+ * Run multi-week comparison analysis
+ */
+function runComparison(numWeeks: number, endMonday: Date, dataDir: string): void {
+  console.log(`📊 intervals.icu ${numWeeks}-Week Comparison\n`);
+
+  const weeks: WeeklyComparisonData[] = [];
+  const missingWeeks: string[] = [];
+
+  // Load weeks (newest to oldest)
+  for (let i = 0; i < numWeeks; i++) {
+    const monday = addDays(endMonday, -7 * i);
+    const mondayStr = formatDate(monday);
+
+    const analysis = loadWeeklyAnalysis(mondayStr, dataDir);
+
+    if (analysis) {
+      weeks.push(extractComparisonData(analysis));
+      console.log(`✓ Loaded week: ${mondayStr}`);
+    } else {
+      missingWeeks.push(mondayStr);
+      console.log(`⚠️  Missing week: ${mondayStr}`);
+    }
+  }
+
+  if (weeks.length === 0) {
+    console.error('\n❌ No weekly analysis files found.');
+    console.error('   Run: npm run intervals:analyze -- --date YYYY-MM-DD');
+    console.error('   for each week you want to compare.\n');
+    process.exit(1);
+  }
+
+  if (weeks.length < 2) {
+    console.error('\n❌ Need at least 2 weeks for comparison.');
+    console.error(`   Found ${weeks.length} week(s), missing ${missingWeeks.length}.\n`);
+    process.exit(1);
+  }
+
+  console.log(`\n📈 Comparing ${weeks.length} weeks...\n`);
+
+  // Generate comparison report
+  const reportPath = generateComparisonReport(weeks);
+  console.log(`✓ Comparison report saved to: ${reportPath}\n`);
+
+  // Print summary to console
+  const newest = weeks[0];
+  const oldest = weeks[weeks.length - 1];
+
+  console.log('📊 Comparison Summary:');
+  console.log(`   Period: ${oldest.week_start} to ${newest.week_end}`);
+  console.log(`   Weeks analyzed: ${weeks.length}`);
+  console.log(
+    `   CTL change: ${oldest.ctl} → ${newest.ctl} (${newest.ctl - oldest.ctl > 0 ? '+' : ''}${newest.ctl - oldest.ctl})`
+  );
+  console.log(`   Current TSB: ${newest.tsb}`);
+  console.log(
+    `   Avg Weekly TSS: ${Math.round(weeks.reduce((s, w) => s + w.total_tss, 0) / weeks.length)}`
+  );
+
+  if (missingWeeks.length > 0) {
+    console.log(`\n⚠️  Missing weeks: ${missingWeeks.join(', ')}`);
+    console.log('   Run intervals:fetch and intervals:analyze for these weeks to include them.');
+  }
+
+  console.log('');
+}
+
+export { analyzeWeek, parseCliArgs, runComparison };
+export { calculateMondayFromOptions } from '../utils/cli-helpers.js';
