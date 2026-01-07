@@ -152,15 +152,21 @@ export const ActivityDataSchema = z.object({
  * Event data schema
  */
 export const EventDataSchema = z.object({
-  id: z.string(),
+  id: z.union([z.string(), z.number()]).transform((val) => String(val)), // API can return number
   athlete_id: z.string(),
   start_date_local: z.string(),
   category: z.string(),
-  name: z.string().optional(),
-  description: z.string().optional(),
-  load: z.number().optional(),
-  distance: z.number().optional(),
-  duration: z.number().optional(),
+  type: z.string().nullable().optional(), // Run, Ride, Swim, WeightTraining, etc.
+  name: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  load: z.number().nullable().optional(),
+  distance: z.number().nullable().optional(),
+  duration: z.number().nullable().optional(),
+  moving_time: z.number().nullable().optional(), // Duration in seconds
+  external_id: z.string().nullable().optional(), // For tracking TrainingPeaks sync
+  tags: z.array(z.string()).nullable().optional(), // Event tags
+  color: z.string().nullable().optional(), // Color (various formats from API)
+  load_target: z.number().nullable().optional(), // Target TSS/load
 });
 
 /**
@@ -186,6 +192,62 @@ export const AthleteDataSchema = z.object({
   tsb: z.number().nullable().optional(),
 });
 
+// ============================================================================
+// Event Creation & Sync Schemas
+// ============================================================================
+
+/**
+ * Schema for creating a new event/planned workout
+ */
+export const CreateEventRequestSchema = z.object({
+  start_date_local: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/),
+  category: z.literal('WORKOUT'),
+  type: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().optional(),
+  moving_time: z.number().int().positive().optional(),
+  distance: z.number().positive().optional(),
+  load_target: z.number().positive().optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .optional(),
+  external_id: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+/**
+ * Schema for updating an existing event
+ */
+export const UpdateEventRequestSchema = CreateEventRequestSchema.partial().extend({
+  id: z.union([z.string(), z.number()]).transform((val) => String(val)), // API returns number
+});
+
+/**
+ * Schema for sync options
+ */
+export const SyncOptionsSchema = z.object({
+  weekStartDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  isDryRun: z.boolean().optional(),
+  autoSkipCompleted: z.boolean().optional(),
+  filePath: z.string().optional(),
+});
+
+/**
+ * Schema for TrainingPeaks workout structure
+ */
+export const TrainingPeaksWorkoutSchema = z.object({
+  day: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  discipline: z.string().optional(),
+  type: z.string().optional(),
+  duration_minutes: z.number().optional(),
+  description: z.string().optional(),
+  intensity: z.string().optional(),
+  zones: z.string().nullable().optional(),
+  trainer_notes: z.string().nullable().optional(),
+});
+
 /**
  * Export type inference from schemas
  */
@@ -194,3 +256,7 @@ export type WellnessDataValidated = z.infer<typeof WellnessDataSchema>;
 export type ActivityDataValidated = z.infer<typeof ActivityDataSchema>;
 export type EventDataValidated = z.infer<typeof EventDataSchema>;
 export type AthleteDataValidated = z.infer<typeof AthleteDataSchema>;
+export type CreateEventRequestValidated = z.infer<typeof CreateEventRequestSchema>;
+export type UpdateEventRequestValidated = z.infer<typeof UpdateEventRequestSchema>;
+export type SyncOptionsValidated = z.infer<typeof SyncOptionsSchema>;
+export type TrainingPeaksWorkoutValidated = z.infer<typeof TrainingPeaksWorkoutSchema>;

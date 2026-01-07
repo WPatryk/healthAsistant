@@ -15,6 +15,7 @@ import {
   ActivityData,
   EventData,
   AthleteData,
+  CreateEventRequest,
 } from '../types/intervals-types.js';
 import {
   IntervalsConfigSchema,
@@ -22,6 +23,8 @@ import {
   ActivityDataSchema,
   EventDataSchema,
   AthleteDataSchema,
+  CreateEventRequestSchema,
+  UpdateEventRequestSchema,
 } from '../types/intervals-schemas.js';
 import { formatDate } from '../utils/date-helpers.js';
 import { IntervalsApiError } from './api-error.js';
@@ -191,7 +194,7 @@ export class IntervalsApiClient {
     options: {
       useCache?: boolean;
       cacheTtl?: number;
-      schema?: z.ZodSchema<T>;
+      schema?: z.ZodType<T, any, any>;
     } = {}
   ): Promise<T> {
     const { useCache = true, cacheTtl = CACHE.DEFAULT_TTL_MS, schema } = options;
@@ -268,6 +271,42 @@ export class IntervalsApiClient {
   }
 
   /**
+   * Make a POST request to the intervals.icu API with retry
+   */
+  private async post<T>(endpoint: string, body: unknown): Promise<T> {
+    const url = `${this.config.base_url}${endpoint}`;
+    const context = { endpoint, method: 'POST' };
+
+    return this.requestWithRetry(async () => {
+      logger.debug(`POST ${url}`);
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: this.authHeader,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new IntervalsApiError(
+          `API request failed: ${response.statusText}`,
+          response.status,
+          response,
+          undefined,
+          { ...context, errorText }
+        );
+      }
+
+      const data = await response.json();
+      return data as T;
+    }, context);
+  }
+
+  /**
    * Make a PUT request to the intervals.icu API with retry
    */
   private async put<T>(endpoint: string, body: unknown): Promise<T> {
@@ -296,6 +335,45 @@ export class IntervalsApiClient {
           undefined,
           { ...context, errorText }
         );
+      }
+
+      const data = await response.json();
+      return data as T;
+    }, context);
+  }
+
+  /**
+   * Make a DELETE request to the intervals.icu API with retry
+   */
+  private async delete<T = void>(endpoint: string): Promise<T> {
+    const url = `${this.config.base_url}${endpoint}`;
+    const context = { endpoint, method: 'DELETE' };
+
+    return this.requestWithRetry(async () => {
+      logger.debug(`DELETE ${url}`);
+
+      const response = await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          Authorization: this.authHeader,
+          Accept: 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new IntervalsApiError(
+          `API request failed: ${response.statusText}`,
+          response.status,
+          response,
+          undefined,
+          { ...context, errorText }
+        );
+      }
+
+      // DELETE may return empty response
+      if (response.status === 204) {
+        return undefined as T;
       }
 
       const data = await response.json();
@@ -458,10 +536,91 @@ export class IntervalsApiClient {
     logger.info(`Fetching planned events from ${oldest} to ${newest}`);
     const data = await this.get<EventData[]>(endpoint, params, {
       schema: z.array(EventDataSchema),
+      useCache: false, // Don't cache events (they can be modified)
     });
     logger.info(`Retrieved ${data.length} planned events`);
 
     return data;
+  }
+
+  /**
+   * Create a new planned workout event
+   *
+   * @param event - Event creation request
+   * @returns Created event data
+   *
+   * @example
+   * ```typescript
+   * const event = await client.createEvent({
+   *   start_date_local: "2026-01-13T00:00:00",
+   *   category: "WORKOUT",
+   *   type: "Run",
+   *   name: "Easy Run",
+   *   description: "40 min easy run",
+   *   moving_time: 2400,
+   *   external_id: "tp-sync-2026-01-13-mon-am",
+   *   tags: ["trainingpeaks-sync"]
+   * });
+   * ```
+   */
+  public async createEvent(event: CreateEventRequest): Promise<EventData> {
+    const validated = CreateEventRequestSchema.parse(event);
+
+    const endpoint = `/athlete/${this.config.athlete_id}/events`;
+    logger.info(`Creating event: ${event.name} on ${event.start_date_local}`);
+
+    const response = await this.post<EventData>(endpoint, validated);
+    const data = EventDataSchema.parse(response);
+
+    logger.info(`✓ Event created successfully: ${data.id}`);
+    return data;
+  }
+
+  /**
+   * Update an existing event
+   *
+   * @param id - Event ID to update
+   * @param updates - Partial event data to update
+   * @returns Updated event data
+   *
+   * @example
+   * ```typescript
+   * const updated = await client.updateEvent("event-123", {
+   *   name: "Updated Run",
+   *   moving_time: 3000
+   * });
+   * ```
+   */
+  public async updateEvent(id: string, updates: Partial<CreateEventRequest>): Promise<EventData> {
+    const validated = UpdateEventRequestSchema.parse({ id, ...updates });
+
+    const endpoint = `/athlete/${this.config.athlete_id}/events/${id}`;
+    logger.info(`Updating event: ${id}`);
+
+    const response = await this.put<EventData>(endpoint, validated);
+    const data = EventDataSchema.parse(response);
+
+    logger.info(`✓ Event updated successfully: ${data.id}`);
+    return data;
+  }
+
+  /**
+   * Delete an event
+   *
+   * @param id - Event ID to delete
+   *
+   * @example
+   * ```typescript
+   * await client.deleteEvent("event-123");
+   * ```
+   */
+  public async deleteEvent(id: string): Promise<void> {
+    const endpoint = `/athlete/${this.config.athlete_id}/events/${id}`;
+    logger.info(`Deleting event: ${id}`);
+
+    await this.delete<void>(endpoint);
+
+    logger.info(`✓ Event deleted successfully: ${id}`);
   }
 
   /**

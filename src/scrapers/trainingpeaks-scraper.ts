@@ -35,6 +35,69 @@ interface WeekData {
 }
 
 /**
+ * Infer sport discipline from workout title and description
+ * Uses keywords to detect the sport when TrainingPeaks doesn't expose it directly
+ */
+function inferDiscipline(title: string, description: string): string {
+  const content = `${title} ${description}`.toLowerCase();
+
+  // Cycling indicators
+  if (
+    content.includes('bike') ||
+    content.includes('cycling') ||
+    content.includes('watts') ||
+    content.includes(' w ') ||
+    content.includes('180w') ||
+    content.includes('over-unders') ||
+    content.includes('indoor cycling')
+  ) {
+    return 'Bike';
+  }
+
+  // Swimming indicators
+  if (
+    content.includes('swim') ||
+    content.includes('lap swimming') ||
+    content.includes('pływanie') || // Polish
+    content.includes('kraulem') || // Polish: freestyle
+    (content.includes('100m') && content.includes('p.')) // Polish swim notation
+  ) {
+    return 'Swim';
+  }
+
+  // Running indicators
+  if (
+    content.includes('run') ||
+    content.includes('running') ||
+    content.includes('bieganie') || // Polish: running
+    content.includes('las bielański') || // Polish: specific running location
+    content.includes('spokojnie') || // Polish: easy/calm (typically easy runs)
+    content.includes('tempo') ||
+    content.includes('skip')
+  ) {
+    return 'Run';
+  }
+
+  // Strength/Gym indicators
+  if (
+    content.includes('siłownia') || // Polish: gym
+    content.includes('strength') ||
+    content.includes('weight training') ||
+    content.includes('gym')
+  ) {
+    return 'Strength';
+  }
+
+  // Other indicators
+  if (content.includes('breathing') || content.includes('oddychanie')) {
+    return 'Breathing';
+  }
+
+  // Default to Other if can't determine
+  return 'Other';
+}
+
+/**
  * Convert WorkoutElement from page to Workout format for storage
  */
 function convertToWorkout(
@@ -42,15 +105,20 @@ function convertToWorkout(
   dateStr: string,
   workoutElement: WorkoutElement
 ): Workout {
-  // TODO: Parse duration, discipline, type from workout data
-  // For now, store what we got from the page
+  const fullDescription =
+    workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : '');
+
+  // Try to use discipline from page, otherwise infer from content
+  const discipline =
+    workoutElement.discipline ||
+    inferDiscipline(workoutElement.title, workoutElement.description || '');
+
   return {
     day: dayName,
     date: dateStr,
-    description:
-      workoutElement.title + (workoutElement.description ? '\n' + workoutElement.description : ''),
+    description: fullDescription,
     duration_minutes: parseDuration(workoutElement.duration),
-    discipline: workoutElement.discipline,
+    discipline,
     trainer_notes: workoutElement.coachComments || null,
   };
 }
@@ -104,6 +172,9 @@ async function scrapeTrainingPeaks(
     await calendarPage.navigate(creds.calendar_url);
 
     console.log('✓ Calendar loaded');
+
+    // Navigate to the specific week we want to scrape
+    await calendarPage.navigateToWeek(actualMonday);
 
     // Scrape workouts using Page Object methods
     console.log(`\nFinding workouts for week starting ${weekStartDate}...`);

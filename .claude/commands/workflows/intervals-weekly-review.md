@@ -2,6 +2,37 @@
 
 This workflow provides a complete weekly training and wellness analysis from intervals.icu data.
 
+## Quick Start
+
+**First-time setup:**
+1. Create `config/intervals.json` with your API credentials:
+   ```json
+   {
+     "api_key": "your_intervals_icu_api_key",
+     "athlete_id": "your_athlete_id",
+     "base_url": "https://intervals.icu/api/v1"
+   }
+   ```
+
+**Weekly review (3 commands):**
+```bash
+npm run intervals:fetch          # Fetch data from intervals.icu
+npm run intervals:analyze        # Generate weekly analysis
+```
+Then run `/training-analyst` for AI-powered insights.
+
+**Compare multiple weeks:**
+```bash
+npm run intervals:analyze -- --compare 4   # Compare last 4 weeks
+```
+
+**Output locations:**
+- Analysis data: `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
+- Recovery report: `reports/training/YYYY-MM-DD_recovery-summary.md`
+- Comparison report: `reports/training/YYYY-MM-DD_comparison-Nw.md`
+
+---
+
 ## Workflow Steps
 
 **Step 1: Determine Analysis Week**
@@ -63,14 +94,14 @@ When user runs `/intervals-weekly-review`:
 🔄 intervals.icu Weekly Review
 
 Which week would you like to analyze?
-1. Current week (2025-11-18 to 2025-11-24)
-2. Last week (2025-11-11 to 2025-11-17)
+1. Current week (e.g., 2025-11-18 to 2025-11-24)
+2. Last week (e.g., 2025-11-11 to 2025-11-17)
 3. Specific date (I'll ask you)
 
 [User selects option]
 
 📥 Checking for existing data...
-✓ Found weekly analysis for 2025-11-17
+✓ Found weekly analysis for [selected week]
 
 📊 Loading analysis data...
 ✓ Loaded wellness data (7 days)
@@ -140,9 +171,13 @@ Offers: Consult Medical Trainer before continuing
 
 ### Scenario 4: Historical Comparison
 ```
-User: /intervals-weekly-review --compare 4
-System: [Loads last 4 weeks]
-Agent: "Fitness (CTL) building steadily +5/week. Form improving. On track for race."
+User: npm run intervals:analyze -- --compare 4
+System: [Loads last 4 weekly analysis files]
+Output: Generates reports/training/YYYY-MM-DD_comparison-4w.md with:
+  - Trends overview (CTL, TSB, Load, HRV)
+  - Weekly breakdown table
+  - Period averages
+  - Fitness trajectory assessment
 ```
 
 ## Quick Access Commands
@@ -151,7 +186,18 @@ After running the workflow, user can also:
 - `/training-analyst` - Just get AI insights (skip fetch/analyze)
 - `/medical-trainer` - Discuss ACL concerns
 - `/triathlon-coach` - Adjust training plan
-- `npm run intervals:analyze` - Just regenerate analysis (no AI)
+
+**CLI Commands:**
+```bash
+npm run intervals:fetch                      # Fetch current week
+npm run intervals:fetch -- --date 2025-11-18 # Fetch specific week
+npm run intervals:fetch -- --week last       # Fetch last week
+
+npm run intervals:analyze                    # Analyze current week
+npm run intervals:analyze -- --date 2025-11-18  # Analyze specific week
+npm run intervals:analyze -- --compare 4     # Compare last 4 weeks
+npm run intervals:analyze -- --compare 8 --date 2025-11-18  # Compare 8 weeks ending at date
+```
 
 ## Integration with Existing Agents
 

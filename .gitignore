@@ -20,6 +20,10 @@ dist/
 *.tsbuildinfo
 .tsbuildinfo
 
+# Test coverage reports
+coverage/
+.nyc_output/
+
 # Playwright
 .playwright/
 playwright/.cache/
