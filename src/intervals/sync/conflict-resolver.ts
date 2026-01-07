@@ -117,7 +117,7 @@ export function isCompletedWorkout(event: EventData): boolean {
  * to determine if an update is necessary.
  *
  * Current comparison:
- * - Name (first line of description)
+ * - Name (expected name from mapper)
  * - Duration (moving_time in seconds)
  * - Type/Discipline (workout sport type)
  *
@@ -127,29 +127,28 @@ export function isCompletedWorkout(event: EventData): boolean {
  *
  * @param workout TrainingPeaks workout
  * @param event intervals.icu event
+ * @param expectedName The expected name (from mapper's extractWorkoutName)
  * @param expectedType The expected intervals.icu type for this workout
  * @returns true if events are identical (no update needed)
  *
  * @example
- * if (areEventsIdentical(workout, event, 'Run')) {
+ * if (areEventsIdentical(workout, event, 'Easy Run', 'Run')) {
  *   console.log("No changes needed - events are identical");
  * }
  */
 export function areEventsIdentical(
   workout: TrainingPeaksWorkout,
   event: EventData,
+  expectedName: string,
   expectedType: string
 ): boolean {
-  // Extract name from workout (first line of description)
-  const workoutName = workout.description?.split('\n')[0] || '';
-
   // Convert workout duration to seconds
   const workoutDurationSec = workout.duration_minutes ? workout.duration_minutes * 60 : 0;
 
   // Compare name, duration, and type
   // Note: Exact match required - even minor differences should trigger conflict resolution
   return (
-    event.name === workoutName &&
+    event.name === expectedName &&
     event.moving_time === workoutDurationSec &&
     event.type === expectedType
   );

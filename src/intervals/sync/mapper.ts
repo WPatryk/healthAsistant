@@ -68,6 +68,54 @@ export function generateExternalId(date: string, index: number): string {
 }
 
 /**
+ * Generic/untitled workout patterns to detect
+ * When the first line matches these, use second line as name instead
+ */
+const GENERIC_TITLE_PATTERNS = [/^untitled\s*workout$/i, /^workout$/i, /^new\s*workout$/i];
+
+/**
+ * Extract meaningful workout name from description
+ *
+ * If the first line is a generic title (e.g., "Untitled Workout"),
+ * uses the second line as the name instead. This handles cases where
+ * TrainingPeaks workouts have no title but have a useful description.
+ *
+ * @param description Full workout description (may contain newlines)
+ * @param fallbackType Activity type to use if no name can be extracted
+ * @returns Meaningful workout name
+ *
+ * @example
+ * extractWorkoutName("Untitled Workout\n30' spokojnie", "Run")
+ * // Returns "30' spokojnie"
+ *
+ * extractWorkoutName("Easy Run\n40 minutes", "Run")
+ * // Returns "Easy Run"
+ */
+function extractWorkoutName(description: string | undefined, fallbackType: string): string {
+  if (!description) {
+    return `${fallbackType} Workout`;
+  }
+
+  const lines = description.split('\n').filter((line) => line.trim() !== '');
+
+  if (lines.length === 0) {
+    return `${fallbackType} Workout`;
+  }
+
+  const firstLine = lines[0].trim();
+
+  // Check if first line is a generic title
+  const isGenericTitle = GENERIC_TITLE_PATTERNS.some((pattern) => pattern.test(firstLine));
+
+  if (isGenericTitle && lines.length > 1) {
+    // Use second line as name
+    return lines[1].trim();
+  }
+
+  return firstLine;
+}
+
+/**
  * Map TrainingPeaks workout to intervals.icu event format
  *
  * Transforms a TrainingPeaks workout into the format required by intervals.icu API.
@@ -104,8 +152,8 @@ export function mapTrainingPeaksToIntervals(
   const discipline = workout.discipline || 'Other';
   const type = DISCIPLINE_MAP[discipline] || 'Other';
 
-  // Generate name (use first line of description or generate from type)
-  const name = workout.description?.split('\n')[0] || `${type} Workout`;
+  // Generate name from description
+  const name = extractWorkoutName(workout.description, type);
 
   // Build description (combine all available info)
   const descriptionParts: string[] = [];

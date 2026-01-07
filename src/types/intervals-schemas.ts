@@ -165,11 +165,7 @@ export const EventDataSchema = z.object({
   moving_time: z.number().nullable().optional(), // Duration in seconds
   external_id: z.string().nullable().optional(), // For tracking TrainingPeaks sync
   tags: z.array(z.string()).nullable().optional(), // Event tags
-  color: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/)
-    .nullable()
-    .optional(), // Hex color code
+  color: z.string().nullable().optional(), // Color (various formats from API)
   load_target: z.number().nullable().optional(), // Target TSS/load
 });
 
@@ -224,7 +220,7 @@ export const CreateEventRequestSchema = z.object({
  * Schema for updating an existing event
  */
 export const UpdateEventRequestSchema = CreateEventRequestSchema.partial().extend({
-  id: z.string().min(1),
+  id: z.union([z.string(), z.number()]).transform((val) => String(val)), // API returns number
 });
 
 /**
