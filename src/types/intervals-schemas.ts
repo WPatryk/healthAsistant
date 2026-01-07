@@ -152,24 +152,25 @@ export const ActivityDataSchema = z.object({
  * Event data schema
  */
 export const EventDataSchema = z.object({
-  id: z.string(),
+  id: z.union([z.string(), z.number()]).transform((val) => String(val)), // API can return number
   athlete_id: z.string(),
   start_date_local: z.string(),
   category: z.string(),
-  type: z.string().optional(), // Run, Ride, Swim, WeightTraining, etc.
-  name: z.string().optional(),
-  description: z.string().optional(),
-  load: z.number().optional(),
-  distance: z.number().optional(),
-  duration: z.number().optional(),
-  moving_time: z.number().optional(), // Duration in seconds
-  external_id: z.string().optional(), // For tracking TrainingPeaks sync
-  tags: z.array(z.string()).optional(), // Event tags
+  type: z.string().nullable().optional(), // Run, Ride, Swim, WeightTraining, etc.
+  name: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  load: z.number().nullable().optional(),
+  distance: z.number().nullable().optional(),
+  duration: z.number().nullable().optional(),
+  moving_time: z.number().nullable().optional(), // Duration in seconds
+  external_id: z.string().nullable().optional(), // For tracking TrainingPeaks sync
+  tags: z.array(z.string()).nullable().optional(), // Event tags
   color: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
+    .nullable()
     .optional(), // Hex color code
-  load_target: z.number().optional(), // Target TSS/load
+  load_target: z.number().nullable().optional(), // Target TSS/load
 });
 
 /**

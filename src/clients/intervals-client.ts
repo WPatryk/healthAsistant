@@ -194,7 +194,7 @@ export class IntervalsApiClient {
     options: {
       useCache?: boolean;
       cacheTtl?: number;
-      schema?: z.ZodSchema<T>;
+      schema?: z.ZodType<T, any, any>;
     } = {}
   ): Promise<T> {
     const { useCache = true, cacheTtl = CACHE.DEFAULT_TTL_MS, schema } = options;

@@ -206,18 +206,18 @@ export interface EventData {
   athlete_id: string;
   start_date_local: string;
   category: string;
-  type?: string; // Run, Ride, Swim, WeightTraining, etc.
-  name?: string;
-  description?: string;
+  type?: string | null; // Run, Ride, Swim, WeightTraining, etc.
+  name?: string | null;
+  description?: string | null;
   workout_doc?: WorkoutDoc;
-  load?: number;
-  distance?: number;
-  duration?: number;
-  moving_time?: number; // Duration in seconds
-  external_id?: string; // For tracking TrainingPeaks sync
-  tags?: string[]; // Event tags (e.g., "trainingpeaks-sync")
-  color?: string; // Hex color code (e.g., "#4CAF50")
-  load_target?: number; // Target TSS/load
+  load?: number | null;
+  distance?: number | null;
+  duration?: number | null;
+  moving_time?: number | null; // Duration in seconds
+  external_id?: string | null; // For tracking TrainingPeaks sync
+  tags?: string[] | null; // Event tags (e.g., "trainingpeaks-sync")
+  color?: string | null; // Hex color code (e.g., "#4CAF50")
+  load_target?: number | null; // Target TSS/load
 }
 
 export interface WorkoutDoc {
