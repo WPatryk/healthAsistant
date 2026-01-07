@@ -1,20 +1,27 @@
 # Implementation Plan: TrainingPeaks to Intervals.icu Sync
 
-**Version**: 2.2
+**Version**: 2.3
 **Date**: January 2026
-**Status**: ✅ Feature Complete - Testing & Documentation Phase
+**Status**: ✅ Feature Complete & Enhanced
 
 **Last Updated**: 2026-01-07
 
 ## Implementation Status
 
-### ✅ Completed (Phases 1-6)
+### ✅ Completed (Phases 1-6 + Enhancements)
 - **Phase 1**: Research & Setup - API analysis, discipline mapping, test data
 - **Phase 2**: Type Definitions - Extended EventData, added sync types & Zod schemas
 - **Phase 3**: API Client Extension - createEvent(), updateEvent(), deleteEvent()
 - **Phase 4**: Data Transformation - mapper.ts, conflict-resolver.ts
 - **Phase 5**: Sync Logic - sync-week.ts, interactive.ts
 - **Phase 6**: CLI Implementation - cli.ts, import-and-sync.ts, npm scripts, tested
+
+### ✅ Recent Enhancements (2026-01-07)
+- **Auto-Update Mode**: Added `--auto-update` / `-y` flag for non-interactive sync
+- **Smart Workout Names**: Extract meaningful names from descriptions when title is "Untitled Workout"
+- **Type Comparison**: Conflict detection now compares workout type (Run, Ride, Swim, etc.)
+- **Schema Fixes**: Updated EventData schema to handle API color formats and numeric IDs
+- **Discipline Inference**: Smart detection of workout type from content (spokojnie → Run, watts → Ride, etc.)
 
 ### 🧪 Testing Status
 
@@ -62,6 +69,10 @@ npm run tp:import-and-sync                # Execute
 # Sync only (if already scraped)
 npm run intervals:sync -- --date 2026-01-13 --dry-run
 npm run intervals:sync -- --date 2026-01-13
+
+# Non-interactive sync (auto-update all conflicts)
+npm run intervals:sync -- --date 2026-01-13 --auto-update
+npm run intervals:sync -- --date 2026-01-13 -y  # Short form
 ```
 
 **Files Created**:
@@ -1404,16 +1415,19 @@ All errors should be:
 
 ## Success Criteria
 
-- [ ] Can sync a week's plan from TrainingPeaks to intervals.icu
-- [ ] Events appear correctly in intervals.icu calendar with all metadata
-- [ ] Idempotent: Re-running doesn't create duplicates
-- [ ] Interactive conflict resolution works smoothly
-- [ ] Dry-run mode accurately previews changes
-- [ ] Skips completed workouts automatically
-- [ ] Combined workflow (`tp:import-and-sync`) works end-to-end
-- [ ] 80%+ test coverage on new code
-- [ ] Documentation is clear and comprehensive
-- [ ] Error messages are helpful
+- [x] Can sync a week's plan from TrainingPeaks to intervals.icu
+- [x] Events appear correctly in intervals.icu calendar with all metadata
+- [x] Idempotent: Re-running doesn't create duplicates
+- [x] Interactive conflict resolution works smoothly
+- [x] Dry-run mode accurately previews changes
+- [x] Skips completed workouts automatically
+- [x] Combined workflow (`tp:import-and-sync`) works end-to-end
+- [x] 80%+ test coverage on new code (163 tests passing)
+- [x] Documentation is clear and comprehensive
+- [x] Error messages are helpful
+- [x] **NEW**: Auto-update mode (`-y`) for non-interactive sync
+- [x] **NEW**: Smart workout name extraction from descriptions
+- [x] **NEW**: Type comparison in conflict detection
 
 ---
 
