@@ -32,6 +32,12 @@ const DISCIPLINE_MAP: Record<string, string> = {
   // User-specific (Polish coach terminology)
   Breathing: 'Other', // Breathing exercises
   'Teamowo 19:00 Agrykola/rozpiska': 'Run', // Team running
+  Wolne: 'Other', // Polish: Free/Easy (generic)
+
+  // Workout-specific titles (inferred from content)
+  'Over-Unders': 'Ride', // Cycling workout
+  '16x100 NN, RR, ćw': 'Swim', // Swimming workout
+  'Las Bielański 8:00 lub urozmaicony teren samegu': 'Run', // Running location
 
   // Catch-all
   Other: 'Other',

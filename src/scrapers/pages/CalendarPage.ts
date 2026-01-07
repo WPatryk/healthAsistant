@@ -50,6 +50,34 @@ export class CalendarPage {
   }
 
   /**
+   * Navigate to a specific week by date
+   * Uses URL query parameter to jump to the correct week
+   * TrainingPeaks calendar URL format: /calendar?startDate=YYYY-MM-DD
+   */
+  async navigateToWeek(dateInWeek: string): Promise<void> {
+    console.log(`Navigating to week containing ${dateInWeek}...`);
+
+    // TrainingPeaks uses startDate query parameter to show specific week
+    const currentUrl = this.page.url();
+    const baseUrl = currentUrl.split('?')[0];
+    const newUrl = `${baseUrl}?startDate=${dateInWeek}`;
+
+    await this.page.goto(newUrl, { waitUntil: 'domcontentloaded' });
+
+    // Wait for calendar to reload with new week
+    await this.page.waitForTimeout(2000); // Give it time to load the correct week
+
+    // Verify the week loaded by checking if the target date exists
+    const dayLocator = this.getDayLocator(dateInWeek);
+    try {
+      await dayLocator.waitFor({ state: 'visible', timeout: 5000 });
+      console.log(`✓ Week loaded successfully (${dateInWeek} is visible)`);
+    } catch {
+      console.warn(`⚠ Warning: Could not verify week loaded correctly`);
+    }
+  }
+
+  /**
    * Check if calendar is visible and loaded
    */
   async isCalendarVisible(): Promise<boolean> {

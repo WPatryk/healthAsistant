@@ -267,8 +267,8 @@ async function processWorkout(
     return;
   }
 
-  // Matching event found - check if identical
-  if (areEventsIdentical(workout, matchingEvent)) {
+  // Matching event found - check if identical (including type)
+  if (areEventsIdentical(workout, matchingEvent, eventRequest.type)) {
     result.skipped.push({
       workout,
       reason: 'Identical to existing event',
