@@ -9,6 +9,8 @@
     "test-setup": "tsx tests/setup.ts",
     "intervals:fetch": "tsx src/intervals/fetch-week-data.ts",
     "intervals:analyze": "tsx src/intervals/analyze-week.ts",
+    "intervals:sync": "tsx src/intervals/sync/cli.ts",
+    "tp:import-and-sync": "tsx src/intervals/sync/import-and-sync.ts",
     "build": "tsc",
     "type-check": "tsc --noEmit",
     "test": "vitest run",

@@ -206,12 +206,18 @@ export interface EventData {
   athlete_id: string;
   start_date_local: string;
   category: string;
+  type?: string; // Run, Ride, Swim, WeightTraining, etc.
   name?: string;
   description?: string;
   workout_doc?: WorkoutDoc;
   load?: number;
   distance?: number;
   duration?: number;
+  moving_time?: number; // Duration in seconds
+  external_id?: string; // For tracking TrainingPeaks sync
+  tags?: string[]; // Event tags (e.g., "trainingpeaks-sync")
+  color?: string; // Hex color code (e.g., "#4CAF50")
+  load_target?: number; // Target TSS/load
 }
 
 export interface WorkoutDoc {
@@ -246,6 +252,67 @@ export interface AthleteData {
   ctl?: number | null;
   atl?: number | null;
   tsb?: number | null;
+}
+
+// ============================================================================
+// Event Creation & Sync Types
+// ============================================================================
+
+export interface CreateEventRequest {
+  start_date_local: string; // YYYY-MM-DDTHH:mm:ss (e.g., "2026-01-13T00:00:00")
+  category: 'WORKOUT';
+  type: string; // Run, Ride, Swim, WeightTraining, etc.
+  name: string;
+  description?: string;
+  moving_time?: number; // Duration in seconds
+  distance?: number; // Distance in meters
+  load_target?: number; // Target TSS/load
+  color?: string; // Hex color code (e.g., "#4CAF50")
+  external_id?: string; // For tracking TP sync (e.g., "tp-sync-2026-01-13-mon-am")
+  tags?: string[]; // Include "trainingpeaks-sync"
+}
+
+export interface UpdateEventRequest extends Partial<CreateEventRequest> {
+  id: string; // Event ID to update
+}
+
+export interface SyncResult {
+  week_start: string;
+  week_end: string;
+  created: EventData[];
+  updated: EventData[];
+  skipped: Array<{ workout: TrainingPeaksWorkout; reason: string }>;
+  failed: Array<{ workout: TrainingPeaksWorkout; error: string }>;
+  conflicts: ConflictResolution[];
+}
+
+export interface ConflictResolution {
+  workout: TrainingPeaksWorkout;
+  existingEvent: EventData;
+  userChoice: 'keep_existing' | 'update' | 'create_new' | 'pending';
+}
+
+export interface SyncOptions {
+  weekStartDate: string; // Monday YYYY-MM-DD
+  isDryRun?: boolean;
+  autoSkipCompleted?: boolean; // Default: true
+  filePath?: string; // Optional: path to trainer-plan JSON file
+}
+
+/**
+ * TrainingPeaks Workout structure (from scraper)
+ * Defines the format of workouts imported from TrainingPeaks
+ */
+export interface TrainingPeaksWorkout {
+  day: string;
+  date: string;
+  discipline?: string;
+  type?: string;
+  duration_minutes?: number;
+  description?: string;
+  intensity?: string;
+  zones?: string | null;
+  trainer_notes?: string | null;
 }
 
 // ============================================================================
