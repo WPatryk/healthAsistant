@@ -58,7 +58,8 @@ health-assistant/
 
 - **7 AI Agents**: Medical trainer, triathlon coach, strength coach, nutritionist, cook, exam manager, training analyst
 - **Multi-Agent Workflows**: Coordinated planning across health domains
-- **Intervals.icu Integration**: Automated training data analysis
+- **Intervals.icu Integration**: Automated training data analysis and workout sync
+- **TrainingPeaks Sync**: Bidirectional sync with conflict resolution and idempotency
 - **TrainingPeaks Scraper**: Import real coach's programming
 - **Local-First Privacy**: All data stored locally, no cloud required
 
@@ -73,11 +74,39 @@ health-assistant/
 
 ### Scripts
 
+**Training Data:**
 - `npm run intervals:fetch` - Fetch data from intervals.icu
 - `npm run intervals:analyze` - Analyze weekly training data
 - `npm run scrape` - Scrape TrainingPeaks data
+
+**TrainingPeaks → intervals.icu Sync:**
+- `npm run intervals:sync` - Sync TrainingPeaks workouts to intervals.icu
+- `npm run tp:import-and-sync` - Combined scrape + sync workflow
+
+**Testing:**
 - `npm test` - Run test suite
 - `npm run test:coverage` - Generate coverage report
+
+### TrainingPeaks Sync Workflow
+
+Sync your coach's training plan from TrainingPeaks to intervals.icu:
+
+```bash
+# Preview changes (dry run)
+npm run tp:import-and-sync -- --date 2026-01-13 --dry-run
+
+# Execute sync (scrape + upload)
+npm run tp:import-and-sync -- --date 2026-01-13
+
+# Sync only (skip scraping if already done)
+npm run intervals:sync -- --date 2026-01-13
+```
+
+**Features:**
+- ✅ Idempotent sync (safe to re-run, no duplicates)
+- ✅ Interactive conflict resolution (keep/update/create)
+- ✅ Preserves user edits in intervals.icu
+- ✅ Tracks sync via external_id (`tp-sync-{date}-{am|pm}`)
 
 ### AI Agents
 
