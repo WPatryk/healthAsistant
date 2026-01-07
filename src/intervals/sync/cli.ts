@@ -26,6 +26,7 @@ import { logger } from '../../utils/logger.js';
  */
 interface SyncCliOptions extends BaseWeekOptions {
   'dry-run'?: boolean;
+  'auto-update'?: boolean;
   file?: string;
   help?: boolean;
 }
@@ -47,6 +48,10 @@ function parseCliArgs(): SyncCliOptions {
         },
         'dry-run': {
           type: 'boolean',
+        },
+        'auto-update': {
+          type: 'boolean',
+          short: 'y',
         },
         file: {
           type: 'string',
@@ -87,6 +92,7 @@ Options:
   -w, --week <last|current> Relative week (default: current)
   -f, --file <path>         Path to trainer plan JSON file
   --dry-run                 Preview changes without syncing
+  -y, --auto-update         Auto-update all conflicts (no prompts)
   -h, --help                Show this help
 
 Examples:
@@ -146,6 +152,7 @@ async function main(): Promise<void> {
     const result = await syncWeek(client, {
       weekStartDate: monday,
       isDryRun: options['dry-run'],
+      autoUpdate: options['auto-update'],
       filePath: options.file,
     });
 

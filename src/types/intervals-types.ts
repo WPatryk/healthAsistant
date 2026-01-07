@@ -296,6 +296,7 @@ export interface SyncOptions {
   weekStartDate: string; // Monday YYYY-MM-DD
   isDryRun?: boolean;
   autoSkipCompleted?: boolean; // Default: true
+  autoUpdate?: boolean; // Auto-update conflicts without prompting
   filePath?: string; // Optional: path to trainer-plan JSON file
 }
 

@@ -116,7 +116,7 @@ export async function syncWeek(
   client: IntervalsApiClient,
   options: SyncOptions
 ): Promise<SyncResult> {
-  const { weekStartDate, isDryRun = false, autoSkipCompleted = true } = options;
+  const { weekStartDate, isDryRun = false, autoSkipCompleted = true, autoUpdate = false } = options;
 
   logger.info(`\nSyncing week: ${weekStartDate}`);
   if (isDryRun) {
@@ -176,7 +176,8 @@ export async function syncWeek(
           existingEvents,
           result,
           isDryRun,
-          autoSkipCompleted
+          autoSkipCompleted,
+          autoUpdate
         );
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -213,6 +214,7 @@ export async function syncWeek(
  * @param result Result accumulator (mutated)
  * @param isDryRun Whether this is a dry run
  * @param autoSkipCompleted Whether to auto-skip completed workouts
+ * @param autoUpdate Whether to auto-update conflicts without prompting
  *
  * @private
  */
@@ -223,7 +225,8 @@ async function processWorkout(
   existingEvents: EventData[],
   result: SyncResult,
   isDryRun: boolean,
-  autoSkipCompleted: boolean
+  autoSkipCompleted: boolean,
+  autoUpdate: boolean
 ): Promise<void> {
   // Generate external_id for tracking
   const externalId = generateExternalId(workout.date, index);
@@ -277,9 +280,11 @@ async function processWorkout(
     return;
   }
 
-  // Conflict detected - ask user (unless dry run)
+  // Conflict detected - ask user (unless dry run or auto-update)
   if (!isDryRun) {
-    const resolution = await askUserForConflictResolution(workout, matchingEvent);
+    const resolution = autoUpdate
+      ? 'update'
+      : await askUserForConflictResolution(workout, matchingEvent);
 
     if (resolution === 'keep_existing') {
       result.skipped.push({
