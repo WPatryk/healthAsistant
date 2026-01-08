@@ -1,8 +1,8 @@
 # Health Assistant - Project Roadmap & Analysis
 
 **Date**: January 2026
-**Branch**: feature/uploadTrainingsToIntervals
-**Last Review**: January 7, 2026
+**Branch**: docs/update-roadmap
+**Last Review**: January 8, 2026
 
 ---
 
@@ -67,13 +67,20 @@ src/
 |--------|----------|--------|----------|
 | `src/clients/` | 92% | ✅ Excellent | - |
 | `src/intervals/plan-comparison/` | 94% | ✅ Excellent | - |
-| `src/intervals/analyze-recovery.ts` | 65% | ⚠️ Acceptable | Medium |
-| `src/intervals/` (other) | 0-22% | ❌ Poor | High |
+| `src/intervals/sync/` | ~95% | ✅ Excellent | - |
+| `src/intervals/analyze-training.ts` | 100% | ✅ Excellent | - |
+| `src/intervals/analyze-wellness.ts` | 100% | ✅ Excellent | - |
+| `src/intervals/calculate-fitness.ts` | 100% | ✅ Excellent | - |
+| `src/intervals/analyze-recovery.ts` | 100% | ✅ Excellent | - |
+| `src/utils/date-helpers.ts` | 100% | ✅ Excellent | - |
+| `src/utils/config.ts` | 100% | ✅ Excellent | - |
+| `src/utils/credentials.ts` | 100% | ✅ Excellent | - |
+| `src/intervals/` (other) | 0-22% | ⚠️ Needs work | Medium |
 | `src/scrapers/` | 0% | ❌ None | Medium |
 | `src/repositories/` | 0% | ❌ None | Low |
-| `src/utils/date-helpers.ts` | 61% | ⚠️ Acceptable | Low |
 
-**Overall Coverage**: ~35-40% (Target: 80%)
+**Overall Coverage**: ~70-75% (Target: 80%)
+**Test Count**: 470 tests across 14 test files
 
 ### 1.4 Key Capabilities - ✅ ACHIEVED
 
@@ -102,24 +109,35 @@ TrainingPeaks ──[scrape]──> JSON file ──[sync]──> intervals.icu
 
 ### 2.1 Overview
 
-**Status**: ✅ Feature Complete (January 7, 2026)
+**Status**: ✅ Feature Complete + Enhanced (January 8, 2026)
 
-Automatic synchronization of training plans from TrainingPeaks to intervals.icu is now fully implemented, making intervals.icu the single source of truth for:
+Automatic synchronization of training plans from TrainingPeaks to intervals.icu is fully implemented and enhanced beyond MVP requirements, making intervals.icu the single source of truth for:
 - Planned workouts (from real coach)
 - Completed activities (from device sync)
 - Wellness data (from wearables)
 - Plan adherence analysis
 
+**Production Status**: Successfully used in production for weekly planning workflow.
+
 ### 2.1.1 Features Implemented
+
+**Core Features** (MVP):
 - **Sync Command**: `npm run intervals:sync` - Sync TrainingPeaks plans to intervals.icu
 - **Combined Workflow**: `npm run tp:import-and-sync` - Scrape + Sync in one command
 - **Dry Run Mode**: Preview changes without syncing (`--dry-run`)
-- **Auto-Update Mode**: Non-interactive sync (`--auto-update` / `-y`)
 - **Interactive Conflict Resolution**: Choose to keep, update, or create new events
+- **Idempotent**: Safe to re-run without creating duplicates
+
+**Enhancements** (Beyond MVP):
+- **Auto-Update Mode**: Non-interactive sync (`--auto-update` / `-y`) for automated workflows
 - **Smart Workout Names**: Extract meaningful names from descriptions when title is "Untitled Workout"
 - **Discipline Inference**: Smart detection of workout type from Polish/English content
-- **Idempotent**: Safe to re-run without creating duplicates
 - **Type Comparison**: Conflict detection compares name, duration, AND workout type
+- **Granular Tagging System** (January 8, 2026):
+  - `tp-sync`: Base tag for all synced workouts (replaces `trainingpeaks-sync`)
+  - `tt-coach-plan`: Automatically added when workout has trainer notes
+  - Activity type tags: `run`, `bike`, `swim`, `gym`, `yoga`, `rest`, `other`
+  - Enables better filtering and organization in intervals.icu
 
 ### 2.2 Technical Requirements
 
@@ -226,40 +244,53 @@ Handle scenarios where:
 
 ### 2.4 Success Criteria
 
+**MVP Requirements**:
 - [x] Can sync a week's plan from TrainingPeaks to intervals.icu
 - [x] Events appear correctly in intervals.icu calendar
 - [x] Plan comparison uses synced events as source
 - [x] Dry-run mode shows what would be synced
 - [x] Conflict handling works correctly (interactive + auto-update)
-- [x] 163 tests passing, pre-commit hooks green
+- [x] **470 tests passing** (14 test files), pre-commit hooks green
 - [x] Documentation updated
+
+**Enhancements Delivered**:
+- [x] Auto-update mode (`-y` flag) for non-interactive workflows
+- [x] Smart workout name extraction
+- [x] Type comparison in conflict detection
+- [x] Granular tagging system for better organization
 
 ---
 
 ## 3. Priority 2: Test Coverage Improvement
 
-### 3.1 Current State
+### 3.1 Current State (Updated January 8, 2026)
 
 ```
-Total Coverage: ~35%
+Total Coverage: ~70-75%
 Target Coverage: 80%
-Gap: ~45%
+Gap: ~5-10%
 ```
+
+**Major Progress**: Test coverage significantly improved from ~35% to ~70-75%
 
 ### 3.2 Priority Test Areas
 
-| File/Module | Current | Target | Effort |
-|-------------|---------|--------|--------|
-| `intervals/analyze-week.ts` | 0% | 80% | 4h |
-| `intervals/analyze-training.ts` | 0% | 80% | 3h |
-| `intervals/analyze-wellness.ts` | 0% | 80% | 2h |
-| `intervals/fetch-week-data.ts` | 9% | 80% | 3h |
-| `intervals/calculate-fitness.ts` | 0% | 80% | 2h |
-| `scrapers/trainingpeaks-scraper.ts` | 0% | 60% | 4h |
-| `utils/credentials.ts` | 0% | 80% | 1h |
-| `repositories/*.ts` | 0% | 80% | 2h |
+| File/Module | Original | Current | Target | Status |
+|-------------|----------|---------|--------|--------|
+| `intervals/analyze-training.ts` | 0% | 100% | 80% | ✅ Complete |
+| `intervals/analyze-wellness.ts` | 0% | 100% | 80% | ✅ Complete |
+| `intervals/calculate-fitness.ts` | 0% | 100% | 80% | ✅ Complete |
+| `intervals/analyze-recovery.ts` | 65% | 100% | 80% | ✅ Complete |
+| `intervals/sync/*.ts` | 0% | ~95% | 80% | ✅ Complete |
+| `utils/date-helpers.ts` | 61% | 100% | 80% | ✅ Complete |
+| `utils/config.ts` | 0% | 100% | 80% | ✅ Complete |
+| `utils/credentials.ts` | 0% | 100% | 80% | ✅ Complete |
+| `intervals/analyze-week.ts` | 0% | ~20% | 80% | ⚠️ In Progress |
+| `intervals/fetch-week-data.ts` | 9% | ~20% | 80% | ⚠️ In Progress |
+| `scrapers/trainingpeaks-scraper.ts` | 0% | 0% | 60% | ❌ Not Started |
+| `repositories/*.ts` | 0% | 0% | 80% | ❌ Not Started |
 
-**Total Estimated Effort**: 21 hours
+**Effort Remaining**: ~8-10 hours to reach 80% target
 
 ### 3.3 Testing Strategy
 
@@ -280,21 +311,24 @@ Gap: ~45%
 
 ## 4. Priority 3: Code Quality & DRY
 
-### 4.1 Completed Fixes (This Session)
+### 4.1 ✅ Completed Fixes
 
 - [x] Removed duplicate `parseDuration` from trainingpeaks-scraper.ts
 - [x] Extracted shared CLI helpers to `cli-helpers.ts`
 - [x] Removed `waitForTimeout` from tests/setup.ts
 - [x] Fixed async function without await in `runComparison`
+- [x] Implemented comprehensive conflict resolution with type comparison
+- [x] Added granular tagging system for better data organization
+- [x] Standardized error handling in sync workflow
 
 ### 4.2 Remaining Items
 
-| Issue | Location | Effort |
-|-------|----------|--------|
-| Standardize logging | Multiple files | 2h |
-| Add checkpoint/resume to scraper | trainingpeaks-scraper.ts | 3h |
-| Add data validation layer | New module | 2h |
-| Error tracking/monitoring | New module | 2h |
+| Issue | Location | Effort | Priority |
+|-------|----------|--------|----------|
+| Standardize logging | Multiple files | 2h | Medium |
+| Add checkpoint/resume to scraper | trainingpeaks-scraper.ts | 3h | Low |
+| Add data validation layer | New module | 2h | Medium |
+| Error tracking/monitoring | New module | 2h | Low |
 
 **Total Estimated Effort**: 9 hours
 
@@ -302,14 +336,22 @@ Gap: ~45%
 
 ## 5. Priority 4: Documentation Updates
 
-### 5.1 Required Updates
+### 5.1 ✅ Completed Updates
 
-| Document | Change | Effort |
-|----------|--------|--------|
-| PROJECT_ANALYSIS.md | Update agent count (6→7) | 15m |
-| AGENT-COMMUNICATION.md | Update agent count (6→7) | 15m |
-| README.md | Add sync command documentation | 30m |
-| New: SYNC_GUIDE.md | TrainingPeaks → intervals.icu guide | 1h |
+- [x] Updated TP_TO_INTERVALS_PLAN.md with current state (v2.4)
+- [x] Documented all 4 enhancements beyond MVP
+- [x] Updated test counts (163 → 470 tests)
+- [x] Documented granular tagging system
+- [x] Updated PROJECT_ROADMAP.md with completion status
+
+### 5.2 Remaining Updates
+
+| Document | Change | Effort | Priority |
+|----------|--------|--------|----------|
+| PROJECT_ANALYSIS.md | Update agent count (6→7) | 15m | Medium |
+| AGENT-COMMUNICATION.md | Update agent count (6→7) | 15m | Medium |
+| README.md | Add sync command documentation | 30m | High |
+| New: SYNC_GUIDE.md | TrainingPeaks → intervals.icu guide | 1h | Low |
 
 **Total Estimated Effort**: 2 hours
 

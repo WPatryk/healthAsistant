@@ -1,10 +1,10 @@
 # Implementation Plan: TrainingPeaks to Intervals.icu Sync
 
-**Version**: 2.3
+**Version**: 2.4
 **Date**: January 2026
 **Status**: ✅ Feature Complete & Enhanced
 
-**Last Updated**: 2026-01-07
+**Last Updated**: 2026-01-08
 
 ## Implementation Status
 
@@ -16,7 +16,16 @@
 - **Phase 5**: Sync Logic - sync-week.ts, interactive.ts
 - **Phase 6**: CLI Implementation - cli.ts, import-and-sync.ts, npm scripts, tested
 
-### ✅ Recent Enhancements (2026-01-07)
+### ✅ Recent Enhancements
+
+**2026-01-08**:
+- **Granular Tagging System**: Replaced single `trainingpeaks-sync` tag with multi-tag system
+  - `tp-sync`: Base tag for all synced workouts (shorter, cleaner)
+  - `tt-coach-plan`: Automatically added when workout has trainer notes
+  - Activity type tags: `run`, `bike`, `swim`, `gym`, `yoga`, `rest`, `other`
+  - Enables better filtering and organization in intervals.icu
+
+**2026-01-07**:
 - **Auto-Update Mode**: Added `--auto-update` / `-y` flag for non-interactive sync
 - **Smart Workout Names**: Extract meaningful names from descriptions when title is "Untitled Workout"
 - **Type Comparison**: Conflict detection now compares workout type (Run, Ride, Swim, etc.)
@@ -50,10 +59,11 @@
   - Help flags working correctly
   - Dry run mode working
 
-- **Unit Tests**: ✅ All 163 tests passing
+- **Unit Tests**: ✅ All 470 tests passing (14 test files)
   - Type checking passing
   - ESLint passing
   - Pre-commit hooks working
+  - Test coverage significantly improved beyond MVP requirements
 
 ### ✅ Feature Complete
 - All phases (1-6) implemented and tested
@@ -1399,7 +1409,7 @@ All errors should be:
 ### Short Term
 - [ ] Batch create operations for better performance
 - [ ] Rollback command (`npm run intervals:rollback -- --sync-id <id>`)
-- [ ] Auto-detect changes and sync only modified workouts
+- [🚧] **Auto-detect changes and sync only modified workouts** (In Progress - branch: `feature/auto-detect-changes`)
 
 ### Medium Term
 - [ ] Bi-directional sync (intervals.icu → TrainingPeaks notes)
@@ -1422,12 +1432,13 @@ All errors should be:
 - [x] Dry-run mode accurately previews changes
 - [x] Skips completed workouts automatically
 - [x] Combined workflow (`tp:import-and-sync`) works end-to-end
-- [x] 80%+ test coverage on new code (163 tests passing)
+- [x] 80%+ test coverage on new code (470 tests passing - 14 test files)
 - [x] Documentation is clear and comprehensive
 - [x] Error messages are helpful
-- [x] **NEW**: Auto-update mode (`-y`) for non-interactive sync
-- [x] **NEW**: Smart workout name extraction from descriptions
-- [x] **NEW**: Type comparison in conflict detection
+- [x] **ENHANCEMENT**: Auto-update mode (`-y`) for non-interactive sync
+- [x] **ENHANCEMENT**: Smart workout name extraction from descriptions
+- [x] **ENHANCEMENT**: Type comparison in conflict detection
+- [x] **ENHANCEMENT**: Granular tagging system (tp-sync, tt-coach-plan, activity types)
 
 ---
 
@@ -1441,6 +1452,17 @@ All errors should be:
 
 ---
 
-**Last Updated**: January 2026
-**Status**: Ready for implementation
-**Next Step**: Begin Phase 1 (Research intervals.icu API)
+**Last Updated**: January 8, 2026
+**Status**: ✅ Feature Complete - Production Ready
+**Version**: 2.4
+
+**Current State**:
+- All MVP requirements implemented and tested
+- 4 bonus enhancements beyond original specification
+- 470 tests passing across 14 test files
+- Successfully used in production for weekly planning
+
+**Next Steps** (Optional Enhancements):
+- Consider implementing "Auto-detect changes" for optimized sync performance
+- Evaluate need for batch operations if sync performance becomes an issue
+- Explore bi-directional sync if user feedback indicates value
