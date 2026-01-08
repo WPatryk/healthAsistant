@@ -59,7 +59,11 @@ health-assistant/
 - **7 AI Agents**: Medical trainer, triathlon coach, strength coach, nutritionist, cook, exam manager, training analyst
 - **Multi-Agent Workflows**: Coordinated planning across health domains
 - **Intervals.icu Integration**: Automated training data analysis and workout sync
-- **TrainingPeaks Sync**: Bidirectional sync with conflict resolution and idempotency
+- **TrainingPeaks Sync**: Full-featured sync with 4 enhancements beyond MVP
+  - ✅ Granular tagging system (tp-sync, tt-coach-plan, activity types)
+  - ✅ Auto-update mode for automated workflows
+  - ✅ Smart workout name extraction
+  - ✅ Type comparison in conflict detection
 - **TrainingPeaks Scraper**: Import real coach's programming
 - **Local-First Privacy**: All data stored locally, no cloud required
 
@@ -89,24 +93,41 @@ health-assistant/
 
 ### TrainingPeaks Sync Workflow
 
-Sync your coach's training plan from TrainingPeaks to intervals.icu:
+Sync your coach's training plan from TrainingPeaks to intervals.icu with full automation and conflict resolution:
 
 ```bash
 # Preview changes (dry run)
 npm run tp:import-and-sync -- --date 2026-01-13 --dry-run
 
-# Execute sync (scrape + upload)
+# Execute sync with interactive prompts (scrape + upload)
 npm run tp:import-and-sync -- --date 2026-01-13
+
+# Auto-update mode (no prompts, auto-resolve conflicts)
+npm run tp:import-and-sync -- --date 2026-01-13 --auto-update
 
 # Sync only (skip scraping if already done)
 npm run intervals:sync -- --date 2026-01-13
+
+# Auto-update shorthand (using -y flag)
+npm run intervals:sync -- --date 2026-01-13 -y
 ```
 
-**Features:**
-- ✅ Idempotent sync (safe to re-run, no duplicates)
-- ✅ Interactive conflict resolution (keep/update/create)
-- ✅ Preserves user edits in intervals.icu
-- ✅ Tracks sync via external_id (`tp-sync-{date}-{am|pm}`)
+**Core Features:**
+- ✅ **Idempotent sync** - Safe to re-run, no duplicates created
+- ✅ **Interactive conflict resolution** - Choose to keep/update/create events
+- ✅ **Preserves user edits** - intervals.icu is source of truth for actual data
+- ✅ **Completed workout protection** - Never modifies workouts with activity data
+- ✅ **Tracks sync state** - Uses external_id for reliable matching
+
+**Enhancements:**
+- ✅ **Auto-update mode** (`-y` / `--auto-update`) - Non-interactive sync for automation
+- ✅ **Smart workout names** - Extracts meaningful names from descriptions
+- ✅ **Type comparison** - Detects when workout type changes (Run → Bike)
+- ✅ **Granular tagging system**:
+  - `tp-sync` - Base tag for all synced workouts
+  - `tt-coach-plan` - Auto-added when workout has trainer notes
+  - Activity tags - `run`, `bike`, `swim`, `gym`, `yoga`, `rest`, `other`
+  - Enables powerful filtering in intervals.icu
 
 ### AI Agents
 
@@ -127,10 +148,11 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 - **dotenv** - Environment variable management
 
 ### Testing & Quality
-- **Vitest** - Fast unit testing with 136 passing tests
+- **Vitest** - Fast unit testing with 470 passing tests (14 test files)
 - **ESLint** - Code linting with TypeScript rules
 - **Prettier** - Code formatting
 - **Husky** - Git hooks for code quality
+- **70-75% Test Coverage** - Comprehensive coverage of core modules
 
 ### Integrations
 - **Playwright** - Web scraping automation
