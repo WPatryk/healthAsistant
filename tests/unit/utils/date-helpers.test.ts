@@ -8,14 +8,30 @@ import { describe, it, expect } from 'vitest';
 import {
   parseDate,
   getMondayOfWeek,
+  getSundayOfWeek,
+  getWeekDates,
   formatDate,
+  formatISO,
+  getDateRange,
   parseDuration,
   secondsToHours,
   secondsToMinutes,
   getWeekRange,
   getDayName,
   addDays,
+  subtractDays,
   isSameDay,
+  startOfDay,
+  endOfDay,
+  formatDuration,
+  formatHoursAsTime,
+  daysBetween,
+  isPast,
+  isFuture,
+  getYesterday,
+  getTomorrow,
+  getCurrentWeekMonday,
+  getPreviousWeekMonday,
 } from '../../../src/utils/date-helpers.js';
 
 describe('parseDate', () => {
@@ -223,5 +239,300 @@ describe('isSameDay', () => {
   it('should return true for exact same date', () => {
     const date = new Date('2025-11-20');
     expect(isSameDay(date, date)).toBe(true);
+  });
+});
+
+describe('getSundayOfWeek', () => {
+  it('should return Sunday for a Thursday', () => {
+    const thursday = new Date('2025-11-20');
+    const sunday = getSundayOfWeek(thursday);
+    expect(formatDate(sunday)).toBe('2025-11-23');
+    expect(sunday.getDay()).toBe(0); // Sunday is day 0
+  });
+
+  it('should return same date if input is Sunday', () => {
+    const sunday = new Date('2025-11-23');
+    const result = getSundayOfWeek(sunday);
+    expect(formatDate(result)).toBe('2025-11-23');
+  });
+
+  it('should handle Monday correctly', () => {
+    const monday = new Date('2025-11-17');
+    const sunday = getSundayOfWeek(monday);
+    expect(formatDate(sunday)).toBe('2025-11-23');
+  });
+
+  it('should set time to end of day', () => {
+    const thursday = new Date('2025-11-20');
+    const sunday = getSundayOfWeek(thursday);
+    expect(sunday.getHours()).toBe(23);
+    expect(sunday.getMinutes()).toBe(59);
+    expect(sunday.getSeconds()).toBe(59);
+  });
+});
+
+describe('getWeekDates', () => {
+  it('should return 7 dates starting from Monday', () => {
+    const dates = getWeekDates('2025-11-20');
+    expect(dates).toHaveLength(7);
+    expect(formatDate(dates[0])).toBe('2025-11-17'); // Monday
+    expect(formatDate(dates[6])).toBe('2025-11-23'); // Sunday
+  });
+
+  it('should accept Date object', () => {
+    const dates = getWeekDates(new Date('2025-11-20'));
+    expect(dates).toHaveLength(7);
+    expect(formatDate(dates[0])).toBe('2025-11-17');
+  });
+
+  it('should return consecutive days', () => {
+    const dates = getWeekDates('2025-11-20');
+    for (let i = 1; i < dates.length; i++) {
+      const diffMs = dates[i].getTime() - dates[i - 1].getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      expect(diffDays).toBeCloseTo(1, 0);
+    }
+  });
+});
+
+describe('formatISO', () => {
+  it('should format date as ISO 8601 string', () => {
+    const date = new Date('2025-11-20T10:30:00Z');
+    const iso = formatISO(date);
+    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/);
+  });
+
+  it('should include milliseconds', () => {
+    const date = new Date('2025-11-20T10:30:00.123Z');
+    const iso = formatISO(date);
+    expect(iso).toContain('.123Z');
+  });
+});
+
+describe('getDateRange', () => {
+  it('should return oldest and newest dates', () => {
+    const range = getDateRange('2025-11-17', '2025-11-23');
+    expect(range.oldest).toBe('2025-11-17');
+    expect(range.newest).toBe('2025-11-23');
+  });
+
+  it('should accept Date objects', () => {
+    const range = getDateRange(new Date('2025-11-17'), new Date('2025-11-23'));
+    expect(range.oldest).toBe('2025-11-17');
+    expect(range.newest).toBe('2025-11-23');
+  });
+
+  it('should accept mixed string and Date', () => {
+    const range = getDateRange('2025-11-17', new Date('2025-11-23'));
+    expect(range.oldest).toBe('2025-11-17');
+    expect(range.newest).toBe('2025-11-23');
+  });
+});
+
+describe('subtractDays', () => {
+  it('should subtract days from a date', () => {
+    const date = new Date('2025-11-20');
+    const result = subtractDays(date, 5);
+    expect(formatDate(result)).toBe('2025-11-15');
+  });
+
+  it('should handle month boundary', () => {
+    const date = new Date('2025-11-03');
+    const result = subtractDays(date, 5);
+    expect(formatDate(result)).toBe('2025-10-29');
+  });
+
+  it('should not modify original date', () => {
+    const date = new Date('2025-11-20');
+    const originalTime = date.getTime();
+    subtractDays(date, 5);
+    expect(date.getTime()).toBe(originalTime);
+  });
+});
+
+describe('startOfDay', () => {
+  it('should set time to 00:00:00.000', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const result = startOfDay(date);
+    expect(result.getHours()).toBe(0);
+    expect(result.getMinutes()).toBe(0);
+    expect(result.getSeconds()).toBe(0);
+    expect(result.getMilliseconds()).toBe(0);
+  });
+
+  it('should preserve the date', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const result = startOfDay(date);
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(10); // November
+    expect(result.getDate()).toBe(20);
+  });
+
+  it('should not modify original date', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const originalTime = date.getTime();
+    startOfDay(date);
+    expect(date.getTime()).toBe(originalTime);
+  });
+});
+
+describe('endOfDay', () => {
+  it('should set time to 23:59:59.999', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const result = endOfDay(date);
+    expect(result.getHours()).toBe(23);
+    expect(result.getMinutes()).toBe(59);
+    expect(result.getSeconds()).toBe(59);
+    expect(result.getMilliseconds()).toBe(999);
+  });
+
+  it('should preserve the date', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const result = endOfDay(date);
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(10);
+    expect(result.getDate()).toBe(20);
+  });
+
+  it('should not modify original date', () => {
+    const date = new Date('2025-11-20T15:30:45.123');
+    const originalTime = date.getTime();
+    endOfDay(date);
+    expect(date.getTime()).toBe(originalTime);
+  });
+});
+
+describe('formatDuration', () => {
+  it('should format seconds with hours as HH:MM:SS', () => {
+    expect(formatDuration(3661)).toBe('1:01:01'); // 1 hour, 1 minute, 1 second
+    expect(formatDuration(7200)).toBe('2:00:00'); // 2 hours
+    expect(formatDuration(5400)).toBe('1:30:00'); // 1.5 hours
+  });
+
+  it('should format seconds without hours as MM:SS', () => {
+    expect(formatDuration(90)).toBe('1:30'); // 1 minute 30 seconds
+    expect(formatDuration(45)).toBe('0:45'); // 45 seconds
+    expect(formatDuration(0)).toBe('0:00'); // 0 seconds
+  });
+
+  it('should pad minutes and seconds', () => {
+    expect(formatDuration(3605)).toBe('1:00:05'); // 1 hour, 5 seconds
+    expect(formatDuration(65)).toBe('1:05'); // 1 minute, 5 seconds
+  });
+});
+
+describe('formatHoursAsTime', () => {
+  it('should format decimal hours as HH:MM', () => {
+    expect(formatHoursAsTime(1.5)).toBe('1:30');
+    expect(formatHoursAsTime(2.75)).toBe('2:45');
+    expect(formatHoursAsTime(0.25)).toBe('0:15');
+  });
+
+  it('should handle whole hours', () => {
+    expect(formatHoursAsTime(1)).toBe('1:00');
+    expect(formatHoursAsTime(2)).toBe('2:00');
+    expect(formatHoursAsTime(0)).toBe('0:00');
+  });
+
+  it('should round minutes correctly', () => {
+    expect(formatHoursAsTime(0.8)).toBe('0:48'); // 0.8 * 60 = 48
+    expect(formatHoursAsTime(1.1)).toBe('1:06'); // 0.1 * 60 = 6
+  });
+});
+
+describe('daysBetween', () => {
+  it('should return number of days between two dates', () => {
+    const date1 = new Date('2025-11-20');
+    const date2 = new Date('2025-11-25');
+    expect(daysBetween(date1, date2)).toBe(5);
+  });
+
+  it('should return absolute value (order independent)', () => {
+    const date1 = new Date('2025-11-25');
+    const date2 = new Date('2025-11-20');
+    expect(daysBetween(date1, date2)).toBe(5);
+  });
+
+  it('should return 0 for same date', () => {
+    const date = new Date('2025-11-20');
+    expect(daysBetween(date, date)).toBe(0);
+  });
+
+  it('should handle month boundaries', () => {
+    const date1 = new Date('2025-10-30');
+    const date2 = new Date('2025-11-05');
+    expect(daysBetween(date1, date2)).toBe(6);
+  });
+});
+
+describe('isPast', () => {
+  it('should return true for past dates', () => {
+    const pastDate = new Date('2020-01-01');
+    expect(isPast(pastDate)).toBe(true);
+  });
+
+  it('should return false for future dates', () => {
+    const futureDate = new Date('2030-01-01');
+    expect(isPast(futureDate)).toBe(false);
+  });
+});
+
+describe('isFuture', () => {
+  it('should return true for future dates', () => {
+    const futureDate = new Date('2030-01-01');
+    expect(isFuture(futureDate)).toBe(true);
+  });
+
+  it('should return false for past dates', () => {
+    const pastDate = new Date('2020-01-01');
+    expect(isFuture(pastDate)).toBe(false);
+  });
+});
+
+describe('getYesterday', () => {
+  it('should return a date one day before today', () => {
+    const yesterday = getYesterday();
+    const today = new Date();
+    const diffMs = today.getTime() - yesterday.getTime();
+    const diffDays = diffMs / (1000 * 60 * 60 * 24);
+    expect(diffDays).toBeCloseTo(1, 0);
+  });
+});
+
+describe('getTomorrow', () => {
+  it('should return a date one day after today', () => {
+    const tomorrow = getTomorrow();
+    const today = new Date();
+    const diffMs = tomorrow.getTime() - today.getTime();
+    const diffDays = diffMs / (1000 * 60 * 60 * 24);
+    expect(diffDays).toBeCloseTo(1, 0);
+  });
+});
+
+describe('getCurrentWeekMonday', () => {
+  it('should return a Monday', () => {
+    const monday = getCurrentWeekMonday();
+    expect(monday.getDay()).toBe(1); // Monday is day 1
+  });
+
+  it('should return a date within the current week', () => {
+    const monday = getCurrentWeekMonday();
+    const today = new Date();
+    const diffDays = daysBetween(monday, today);
+    expect(diffDays).toBeLessThan(7);
+  });
+});
+
+describe('getPreviousWeekMonday', () => {
+  it('should return a Monday', () => {
+    const monday = getPreviousWeekMonday();
+    expect(monday.getDay()).toBe(1); // Monday is day 1
+  });
+
+  it('should be 7 days before current week Monday', () => {
+    const currentMonday = getCurrentWeekMonday();
+    const previousMonday = getPreviousWeekMonday();
+    const diffDays = daysBetween(previousMonday, currentMonday);
+    expect(diffDays).toBe(7);
   });
 });
