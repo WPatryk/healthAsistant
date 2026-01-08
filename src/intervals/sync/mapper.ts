@@ -116,6 +116,28 @@ function extractWorkoutName(description: string | undefined, fallbackType: strin
 }
 
 /**
+ * Map intervals.icu activity type to simple tag format
+ *
+ * Converts intervals.icu types to lowercase simple tags for easy filtering.
+ *
+ * @param type intervals.icu activity type (e.g., "Run", "Ride", "WeightTraining")
+ * @returns Simple lowercase tag (e.g., "run", "bike", "gym")
+ */
+function mapActivityTypeToTag(type: string): string {
+  const typeMap: Record<string, string> = {
+    Run: 'run',
+    Ride: 'bike',
+    Swim: 'swim',
+    WeightTraining: 'gym',
+    Yoga: 'yoga',
+    Rest: 'rest',
+    Other: 'other',
+  };
+
+  return typeMap[type] || 'other';
+}
+
+/**
  * Map TrainingPeaks workout to intervals.icu event format
  *
  * Transforms a TrainingPeaks workout into the format required by intervals.icu API.
@@ -180,6 +202,17 @@ export function mapTrainingPeaksToIntervals(
   // Generate external_id for tracking
   const external_id = generateExternalId(workout.date, index);
 
+  // Build tags array
+  const tags: string[] = ['tp-sync'];
+
+  // Add coach-plan tag if workout has trainer notes
+  if (workout.trainer_notes) {
+    tags.push('tt-coach-plan');
+  }
+
+  // Add activity type tag
+  tags.push(mapActivityTypeToTag(type));
+
   return {
     start_date_local,
     category: 'WORKOUT',
@@ -188,6 +221,6 @@ export function mapTrainingPeaksToIntervals(
     description: descriptionParts.join('\n').trim() || undefined,
     moving_time,
     external_id,
-    tags: ['trainingpeaks-sync'],
+    tags,
   };
 }

@@ -215,7 +215,7 @@ export interface EventData {
   duration?: number | null;
   moving_time?: number | null; // Duration in seconds
   external_id?: string | null; // For tracking TrainingPeaks sync
-  tags?: string[] | null; // Event tags (e.g., "trainingpeaks-sync")
+  tags?: string[] | null; // Event tags (e.g., "tp-sync", "tt-coach-plan", "run")
   color?: string | null; // Hex color code (e.g., "#4CAF50")
   load_target?: number | null; // Target TSS/load
 }
@@ -269,7 +269,7 @@ export interface CreateEventRequest {
   load_target?: number; // Target TSS/load
   color?: string; // Hex color code (e.g., "#4CAF50")
   external_id?: string; // For tracking TP sync (e.g., "tp-sync-2026-01-13-mon-am")
-  tags?: string[]; // Include "trainingpeaks-sync"
+  tags?: string[]; // Include "tp-sync", "tt-coach-plan" (if trainer notes), and activity type (run/bike/swim/gym)
 }
 
 export interface UpdateEventRequest extends Partial<CreateEventRequest> {
