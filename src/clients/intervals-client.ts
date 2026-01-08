@@ -559,7 +559,7 @@ export class IntervalsApiClient {
    *   description: "40 min easy run",
    *   moving_time: 2400,
    *   external_id: "tp-sync-2026-01-13-mon-am",
-   *   tags: ["trainingpeaks-sync"]
+   *   tags: ["tp-sync", "tt-coach-plan", "run"]
    * });
    * ```
    */

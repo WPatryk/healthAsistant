@@ -435,17 +435,100 @@ describe('mapper', () => {
         expect(result.category).toBe('WORKOUT');
       });
 
-      it('should include "trainingpeaks-sync" tag', () => {
+      it('should include "tp-sync" tag', () => {
         const workout = createWorkout({ discipline: 'Run' });
         const result = mapTrainingPeaksToIntervals(workout, 0);
-        expect(result.tags).toContain('trainingpeaks-sync');
+        expect(result.tags).toContain('tp-sync');
       });
 
-      it('should have only the trainingpeaks-sync tag', () => {
+      it('should include activity type tag', () => {
         const workout = createWorkout({ discipline: 'Run' });
         const result = mapTrainingPeaksToIntervals(workout, 0);
-        expect(result.tags).toHaveLength(1);
-        expect(result.tags).toEqual(['trainingpeaks-sync']);
+        expect(result.tags).toContain('run');
+      });
+
+      it('should have tp-sync and activity type tags for workout without trainer notes', () => {
+        const workout = createWorkout({ discipline: 'Run' });
+        const result = mapTrainingPeaksToIntervals(workout, 0);
+        expect(result.tags).toHaveLength(2);
+        expect(result.tags).toEqual(['tp-sync', 'run']);
+      });
+
+      it('should add "tt-coach-plan" tag when trainer_notes is present', () => {
+        const workout = createWorkout({
+          discipline: 'Run',
+          trainer_notes: 'Focus on form',
+        });
+        const result = mapTrainingPeaksToIntervals(workout, 0);
+        expect(result.tags).toContain('tt-coach-plan');
+        expect(result.tags).toHaveLength(3);
+        expect(result.tags).toEqual(['tp-sync', 'tt-coach-plan', 'run']);
+      });
+
+      it('should not add "tt-coach-plan" tag when trainer_notes is null', () => {
+        const workout = createWorkout({
+          discipline: 'Run',
+          trainer_notes: null,
+        });
+        const result = mapTrainingPeaksToIntervals(workout, 0);
+        expect(result.tags).not.toContain('tt-coach-plan');
+        expect(result.tags).toHaveLength(2);
+        expect(result.tags).toEqual(['tp-sync', 'run']);
+      });
+
+      it('should not add "tt-coach-plan" tag when trainer_notes is undefined', () => {
+        const workout = createWorkout({
+          discipline: 'Run',
+          trainer_notes: undefined,
+        });
+        const result = mapTrainingPeaksToIntervals(workout, 0);
+        expect(result.tags).not.toContain('tt-coach-plan');
+        expect(result.tags).toHaveLength(2);
+        expect(result.tags).toEqual(['tp-sync', 'run']);
+      });
+
+      describe('activity type tag mapping', () => {
+        it('should map Run to "run"', () => {
+          const workout = createWorkout({ discipline: 'Run' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('run');
+        });
+
+        it('should map Bike/Ride to "bike"', () => {
+          const workout = createWorkout({ discipline: 'Bike' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('bike');
+        });
+
+        it('should map Swim to "swim"', () => {
+          const workout = createWorkout({ discipline: 'Swim' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('swim');
+        });
+
+        it('should map WeightTraining to "gym"', () => {
+          const workout = createWorkout({ discipline: 'Strength' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('gym');
+        });
+
+        it('should map Yoga to "yoga"', () => {
+          const workout = createWorkout({ discipline: 'Yoga' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('yoga');
+        });
+
+        it('should map Rest to "rest"', () => {
+          const workout = createWorkout({ discipline: 'Rest' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('rest');
+        });
+
+        it('should map unknown disciplines to "other"', () => {
+          const workout = createWorkout({ discipline: 'SomeUnknownType' });
+          const result = mapTrainingPeaksToIntervals(workout, 0);
+          expect(result.tags).toContain('other');
+        });
       });
     });
 
@@ -470,7 +553,7 @@ describe('mapper', () => {
         expect(result.description).toContain('40 minutes at easy pace');
         expect(result.moving_time).toBe(2400);
         expect(result.external_id).toBe('tp-sync-2026-01-13-am');
-        expect(result.tags).toEqual(['trainingpeaks-sync']);
+        expect(result.tags).toEqual(['tp-sync', 'tt-coach-plan', 'run']);
       });
 
       it('should transform a minimal workout correctly', () => {
@@ -489,7 +572,7 @@ describe('mapper', () => {
           description: undefined,
           moving_time: undefined,
           external_id: 'tp-sync-2026-01-14-am',
-          tags: ['trainingpeaks-sync'],
+          tags: ['tp-sync', 'other'],
         });
       });
     });
