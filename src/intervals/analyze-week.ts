@@ -539,5 +539,13 @@ function runComparison(numWeeks: number, endMonday: Date, dataDir: string): void
   console.log('');
 }
 
-export { analyzeWeek, parseCliArgs, runComparison };
+export {
+  analyzeWeek,
+  parseCliArgs,
+  runComparison,
+  loadWeeklyAnalysis,
+  extractComparisonData,
+  getTrendIndicator,
+  generateComparisonReport,
+};
 export { calculateMondayFromOptions } from '../utils/cli-helpers.js';

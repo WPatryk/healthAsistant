@@ -33,7 +33,14 @@
       "Bash(winget install:*)",
       "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" --version)",
       "Bash(npm run test:coverage:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(claude doctor:*)",
+      "Bash(git checkout:*)",
+      "Bash(npm test:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(git branch:*)",
+      "Bash(git pull:*)"
     ],
     "deny": [],
     "ask": []
