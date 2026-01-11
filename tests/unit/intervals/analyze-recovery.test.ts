@@ -447,3 +447,208 @@ describe('generateRecoveryRecommendations - sleep', () => {
     expect(result.recommendations.some((r) => r.includes('consistency'))).toBe(true);
   });
 });
+
+// ============================================================================
+// Lifestyle Context Detection Tests
+// ============================================================================
+
+describe('detectLifestyleContext', () => {
+  it('detects and includes lifestyle context flags in insights', () => {
+    const wellnessData: WellnessData[] = [
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-18',
+        context_flags: {
+          alcohol: true,
+          social_event: false,
+          work_stress: true,
+          illness_symptoms: false,
+          travel: false,
+          caffeine_late: false,
+          poor_nutrition: false,
+          environmental: false,
+          medication: false,
+          injury_pain: false,
+        },
+      },
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-19',
+        context_flags: {
+          alcohol: false,
+          social_event: true,
+          work_stress: false,
+          illness_symptoms: true,
+          travel: false,
+          caffeine_late: false,
+          poor_nutrition: false,
+          environmental: false,
+          medication: false,
+          injury_pain: false,
+        },
+      },
+    ];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).toContain(
+      'LIFESTYLE CONTEXT: Lifestyle factors detected'
+    );
+    expect(result.insights.subjective_insight).toContain('2025-11-18');
+    expect(result.insights.subjective_insight).toContain('alcohol');
+    expect(result.insights.subjective_insight).toContain('work stress');
+    expect(result.insights.subjective_insight).toContain('2025-11-19');
+    expect(result.insights.subjective_insight).toContain('social event');
+    expect(result.insights.subjective_insight).toContain('illness');
+  });
+
+  it('includes context notes in lifestyle insights', () => {
+    const wellnessData: WellnessData[] = [
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-18',
+        context_notes: 'Had late dinner, poor sleep quality',
+      },
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-19',
+        context_notes: 'Stressful work presentation',
+      },
+    ];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).toContain(
+      'LIFESTYLE CONTEXT: Lifestyle factors detected'
+    );
+    expect(result.insights.subjective_insight).toContain('2025-11-18');
+    expect(result.insights.subjective_insight).toContain('Had late dinner, poor sleep quality');
+    expect(result.insights.subjective_insight).toContain('2025-11-19');
+    expect(result.insights.subjective_insight).toContain('Stressful work presentation');
+  });
+
+  it('returns empty string when no lifestyle context detected', () => {
+    const wellnessData: WellnessData[] = [createMockWellnessData(), createMockWellnessData()];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).not.toContain('LIFESTYLE CONTEXT:');
+  });
+
+  it('detects all context flag types', () => {
+    const wellnessData: WellnessData[] = [
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-18',
+        context_flags: {
+          alcohol: true,
+          social_event: true,
+          work_stress: true,
+          illness_symptoms: true,
+          travel: true,
+          caffeine_late: true,
+          poor_nutrition: true,
+          environmental: true,
+          medication: true,
+          injury_pain: true,
+        },
+      },
+    ];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).toContain('alcohol');
+    expect(result.insights.subjective_insight).toContain('social event');
+    expect(result.insights.subjective_insight).toContain('work stress');
+    expect(result.insights.subjective_insight).toContain('illness');
+    expect(result.insights.subjective_insight).toContain('travel');
+    expect(result.insights.subjective_insight).toContain('late caffeine');
+    expect(result.insights.subjective_insight).toContain('poor nutrition');
+    expect(result.insights.subjective_insight).toContain('environmental stress');
+    expect(result.insights.subjective_insight).toContain('medication');
+    expect(result.insights.subjective_insight).toContain('injury/pain');
+  });
+
+  it('handles mixed context flags and notes', () => {
+    const wellnessData: WellnessData[] = [
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-18',
+        context_flags: {
+          alcohol: true,
+          social_event: false,
+          work_stress: false,
+          illness_symptoms: false,
+          travel: false,
+          caffeine_late: false,
+          poor_nutrition: false,
+          environmental: false,
+          medication: false,
+          injury_pain: false,
+        },
+        context_notes: 'Party night',
+      },
+    ];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).toContain('alcohol');
+    expect(result.insights.subjective_insight).toContain('Party night');
+    expect(result.insights.subjective_insight).toContain('2 day(s)'); // Both flag day and note day counted as separate entries
+  });
+
+  it('skips days with null or missing dates', () => {
+    const wellnessData: WellnessData[] = [
+      {
+        ...createMockWellnessData(),
+        date: null as unknown as string,
+        context_notes: 'Should be skipped',
+      },
+      {
+        ...createMockWellnessData(),
+        date: undefined,
+        context_flags: {
+          alcohol: true,
+          social_event: false,
+          work_stress: false,
+          illness_symptoms: false,
+          travel: false,
+          caffeine_late: false,
+          poor_nutrition: false,
+          environmental: false,
+          medication: false,
+          injury_pain: false,
+        },
+      },
+      {
+        ...createMockWellnessData(),
+        date: '2025-11-18',
+        context_notes: 'Should be included',
+      },
+    ];
+
+    const wellnessSummary = createMockWellnessSummary();
+    const trainingSummary = createMockTrainingSummary();
+
+    const result = analyzeRecovery(wellnessData, wellnessSummary, trainingSummary, 50, 30, 0);
+
+    expect(result.insights.subjective_insight).toContain('Should be included');
+    expect(result.insights.subjective_insight).not.toContain('Should be skipped');
+    expect(result.insights.subjective_insight).toContain('1 day(s)');
+  });
+});

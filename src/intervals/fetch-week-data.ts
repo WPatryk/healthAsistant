@@ -479,5 +479,16 @@ if (isMainModule) {
   });
 }
 
-export { fetchWeekData, parseCliArgs, saveWellnessData, saveActivitiesData };
+export {
+  fetchWeekData,
+  parseCliArgs,
+  saveWellnessData,
+  saveActivitiesData,
+  saveEventsData,
+  dataFilesExist,
+  withRetry,
+  rateLimitDelay,
+  fetchSingleWeek,
+  fetchDateRange,
+};
 export { calculateMondayFromOptions } from '../utils/cli-helpers.js';
