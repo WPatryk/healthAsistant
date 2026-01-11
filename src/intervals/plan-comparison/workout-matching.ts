@@ -155,8 +155,9 @@ export class WorkoutMatcher {
     if (typeMatch.deviation) deviations.push(typeMatch.deviation);
 
     // Check duration match (30 points)
-    if (planned.duration && actual.moving_time) {
-      const plannedDuration = planned.duration;
+    // Note: planned events from TrainingPeaks use moving_time, not duration
+    const plannedDuration = planned.moving_time || planned.duration;
+    if (plannedDuration && actual.moving_time) {
       const actualDuration = actual.moving_time;
       const durationDiff = Math.abs(actualDuration - plannedDuration);
       const durationDiffPercent = (durationDiff / plannedDuration) * 100;
@@ -193,8 +194,9 @@ export class WorkoutMatcher {
     }
 
     // Check load match (30 points)
-    if (planned.load && actual.icu_training_load) {
-      const plannedLoad = planned.load;
+    // Note: planned events may have load or load_target
+    const plannedLoad = planned.load || planned.load_target;
+    if (plannedLoad && actual.icu_training_load) {
       const actualLoad = actual.icu_training_load;
       const loadDiff = Math.abs(actualLoad - plannedLoad);
       const loadDiffPercent = (loadDiff / plannedLoad) * 100;
@@ -294,8 +296,8 @@ export class WorkoutMatcher {
    * Assess the impact of a missed workout
    */
   private assessMissedWorkoutImpact(planned: EventData): 'low' | 'medium' | 'high' {
-    const load = planned.load || 0;
-    const duration = planned.duration || 0;
+    const load = planned.load || planned.load_target || 0;
+    const duration = planned.moving_time || planned.duration || 0;
 
     // High impact: key workouts with high load
     if (load > 100 || duration > 7200) {
