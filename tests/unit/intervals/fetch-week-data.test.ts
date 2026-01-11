@@ -13,10 +13,13 @@ import {
   dataFilesExist,
   withRetry,
   rateLimitDelay,
+  fetchSingleWeek,
+  fetchDateRange,
 } from '../../../src/intervals/fetch-week-data.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
 import type { WellnessData, ActivityData, EventData } from '../../../src/types/intervals-types.js';
 import { IntervalsApiError } from '../../../src/clients/api-error.js';
+import type { IntervalsApiClient } from '../../../src/clients/intervals-client.js';
 import * as fs from 'fs';
 import { join } from 'path';
 
@@ -628,6 +631,310 @@ describe('fetch-week-data', () => {
       await vi.advanceTimersByTimeAsync(500);
       await promise;
       expect(resolved).toBe(true);
+    });
+  });
+
+  describe('fetchSingleWeek', () => {
+    let mockClient: IntervalsApiClient;
+
+    beforeEach(() => {
+      mockClient = {
+        getWeekData: vi.fn(),
+        getEvents: vi.fn(),
+      } as unknown as IntervalsApiClient;
+
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(false);
+    });
+
+    it('fetches and saves week data successfully', async () => {
+      const wellnessData: WellnessData[] = [
+        { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
+      ];
+      const activitiesData: ActivityData[] = [
+        { id: 101, start_date_local: '2025-01-06' } as ActivityData,
+      ];
+      const eventsData: EventData[] = [{ id: 201, start_date_local: '2025-01-06' } as EventData];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const result = await fetchSingleWeek(mockClient, '2025-01-06', {});
+
+      expect(result).toEqual({ wellness: 1, activities: 1, events: 1 });
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledWith('2025-01-06');
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getEvents).toHaveBeenCalled();
+      expect(fs.writeFileSync).toHaveBeenCalledTimes(3); // wellness, activities, events
+    });
+
+    it('skips fetching when data already exists and skipExisting is true', async () => {
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+
+      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, true);
+
+      expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).not.toHaveBeenCalled();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getEvents).not.toHaveBeenCalled();
+    });
+
+    it('fetches data when force option is true even if files exist', async () => {
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+
+      const wellnessData: WellnessData[] = [
+        { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
+      ];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const result = await fetchSingleWeek(mockClient, '2025-01-06', { force: true }, true);
+
+      expect(result).toEqual({ wellness: 1, activities: 0, events: 0 });
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalled();
+    });
+
+    it('does not skip when skipExisting is false', async () => {
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, false);
+
+      expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalled();
+    });
+
+    it('uses custom output directory when provided', async () => {
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      await fetchSingleWeek(mockClient, '2025-01-06', { output: 'custom/dir' });
+
+      // Check that mkdirSync was called with custom directory (path separators may vary by OS)
+      expect(fs.mkdirSync).toHaveBeenCalled();
+      const firstCall = (fs.mkdirSync as ReturnType<typeof vi.fn>).mock.calls[0];
+      expect(firstCall[0]).toMatch(/custom[/\\]dir/);
+      expect(firstCall[1]).toEqual({ recursive: true });
+    });
+
+    it('returns correct counts for multiple records', async () => {
+      const wellnessData: WellnessData[] = [
+        { id: 1, icu_athlete_id: 'test', date: '2025-01-06' } as WellnessData,
+        { id: 2, icu_athlete_id: 'test', date: '2025-01-07' } as WellnessData,
+      ];
+      const activitiesData: ActivityData[] = [
+        { id: 101, start_date_local: '2025-01-06' } as ActivityData,
+        { id: 102, start_date_local: '2025-01-07' } as ActivityData,
+        { id: 103, start_date_local: '2025-01-08' } as ActivityData,
+      ];
+      const eventsData: EventData[] = [{ id: 201, start_date_local: '2025-01-06' } as EventData];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const result = await fetchSingleWeek(mockClient, '2025-01-06', {});
+
+      expect(result).toEqual({ wellness: 2, activities: 3, events: 1 });
+    });
+  });
+
+  describe('fetchDateRange', () => {
+    let mockClient: IntervalsApiClient;
+    let consoleSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      mockClient = {
+        getWeekData: vi.fn(),
+        getEvents: vi.fn(),
+      } as unknown as IntervalsApiClient;
+
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(false);
+
+      // Spy on console methods to suppress output during tests
+      consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    });
+
+    afterEach(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      consoleSpy.mockRestore();
+    });
+
+    it('fetches data for a single week range', async () => {
+      const wellnessData: WellnessData[] = [{ id: 1 } as WellnessData];
+      const activitiesData: ActivityData[] = [{ id: 101 } as ActivityData];
+      const eventsData: EventData[] = [{ id: 201 } as EventData];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const fromDate = new Date('2025-01-06'); // Monday
+      const toDate = new Date('2025-01-12'); // Sunday
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getEvents).toHaveBeenCalledTimes(1);
+    });
+
+    it('fetches data for multiple weeks', async () => {
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const fromDate = new Date('2025-01-06'); // Monday week 1
+      const toDate = new Date('2025-01-19'); // Sunday week 2
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(2);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getEvents).toHaveBeenCalledTimes(2);
+    });
+
+    it('calculates correct Monday for non-Monday start dates', async () => {
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const fromDate = new Date('2025-01-08'); // Wednesday
+      const toDate = new Date('2025-01-10'); // Friday (same week)
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      // Should fetch only one week (2025-01-06 Monday)
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledWith('2025-01-06');
+    });
+
+    it('continues fetching after error in one week', async () => {
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      // Mock first week to fail all retry attempts, second week to succeed
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>)
+        .mockRejectedValueOnce(new Error('API error'))
+        .mockRejectedValueOnce(new Error('API error'))
+        .mockRejectedValueOnce(new Error('API error'))
+        .mockResolvedValue({
+          wellness: wellnessData,
+          activities: activitiesData,
+        });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const fromDate = new Date('2025-01-06');
+      const toDate = new Date('2025-01-19'); // 2 weeks
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      // withRetry attempts 3 times for week 1 (all fail), then 1 time for week 2 (succeeds) = 4 total
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(4);
+    });
+
+    it('handles IntervalsApiError gracefully', async () => {
+      const apiError = new IntervalsApiError('Internal Server Error', 500);
+
+      // Mock to reject 3 times (withRetry will exhaust retries and throw)
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>)
+        .mockRejectedValueOnce(apiError)
+        .mockRejectedValueOnce(apiError)
+        .mockRejectedValueOnce(apiError);
+
+      const fromDate = new Date('2025-01-06');
+      const toDate = new Date('2025-01-06');
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      expect(console.error).toHaveBeenCalled();
+    });
+
+    it('skips weeks where data already exists', async () => {
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+
+      const fromDate = new Date('2025-01-06');
+      const toDate = new Date('2025-01-12');
+
+      await fetchDateRange(mockClient, fromDate, toDate, {});
+
+      // Should skip because files exist
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).not.toHaveBeenCalled();
+    });
+
+    it('respects force option to refetch existing data', async () => {
+      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+
+      const wellnessData: WellnessData[] = [];
+      const activitiesData: ActivityData[] = [];
+      const eventsData: EventData[] = [];
+
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
+        wellness: wellnessData,
+        activities: activitiesData,
+      });
+      (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
+
+      const fromDate = new Date('2025-01-06');
+      const toDate = new Date('2025-01-12');
+
+      await fetchDateRange(mockClient, fromDate, toDate, { force: true });
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalled();
     });
   });
 });

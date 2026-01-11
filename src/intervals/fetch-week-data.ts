@@ -488,5 +488,7 @@ export {
   dataFilesExist,
   withRetry,
   rateLimitDelay,
+  fetchSingleWeek,
+  fetchDateRange,
 };
 export { calculateMondayFromOptions } from '../utils/cli-helpers.js';

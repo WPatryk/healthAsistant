@@ -4,7 +4,7 @@
  * Tests weekly analysis including trend calculation, comparison data extraction,
  * and multi-week comparison functionality.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import type {
@@ -43,6 +43,7 @@ type GetTrendIndicatorFn = (current: number | null, previous: number | null) => 
 type ExtractComparisonDataFn = (analysis: WeeklyAnalysis) => WeeklyComparisonData;
 type LoadWeeklyAnalysisFn = (mondayStr: string, dataDir: string) => WeeklyAnalysis | null;
 type GenerateComparisonReportFn = (weeks: WeeklyComparisonData[]) => string;
+type RunComparisonFn = (numWeeks: number, endMonday: Date, dataDir: string) => void;
 
 // Create test fixtures
 function createMockWellnessSummary(overrides: Partial<WellnessSummary> = {}): WellnessSummary {
@@ -113,6 +114,7 @@ function createMockRecoveryAnalysis(overrides: Partial<RecoveryAnalysis> = {}): 
 }
 
 function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): WeeklyAnalysis {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const recovery = createMockRecoveryAnalysis();
   return {
     source: 'intervals.icu',
@@ -124,6 +126,7 @@ function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): Week
     training_summary: createMockTrainingSummary(),
     daily_wellness: [],
     activities: [],
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     recovery_analysis: recovery,
     plan_comparison: null,
     tags: ['week-2025-01-06'],
@@ -136,6 +139,7 @@ let extractComparisonData: ExtractComparisonDataFn;
 let getTrendIndicator: GetTrendIndicatorFn;
 let loadWeeklyAnalysis: LoadWeeklyAnalysisFn;
 let generateComparisonReport: GenerateComparisonReportFn;
+let runComparison: RunComparisonFn;
 
 beforeEach(async () => {
   // Clear all mocks
@@ -147,12 +151,14 @@ beforeEach(async () => {
     getTrendIndicator: GetTrendIndicatorFn;
     loadWeeklyAnalysis: LoadWeeklyAnalysisFn;
     generateComparisonReport: GenerateComparisonReportFn;
+    runComparison: RunComparisonFn;
   };
 
   extractComparisonData = module.extractComparisonData;
   getTrendIndicator = module.getTrendIndicator;
   loadWeeklyAnalysis = module.loadWeeklyAnalysis;
   generateComparisonReport = module.generateComparisonReport;
+  runComparison = module.runComparison;
 });
 
 describe('analyze-week', () => {
@@ -201,6 +207,7 @@ describe('analyze-week', () => {
 
   describe('extractComparisonData', () => {
     it('extracts all comparison data from weekly analysis', () => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const recoveryAnalysis = createMockRecoveryAnalysis({
         overall_status: 'recovered',
       });
@@ -221,6 +228,7 @@ describe('analyze-week', () => {
           atl: 45,
           tsb: 5,
         }),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         recovery_analysis: recoveryAnalysis,
       });
 
@@ -532,6 +540,185 @@ describe('analyze-week', () => {
       generateComparisonReport(weeks);
       writtenContent = vi.mocked(writeFileSync).mock.calls[0][1] as string;
       expect(writtenContent).toContain('Overreaching');
+    });
+  });
+
+  describe('runComparison', () => {
+    let consoleLogSpy: ReturnType<typeof vi.spyOn>;
+    let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+    let processExitSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      // Spy on console methods
+      consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      // Mock process.exit to prevent test from exiting
+      processExitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
+        throw new Error('process.exit called');
+      }) as unknown as (code?: number) => never);
+
+      // Mock file system
+      vi.mocked(mkdirSync).mockReturnValue(undefined);
+      vi.mocked(writeFileSync).mockReturnValue(undefined);
+    });
+
+    afterEach(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      consoleLogSpy.mockRestore();
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      consoleErrorSpy.mockRestore();
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      processExitSpy.mockRestore();
+    });
+
+    it('successfully loads and compares multiple weeks', () => {
+      const endMonday = new Date('2025-01-13');
+      const dataDir = 'data/training/analysis';
+
+      // Mock two weeks of data
+      const week1 = createMockWeeklyAnalysis({
+        week_start_date: '2025-01-13',
+        week_end_date: '2025-01-19',
+        training_summary: createMockTrainingSummary({ ctl: 50, atl: 45, tsb: 5 }),
+      });
+      const week2 = createMockWeeklyAnalysis({
+        week_start_date: '2025-01-06',
+        week_end_date: '2025-01-12',
+        training_summary: createMockTrainingSummary({ ctl: 45, atl: 40, tsb: 5 }),
+      });
+
+      vi.mocked(existsSync)
+        .mockReturnValueOnce(true) // Week 2025-01-13
+        .mockReturnValueOnce(true); // Week 2025-01-06
+
+      vi.mocked(readFileSync)
+        .mockReturnValueOnce(JSON.stringify(week1))
+        .mockReturnValueOnce(JSON.stringify(week2));
+
+      runComparison(2, endMonday, dataDir);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('2-Week Comparison'));
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('✓ Loaded week: 2025-01-13')
+      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('✓ Loaded week: 2025-01-06')
+      );
+      expect(writeFileSync).toHaveBeenCalled();
+    });
+
+    it('handles missing weeks but continues if >= 2 weeks found', () => {
+      const endMonday = new Date('2025-01-13');
+      const dataDir = 'data/training/analysis';
+
+      const week1 = createMockWeeklyAnalysis({ week_start_date: '2025-01-13' });
+      const week2 = createMockWeeklyAnalysis({ week_start_date: '2025-01-06' });
+
+      // Mock: week1 exists, week2 doesn't exist, week3 exists
+      vi.mocked(existsSync)
+        .mockReturnValueOnce(true) // Week 2025-01-13
+        .mockReturnValueOnce(false) // Week 2025-01-06 missing
+        .mockReturnValueOnce(true); // Week 2024-12-30
+
+      vi.mocked(readFileSync)
+        .mockReturnValueOnce(JSON.stringify(week1))
+        .mockReturnValueOnce(JSON.stringify(week2));
+
+      runComparison(3, endMonday, dataDir);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('⚠️  Missing week: 2025-01-06')
+      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Missing weeks: 2025-01-06')
+      );
+      expect(writeFileSync).toHaveBeenCalled();
+    });
+
+    it('exits when no weekly analysis files found', () => {
+      const endMonday = new Date('2025-01-13');
+      const dataDir = 'data/training/analysis';
+
+      vi.mocked(existsSync).mockReturnValue(false);
+
+      expect(() => {
+        runComparison(2, endMonday, dataDir);
+      }).toThrow('process.exit called');
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('No weekly analysis files found')
+      );
+      expect(processExitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('exits when fewer than 2 weeks found', () => {
+      const endMonday = new Date('2025-01-13');
+      const dataDir = 'data/training/analysis';
+
+      const week1 = createMockWeeklyAnalysis();
+
+      vi.mocked(existsSync)
+        .mockReturnValueOnce(true) // Week 1 exists
+        .mockReturnValueOnce(false); // Week 2 doesn't exist
+
+      vi.mocked(readFileSync).mockReturnValueOnce(JSON.stringify(week1));
+
+      expect(() => {
+        runComparison(2, endMonday, dataDir);
+      }).toThrow('process.exit called');
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Need at least 2 weeks for comparison')
+      );
+      expect(processExitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('calculates correct Monday for each week in the range', () => {
+      const endMonday = new Date('2025-01-13'); // Monday
+      const dataDir = 'data/training/analysis';
+
+      const week1 = createMockWeeklyAnalysis({ week_start_date: '2025-01-13' });
+      const week2 = createMockWeeklyAnalysis({ week_start_date: '2025-01-06' });
+      const week3 = createMockWeeklyAnalysis({ week_start_date: '2024-12-30' });
+
+      vi.mocked(existsSync).mockReturnValue(true);
+      vi.mocked(readFileSync)
+        .mockReturnValueOnce(JSON.stringify(week1))
+        .mockReturnValueOnce(JSON.stringify(week2))
+        .mockReturnValueOnce(JSON.stringify(week3));
+
+      runComparison(3, endMonday, dataDir);
+
+      // Should load weeks in reverse chronological order
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('✓ Loaded week: 2025-01-13')
+      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('✓ Loaded week: 2025-01-06')
+      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('✓ Loaded week: 2024-12-30')
+      );
+    });
+
+    it('generates comparison report with correct filename', () => {
+      const endMonday = new Date('2025-01-13');
+      const dataDir = 'data/training/analysis';
+
+      const week1 = createMockWeeklyAnalysis({ week_start_date: '2025-01-13' });
+      const week2 = createMockWeeklyAnalysis({ week_start_date: '2025-01-06' });
+
+      vi.mocked(existsSync).mockReturnValue(true);
+      vi.mocked(readFileSync)
+        .mockReturnValueOnce(JSON.stringify(week1))
+        .mockReturnValueOnce(JSON.stringify(week2));
+
+      runComparison(2, endMonday, dataDir);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        expect.stringContaining('2025-01-13_comparison-2w.md')
+      );
     });
   });
 });
