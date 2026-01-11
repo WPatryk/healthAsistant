@@ -115,7 +115,6 @@ export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string
   const restingHR = sortedData.map((w) => w.restingHR);
   const sleepingHR = sortedData.map((w) => w.avgSleepingHR);
   const sleepSecs = sortedData.map((w) => w.sleepSecs);
-  const sleepQuality = sortedData.map((w) => w.sleepQuality);
   const sleepScore = sortedData.map((w) => w.sleepScore);
   const readiness = sortedData.map((w) => w.readiness);
   const soreness = sortedData.map((w) => w.soreness);
@@ -131,8 +130,9 @@ export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string
   const avgRestingHR = calculateAverage(restingHR);
   const avgSleepingHR = calculateAverage(sleepingHR);
   const avgSleepHours = calculateAverage(sleepSecs.map((s) => (s ? s / 3600 : null)));
-  const avgSleepQuality = calculateAverage(sleepQuality);
   const avgSleepScore = calculateAverage(sleepScore);
+  // Note: sleepQuality field removed - it's not a 0-10 quality scale but rather sleep stage indicator
+  // Use sleepScore (0-100 Garmin score) for sleep quality assessment instead
   const avgReadiness = calculateAverage(readiness);
   const avgSoreness = calculateAverage(soreness);
   const avgFatigue = calculateAverage(fatigue);
@@ -171,7 +171,6 @@ export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string
     avg_sleeping_hr: Math.round(avgSleepingHR * 10) / 10,
     resting_hr_trend: restingHRTrend,
     avg_sleep_hours: Math.round(avgSleepHours * 10) / 10,
-    avg_sleep_quality: Math.round(avgSleepQuality * 10) / 10,
     avg_sleep_score: Math.round(avgSleepScore * 10) / 10,
     total_sleep_hours: Math.round(totalSleepHours * 10) / 10,
     avg_readiness: Math.round(avgReadiness * 10) / 10,

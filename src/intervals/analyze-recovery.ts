@@ -233,24 +233,23 @@ export function getGarminSleepTier(score: number): string {
 /**
  * Assess sleep status
  * Primary: Garmin Sleep Score (0-100) with Q-tier mapping
- * Fallback: Duration + Quality when score unavailable
+ * Fallback: Duration when score unavailable
  */
 function assessSleepStatus(wellnessSummary: WellnessSummary): 'good' | 'moderate' | 'poor' {
   const avgSleepScore = wellnessSummary.avg_sleep_score ?? 0;
 
   // Primary: Garmin Sleep Score (0-100)
+  // sleepScore is 0-100 Garmin scale (90+ = excellent, 80-89 = good, 70-79 = fair, <70 = poor)
   if (avgSleepScore >= 1) {
     if (avgSleepScore >= 80) return 'good'; // Q1/Q2
     if (avgSleepScore >= 60) return 'moderate'; // Q3/Q4
     return 'poor'; // Q5/Q6
   }
 
-  // Fallback: Duration + Quality (when score unavailable)
+  // Fallback: Duration-based when score unavailable
   const avgSleepHours = wellnessSummary.avg_sleep_hours ?? 0;
-  const avgSleepQuality = wellnessSummary.avg_sleep_quality ?? 0;
-
-  if (avgSleepHours >= 8 && avgSleepQuality > 7) return 'good';
-  if (avgSleepHours < 7 || avgSleepQuality < 5) return 'poor';
+  if (avgSleepHours >= 8) return 'good';
+  if (avgSleepHours < 7) return 'poor';
   return 'moderate';
 }
 
@@ -363,12 +362,12 @@ function checkConsecutivePoorSleep(wellnessData: WellnessData[]): number {
   for (const day of sorted) {
     const sleepScore = day.sleepScore ?? 0;
     const sleepHours = day.sleepSecs ? day.sleepSecs / 3600 : 0;
-    const sleepQuality = day.sleepQuality ?? 0;
 
-    // Primary: Score-based (Q5/Q6 = poor)
-    // Fallback: Duration/quality-based when score unavailable
-    const isPoorByScore = sleepScore >= 1 && sleepScore < 60;
-    const isPoorByDuration = sleepHours < 7 || sleepQuality < 5;
+    // Primary: Score-based (sleepScore is 0-100 Garmin scale)
+    // <60 = Q5/Q6 tier (poor), <70 = fair, 70-79 = good, 80-89 = very good, 90+ = excellent
+    // Fallback: Duration-based when score unavailable
+    const isPoorByScore = sleepScore >= 1 && sleepScore < 70;
+    const isPoorByDuration = sleepHours < 7;
     const isPoorSleep = isPoorByScore || (sleepScore < 1 && isPoorByDuration);
 
     if (isPoorSleep) {
@@ -520,7 +519,7 @@ function generateRecoveryInsights(
   const avgHRV = wellnessSummary.avg_hrv_rmssd ?? 0;
   const hrvTrend = wellnessSummary.hrv_trend;
   const avgSleep = wellnessSummary.avg_sleep_hours ?? 0;
-  const avgSleepQuality = wellnessSummary.avg_sleep_quality ?? 0;
+  const avgSleepScore = wellnessSummary.avg_sleep_score ?? 0;
   const totalLoad = trainingSummary.total_load_tss;
 
   // HRV insight
@@ -538,16 +537,13 @@ function generateRecoveryInsights(
         : 'HRV is low, indicating significant fatigue or stress.'
   }`;
 
-  // Sleep insight with Garmin Q-tier
-  const avgSleepScore = wellnessSummary.avg_sleep_score ?? 0;
+  // Sleep insight with Garmin score (0-100 scale)
   const sleepScoreText =
     avgSleepScore >= 1
       ? `Garmin Sleep Score: ${avgSleepScore.toFixed(0)} - ${getGarminSleepTier(avgSleepScore)}. `
       : '';
 
-  const sleepInsight = `${sleepScoreText}Sleep averaged ${avgSleep.toFixed(1)} hours/night with quality ${avgSleepQuality.toFixed(
-    1
-  )}/10. ${
+  const sleepInsight = `${sleepScoreText}Sleep averaged ${avgSleep.toFixed(1)} hours/night. ${
     sleepPerformanceCorrelation > 0.5
       ? 'Strong positive correlation with readiness - sleep quality directly impacts your performance'
       : sleepPerformanceCorrelation > 0.3
@@ -556,15 +552,17 @@ function generateRecoveryInsights(
   }. ${
     avgSleepScore >= 80
       ? 'Sleep quality is excellent for athletic recovery.'
-      : avgSleepScore >= 60
-        ? 'Sleep quality is fair, consider improving sleep hygiene.'
-        : avgSleepScore >= 1
-          ? 'Sleep quality is poor, prioritize recovery strategies.'
-          : avgSleep >= 8
-            ? 'Sleep duration is good for athletic recovery.'
-            : avgSleep >= 7
-              ? 'Sleep is adequate but could be improved for optimal recovery.'
-              : 'Sleep is insufficient for high training loads.'
+      : avgSleepScore >= 70
+        ? 'Sleep quality is good, maintain current sleep habits.'
+        : avgSleepScore >= 60
+          ? 'Sleep quality is fair, consider improving sleep hygiene.'
+          : avgSleepScore >= 1
+            ? 'Sleep quality is poor, prioritize recovery strategies.'
+            : avgSleep >= 8
+              ? 'Sleep duration is good for athletic recovery.'
+              : avgSleep >= 7
+                ? 'Sleep is adequate but could be improved for optimal recovery.'
+                : 'Sleep is insufficient for high training loads.'
   }`;
 
   // Load insight
