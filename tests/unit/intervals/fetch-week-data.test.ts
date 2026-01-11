@@ -9,9 +9,14 @@ import {
   calculateMondayFromOptions,
   saveWellnessData,
   saveActivitiesData,
+  saveEventsData,
+  dataFilesExist,
+  withRetry,
+  rateLimitDelay,
 } from '../../../src/intervals/fetch-week-data.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
-import type { WellnessData, ActivityData } from '../../../src/types/intervals-types.js';
+import type { WellnessData, ActivityData, EventData } from '../../../src/types/intervals-types.js';
+import { IntervalsApiError } from '../../../src/clients/api-error.js';
 import * as fs from 'fs';
 import { join } from 'path';
 
@@ -340,6 +345,289 @@ describe('fetch-week-data', () => {
       const result = calculateMondayFromOptions({ date: '2025-03-31' }); // Monday
 
       expect(formatDate(result)).toBe('2025-03-31'); // Same day
+    });
+  });
+
+  describe('saveEventsData', () => {
+    const mockEvents: EventData[] = [
+      {
+        id: 123,
+        athlete_id: 'test-athlete-123',
+        start_date_local: '2025-11-17',
+        category: 'WORKOUT',
+        name: 'Morning Run',
+      },
+      {
+        id: 124,
+        athlete_id: 'test-athlete-123',
+        start_date_local: '2025-11-18',
+        category: 'WORKOUT',
+        name: 'Bike Ride',
+      },
+    ];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2025-11-20T10:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should save events data to default directory', () => {
+      const mondayDate = '2025-11-17';
+      const filePath = saveEventsData(mockEvents, mondayDate);
+
+      expect(filePath).toBe(join('data', 'training', 'analysis', '2025-11-17_events.json'));
+      expect(fs.mkdirSync).toHaveBeenCalledWith(join('data', 'training', 'analysis'), {
+        recursive: true,
+      });
+      expect(fs.writeFileSync).toHaveBeenCalledWith(
+        join('data', 'training', 'analysis', '2025-11-17_events.json'),
+        expect.stringContaining('"week_start": "2025-11-17"'),
+        'utf-8'
+      );
+    });
+
+    it('should save events data to custom directory', () => {
+      const mondayDate = '2025-11-17';
+      const customDir = join('custom', 'events', 'dir');
+      const filePath = saveEventsData(mockEvents, mondayDate, customDir);
+
+      expect(filePath).toBe(join('custom', 'events', 'dir', '2025-11-17_events.json'));
+    });
+
+    it('should include metadata in saved file', () => {
+      const mondayDate = '2025-11-17';
+      saveEventsData(mockEvents, mondayDate);
+
+      const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
+      const savedData = JSON.parse(writeCall[1] as string) as Record<string, unknown>;
+
+      expect(savedData).toMatchObject({
+        fetched_at: '2025-11-20T10:00:00.000Z',
+        week_start: '2025-11-17',
+        count: 2,
+        events: mockEvents,
+      });
+    });
+
+    it('should handle empty events array', () => {
+      const mondayDate = '2025-11-17';
+      saveEventsData([], mondayDate);
+
+      const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
+      const savedData = JSON.parse(writeCall[1] as string) as { count: number; events: unknown[] };
+
+      expect(savedData.count).toBe(0);
+      expect(savedData.events).toEqual([]);
+    });
+  });
+
+  describe('dataFilesExist', () => {
+    it('returns true when all files exist', () => {
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+
+      const result = dataFilesExist('2025-11-17');
+
+      expect(result).toBe(true);
+      expect(fs.existsSync).toHaveBeenCalledTimes(3);
+    });
+
+    it('returns false when wellness file is missing', () => {
+      vi.mocked(fs.existsSync)
+        .mockReturnValueOnce(false) // wellness
+        .mockReturnValueOnce(true) // activities
+        .mockReturnValueOnce(true); // events
+
+      const result = dataFilesExist('2025-11-17');
+
+      expect(result).toBe(false);
+    });
+
+    it('returns false when activities file is missing', () => {
+      vi.mocked(fs.existsSync)
+        .mockReturnValueOnce(true) // wellness
+        .mockReturnValueOnce(false) // activities
+        .mockReturnValueOnce(true); // events
+
+      const result = dataFilesExist('2025-11-17');
+
+      expect(result).toBe(false);
+    });
+
+    it('returns false when events file is missing', () => {
+      vi.mocked(fs.existsSync)
+        .mockReturnValueOnce(true) // wellness
+        .mockReturnValueOnce(true) // activities
+        .mockReturnValueOnce(false); // events
+
+      const result = dataFilesExist('2025-11-17');
+
+      expect(result).toBe(false);
+    });
+
+    it('uses custom directory when provided', () => {
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      const customDir = 'custom/data';
+
+      dataFilesExist('2025-11-17', customDir);
+
+      // All 3 files should use the custom directory
+      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_wellness.json'));
+      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_activities.json'));
+      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_events.json'));
+    });
+  });
+
+  describe('withRetry', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('returns result on first successful attempt', async () => {
+      const mockFn = vi.fn().mockResolvedValue('success');
+
+      const result = await withRetry(mockFn, 3, 100);
+
+      expect(result).toBe('success');
+      expect(mockFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('retries on failure and succeeds on second attempt', async () => {
+      const mockFn = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('First failure'))
+        .mockResolvedValueOnce('success');
+
+      const promise = withRetry(mockFn, 3, 100);
+
+      await vi.advanceTimersByTimeAsync(100);
+
+      const result = await promise;
+
+      expect(result).toBe('success');
+      expect(mockFn).toHaveBeenCalledTimes(2);
+    });
+
+    it('throws error after max retries exhausted', async () => {
+      const error = new Error('Persistent failure');
+      const mockFn = vi.fn().mockRejectedValue(error);
+
+      // Attach catch handler immediately to avoid unhandled rejection
+      const promise = withRetry(mockFn, 3, 100).catch((err: Error) => err);
+
+      await vi.runAllTimersAsync();
+
+      const result = await promise;
+
+      expect(result).toBeInstanceOf(Error);
+      expect((result as Error).message).toBe('Persistent failure');
+      expect(mockFn).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not retry on client errors (4xx except 429)', async () => {
+      const error = new IntervalsApiError('Not Found', 404);
+      const mockFn = vi.fn().mockRejectedValue(error);
+
+      await expect(withRetry(mockFn, 3, 100)).rejects.toThrow('Not Found');
+      expect(mockFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('retries on rate limiting (429)', async () => {
+      const rateLimitError = new IntervalsApiError('Rate Limited', 429);
+      const mockFn = vi.fn().mockRejectedValueOnce(rateLimitError).mockResolvedValueOnce('success');
+
+      const promise = withRetry(mockFn, 3, 2000);
+
+      // Rate limit uses 60s delay
+      await vi.advanceTimersByTimeAsync(60000);
+
+      const result = await promise;
+
+      expect(result).toBe('success');
+      expect(mockFn).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries on server errors (5xx)', async () => {
+      const serverError = new IntervalsApiError('Internal Server Error', 500);
+      const mockFn = vi.fn().mockRejectedValueOnce(serverError).mockResolvedValueOnce('success');
+
+      const promise = withRetry(mockFn, 3, 1000);
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      const result = await promise;
+
+      expect(result).toBe('success');
+      expect(mockFn).toHaveBeenCalledTimes(2);
+    });
+
+    it('uses exponential backoff for retry delays', async () => {
+      const error = new Error('Retry me');
+      const mockFn = vi
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockRejectedValueOnce(error)
+        .mockResolvedValueOnce('success');
+
+      const delayMs = 1000;
+      const promise = withRetry(mockFn, 3, delayMs);
+
+      // First retry: delayMs * 1 = 1000ms
+      await vi.advanceTimersByTimeAsync(1000);
+      // Second retry: delayMs * 2 = 2000ms
+      await vi.advanceTimersByTimeAsync(2000);
+
+      const result = await promise;
+
+      expect(result).toBe('success');
+      expect(mockFn).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('rateLimitDelay', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('delays for default 500ms', async () => {
+      const promise = rateLimitDelay();
+
+      await vi.advanceTimersByTimeAsync(500);
+
+      await expect(promise).resolves.toBeUndefined();
+    });
+
+    it('delays for custom duration', async () => {
+      const promise = rateLimitDelay(2000);
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      await expect(promise).resolves.toBeUndefined();
+    });
+
+    it('does not resolve before delay completes', async () => {
+      let resolved = false;
+      const promise = rateLimitDelay(1000).then(() => {
+        resolved = true;
+      });
+
+      await vi.advanceTimersByTimeAsync(500);
+      expect(resolved).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(500);
+      await promise;
+      expect(resolved).toBe(true);
     });
   });
 });
