@@ -242,7 +242,8 @@ export class WorkoutMatcher {
     planned: EventData,
     actual: ActivityData
   ): { score: number; deviation?: WorkoutDeviation } {
-    const plannedType = this.normalizeType(planned.category || '');
+    // Use type field (e.g., "Ride", "Run") if available, fallback to category (e.g., "WORKOUT")
+    const plannedType = this.normalizeType(planned.type || planned.category || '');
     const actualType = this.normalizeType(actual.type || '');
 
     if (plannedType === actualType) {
