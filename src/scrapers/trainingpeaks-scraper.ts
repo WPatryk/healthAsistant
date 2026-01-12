@@ -220,7 +220,7 @@ async function scrapeTrainingPeaks(
           if (workoutData) {
             const workout = convertToWorkout(dayName, dateStr, workoutData);
             workouts.push(workout);
-            console.log(`    Found: ${workoutData.title}`);
+            console.log(`    Found: ${workout.discipline || 'Other'} - ${workoutData.title}`);
           }
         }
       }
