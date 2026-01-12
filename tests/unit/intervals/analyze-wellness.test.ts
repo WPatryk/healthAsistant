@@ -234,18 +234,6 @@ describe('analyze-wellness', () => {
         expect(result.total_sleep_hours).toBe(15); // 8 + 7
       });
 
-      it('should calculate average sleep quality', () => {
-        const wellnessData = createWeekData('2025-01-06', [
-          { sleepQuality: 8 },
-          { sleepQuality: 7 },
-          { sleepQuality: 9 },
-        ]);
-
-        const result = analyzeWellness(wellnessData, '2025-01-06');
-
-        expect(result.avg_sleep_quality).toBe(8);
-      });
-
       it('should calculate average sleep score', () => {
         const wellnessData = createWeekData('2025-01-06', [
           { sleepScore: 80 },

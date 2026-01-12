@@ -40,40 +40,52 @@ interface WeekData {
  */
 function inferDiscipline(title: string, description: string): string {
   const content = `${title} ${description}`.toLowerCase();
+  const titleLower = title.toLowerCase();
 
-  // Cycling indicators
-  if (
-    content.includes('bike') ||
-    content.includes('cycling') ||
-    content.includes('watts') ||
-    content.includes(' w ') ||
-    content.includes('180w') ||
-    content.includes('over-unders') ||
-    content.includes('indoor cycling')
-  ) {
-    return 'Bike';
-  }
-
-  // Swimming indicators
+  // Swimming indicators - CHECK FIRST (most specific)
+  // Check for swimming-specific patterns
   if (
     content.includes('swim') ||
     content.includes('lap swimming') ||
-    content.includes('pływanie') || // Polish
+    content.includes('pool') ||
+    content.includes('pływa') || // Polish: swim/swimming (catches pływanie, pływa, etc.)
     content.includes('kraulem') || // Polish: freestyle
-    (content.includes('100m') && content.includes('p.')) // Polish swim notation
+    content.includes('grzbietem') || // Polish: backstroke
+    content.includes('motylem') || // Polish: butterfly
+    content.includes('żabka') || // Polish: breaststroke
+    titleLower.includes('nn') || // Swimming notation: Normal/Natural
+    titleLower.includes('rr') || // Swimming notation: Reverse/Recovery
+    (content.match(/\d+x\d+m?/) && content.includes('kr')) || // Pattern: 16x100m kr (swimming intervals)
+    (content.includes('100m') && content.includes('p.')) // Polish swim notation with pause
   ) {
     return 'Swim';
   }
 
-  // Running indicators
+  // Cycling indicators - CHECK SECOND (before generic 'w' for watts)
   if (
-    content.includes('run') ||
+    content.includes('bike') ||
+    content.includes('cycling') ||
+    content.includes('rower') || // Polish: bike
+    content.includes('watts') ||
+    content.match(/\d+w\b/) || // Pattern: 180w (with word boundary to avoid false matches)
+    content.includes('over-unders') ||
+    content.includes('indoor cycling') ||
+    content.includes('zwift') ||
+    content.includes('trainer')
+  ) {
+    return 'Bike';
+  }
+
+  // Running indicators - CHECK THIRD (more generic terms)
+  if (
     content.includes('running') ||
     content.includes('bieganie') || // Polish: running
+    content.includes('bieg') || // Polish: run
+    titleLower.includes('run') || // Only check title for 'run' to avoid matching 'trunk' in descriptions
     content.includes('las bielański') || // Polish: specific running location
     content.includes('spokojnie') || // Polish: easy/calm (typically easy runs)
-    content.includes('tempo') ||
-    content.includes('skip')
+    content.includes('jogging') ||
+    (content.includes('tempo') && !content.includes('swim')) // tempo run (but not swim tempo)
   ) {
     return 'Run';
   }
@@ -81,9 +93,12 @@ function inferDiscipline(title: string, description: string): string {
   // Strength/Gym indicators
   if (
     content.includes('siłownia') || // Polish: gym
+    content.includes('siła') || // Polish: strength
     content.includes('strength') ||
     content.includes('weight training') ||
-    content.includes('gym')
+    content.includes('weights') ||
+    content.includes('gym') ||
+    content.includes('lifting')
   ) {
     return 'Strength';
   }
@@ -205,7 +220,7 @@ async function scrapeTrainingPeaks(
           if (workoutData) {
             const workout = convertToWorkout(dayName, dateStr, workoutData);
             workouts.push(workout);
-            console.log(`    Found: ${workoutData.title}`);
+            console.log(`    Found: ${workout.discipline || 'Other'} - ${workoutData.title}`);
           }
         }
       }

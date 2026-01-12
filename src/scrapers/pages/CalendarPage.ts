@@ -182,8 +182,9 @@ export class CalendarPage {
         workoutElement.locator('.userPreferredFields .tssPlanned')
       );
 
-      // Discipline: Extract from title (or could be from class names)
-      const discipline = title;
+      // Discipline: Extract from CSS classes on workout element
+      // TrainingPeaks uses classes like: "activity workout bike", "activity workout run", etc.
+      const discipline = await this.extractDisciplineFromClasses(workoutElement);
 
       return {
         title: title || 'Untitled Workout',
@@ -200,6 +201,49 @@ export class CalendarPage {
     } catch (error) {
       console.error('  Error extracting workout data:', error);
       return null;
+    }
+  }
+
+  /**
+   * Extract sport discipline from workout element CSS classes
+   * TrainingPeaks adds sport-specific classes like: bike, run, swim, strength, etc.
+   *
+   * Example: <div class="activity workout bike ..."> → "Bike"
+   */
+  private async extractDisciplineFromClasses(workoutElement: Locator): Promise<string | undefined> {
+    try {
+      const classAttr = await workoutElement.getAttribute('class', { timeout: 2000 });
+      if (!classAttr) return undefined;
+
+      const classes = classAttr.toLowerCase().split(/\s+/);
+
+      // Map TrainingPeaks CSS classes to sport names
+      // Common patterns: bike, run, swim, strength, other
+      const disciplineMap: Record<string, string> = {
+        bike: 'Bike',
+        cycling: 'Bike',
+        ride: 'Bike',
+        run: 'Run',
+        running: 'Run',
+        swim: 'Swim',
+        swimming: 'Swim',
+        strength: 'Strength',
+        weights: 'Strength',
+        gym: 'Strength',
+        other: 'Other',
+        default: 'Other',
+      };
+
+      // Find first matching sport class
+      for (const cls of classes) {
+        if (disciplineMap[cls]) {
+          return disciplineMap[cls];
+        }
+      }
+
+      return undefined;
+    } catch {
+      return undefined;
     }
   }
 

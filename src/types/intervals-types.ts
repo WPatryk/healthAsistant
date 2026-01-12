@@ -334,7 +334,6 @@ export interface WellnessSummary {
 
   // Sleep
   avg_sleep_hours?: number;
-  avg_sleep_quality?: number;
   avg_sleep_score?: number;
   total_sleep_hours?: number;
 
