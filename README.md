@@ -148,11 +148,11 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 - **dotenv** - Environment variable management
 
 ### Testing & Quality
-- **Vitest** - Fast unit testing with 604 passing tests (17 test files)
+- **Vitest** - Fast unit testing with 605 passing tests (17 test files)
 - **ESLint** - Code linting with TypeScript rules
 - **Prettier** - Code formatting
 - **Husky** - Git hooks for code quality
-- **63.15% Test Coverage** - Comprehensive coverage of core modules (77.51% functions)
+- **63.15% Test Coverage** - Comprehensive coverage of core modules (77.51% function coverage)
 
 ### Integrations
 - **Playwright** - Web scraping automation
