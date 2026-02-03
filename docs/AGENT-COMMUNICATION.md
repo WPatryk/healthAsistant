@@ -4,7 +4,7 @@ This document explains how agents work together in your health management system
 
 ## Overview
 
-Your 6 specialized agents coordinate through a shared context system to provide integrated, safe, and effective health management.
+Your 7 specialized agents coordinate through a shared context system to provide integrated, safe, and effective health management.
 
 ## The Shared Context System
 
@@ -468,4 +468,4 @@ Result: Immediate coordinated response, user safe, training adapted.
 
 ---
 
-This communication system enables your 6 agents to work as an integrated team, providing coordinated, safe, and effective health management.
+This communication system enables your 7 agents to work as an integrated team, providing coordinated, safe, and effective health management.
