@@ -22,7 +22,10 @@ import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals
 import { IntervalsApiError } from '../clients/api-error.js';
 import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
+import { createLogger } from '../utils/logger.js';
 import type { WellnessData, ActivityData, EventData } from '../types/intervals-types.js';
+
+const log = createLogger({ module: 'fetch-week-data' });
 
 /**
  * CLI Options (extends shared BaseWeekOptions)
@@ -192,6 +195,12 @@ async function withRetry<T>(
             ? 60000 // Wait 1 minute for rate limit
             : delayMs * attempt; // Exponential backoff
 
+        log.warn('API request failed, retrying', {
+          attempt,
+          maxRetries,
+          waitMs: waitTime,
+          error: error instanceof Error ? error.message : String(error),
+        });
         console.log(`  ⚠️  Attempt ${attempt} failed. Retrying in ${waitTime / 1000}s...`);
         console.log(`  Error: ${error instanceof Error ? error.message : String(error)}`);
 

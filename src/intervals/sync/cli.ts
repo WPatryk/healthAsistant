@@ -19,7 +19,9 @@ import { IntervalsApiError } from '../../clients/api-error.js';
 import { syncWeek } from './sync-week.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../../utils/cli-helpers.js';
 import { formatDate } from '../../utils/date-helpers.js';
-import { logger } from '../../utils/logger.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger({ module: 'sync-cli' });
 
 /**
  * CLI Options for sync command
@@ -68,7 +70,7 @@ function parseCliArgs(): SyncCliOptions {
     return values as SyncCliOptions;
   } catch (error) {
     if (error instanceof Error) {
-      logger.error(`Error parsing arguments: ${error.message}`);
+      log.error(`Error parsing arguments: ${error.message}`);
     }
     showHelp();
     process.exit(1);
@@ -135,15 +137,15 @@ async function main(): Promise<void> {
     const mondayDate = calculateMondayFromOptions(options);
     const monday = formatDate(mondayDate);
 
-    logger.info('═'.repeat(60));
-    logger.info('TrainingPeaks to intervals.icu Sync');
-    logger.info('═'.repeat(60));
-    logger.info(`Week: ${monday}`);
-    logger.info(`Dry Run: ${options['dry-run'] ? 'Yes' : 'No'}`);
+    log.info('═'.repeat(60));
+    log.info('TrainingPeaks to intervals.icu Sync');
+    log.info('═'.repeat(60));
+    log.info(`Week: ${monday}`);
+    log.info(`Dry Run: ${options['dry-run'] ? 'Yes' : 'No'}`);
     if (options.file) {
-      logger.info(`File: ${options.file}`);
+      log.info(`File: ${options.file}`);
     }
-    logger.info('═'.repeat(60) + '\n');
+    log.info('═'.repeat(60) + '\n');
 
     // Create intervals.icu client
     const client = await createClientFromConfig();
@@ -158,25 +160,25 @@ async function main(): Promise<void> {
 
     // Exit with error code if there were failures
     if (result.failed.length > 0) {
-      logger.error(`\nSync completed with ${result.failed.length} failures`);
+      log.error(`\nSync completed with ${result.failed.length} failures`);
       process.exit(1);
     }
 
-    logger.info('\n✓ Sync completed successfully!');
+    log.info('\n✓ Sync completed successfully!');
     process.exit(0);
   } catch (error) {
     if (error instanceof IntervalsApiError) {
-      logger.error(`\nintervals.icu API Error:`);
-      logger.error(`  Status: ${error.status}`);
-      logger.error(`  Message: ${error.message}`);
+      log.error(`\nintervals.icu API Error:`);
+      log.error(`  Status: ${error.status}`);
+      log.error(`  Message: ${error.message}`);
 
       if (error.isUnauthorized()) {
-        logger.error(`\nPlease check your intervals.icu credentials in config/intervals.json`);
+        log.error(`\nPlease check your intervals.icu credentials in config/intervals.json`);
       }
     } else if (error instanceof Error) {
-      logger.error(`\nSync failed: ${error.message}`);
+      log.error(`\nSync failed: ${error.message}`);
     } else {
-      logger.error(`\nUnexpected error:`, error);
+      log.error('Unexpected error', { error: String(error) });
     }
 
     process.exit(1);
