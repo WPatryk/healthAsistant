@@ -4,7 +4,7 @@ A comprehensive health management system with specialized AI agents for triathlo
 
 ## Overview
 
-This system provides you with 7 specialized health agents that work together to help you manage:
+This system provides you with **7 specialized health agents** that work together to help you manage:
 
 - **Health & Medical**: ACL injury recovery, medical exams, health tracking
 - **Triathlon Training**: Swim, bike, run programming and periodization
@@ -535,6 +535,37 @@ All insights are saved locally in `data/training/analysis/` (gitignored for priv
 
 ---
 
+## Nutrition Tracking (Fitatu Integration)
+
+The system supports importing nutrition data from Fitatu CSV exports for comprehensive meal tracking.
+
+### Quick Start
+
+```bash
+# Export your data from Fitatu app as CSV
+# Then import it:
+npm run fitatu:import -- --file /path/to/fitatu-export.csv
+```
+
+### What Gets Imported
+
+- **Meal entries** with full macro breakdown (calories, protein, carbs, fat, fiber)
+- **Daily summaries** aggregated by date
+- **Weekly nutrition** organized by week (Monday-Sunday)
+- **Zod-validated data** ensuring data integrity
+
+### Data Storage
+
+Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_weekly-nutrition.json` where the date is the Monday of each week.
+
+### Integration with Agents
+
+- **Nutritionist** reads imported data to assess actual vs. planned intake
+- **Training Analyst** can correlate nutrition with training load (Iteration 2)
+- **Cook** can suggest recipes based on macro gaps
+
+---
+
 ## System Architecture
 
 ```
@@ -549,9 +580,18 @@ All insights are saved locally in `data/training/analysis/` (gitignored for priv
 
 data/
 ├── health/               # Medical exams, injury tracking
-├── nutrition/            # Meal plans and recipes
+├── nutrition/
+│   ├── plans/            # Meal plans from Nutritionist
+│   └── logs/             # Imported Fitatu data
 ├── training/             # Workout plans and logs
 └── shared/               # Cross-agent memory
+
+src/
+├── clients/              # API clients (intervals.icu)
+├── intervals/            # Data fetching & analysis
+├── nutrition/            # Fitatu parser & repository
+├── scrapers/             # TrainingPeaks scraper
+└── utils/                # Shared utilities
 
 templates/                # JSON templates for data entry
 scripts/                  # Utility scripts (backup, etc.)

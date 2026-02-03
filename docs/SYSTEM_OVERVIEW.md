@@ -39,6 +39,8 @@ Run these in your terminal to manage data and the system.
 | **Scrape TrainingPeaks** | `npm run scrape`            | Downloads upcoming workouts      | `npm run scrape 2025-12-22`                    |
 | **Fetch Intervals.icu**  | `npm run intervals:fetch`   | Downloads completed workout data | `npm run intervals:fetch -- --date 2025-11-18` |
 | **Analyze Data**         | `npm run intervals:analyze` | Generates weekly analysis        | `npm run intervals:analyze -- --week last`     |
+| **Import & Sync**        | `npm run tp:import-and-sync`| Scrape TP + sync to intervals    | `npm run tp:import-and-sync -- --week current` |
+| **Import Fitatu**        | `npm run fitatu:import`     | Import Fitatu CSV nutrition data | `npm run fitatu:import -- --file export.csv`   |
 | **Test System**          | `npm test`                  | Run functionality tests (Vitest) | `npm test`                                     |
 | **Lint & Format**        | `npm run lint` / `format`   | Ensure code quality              | `npm run lint`                                 |
 
@@ -48,7 +50,8 @@ All data is stored locally in the `data/` directory.
 
 - **Training Plans**: `data/training/plans/`
 - **Health/Medical**: `data/health/`
-- **Nutrition**: `data/nutrition/`
+- **Nutrition Plans**: `data/nutrition/plans/`
+- **Nutrition Logs**: `data/nutrition/logs/` (Fitatu imports)
 - **Agent Memory**: `data/shared/agent-memory.json` (Long-term memory)
 
 ## 📚 Documentation & Setup

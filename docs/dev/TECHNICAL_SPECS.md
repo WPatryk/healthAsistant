@@ -1,0 +1,611 @@
+# Technical Specifications
+
+**Date**: January 26, 2026
+**Version**: 1.0
+
+---
+
+## 1. Logging Infrastructure
+
+### 1.1 Logger Configuration
+
+**File**: `src/utils/logger.ts`
+
+```typescript
+import winston from 'winston';
+import 'winston-daily-rotate-file';
+
+interface LoggerOptions {
+  module: string;
+  level?: 'debug' | 'info' | 'warn' | 'error';
+}
+
+export function createLogger(options: LoggerOptions): winston.Logger {
+  const { module, level = 'info' } = options;
+
+  return winston.createLogger({
+    level,
+    format: winston.format.combine(
+      winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+      winston.format.printf(({ timestamp, level, message, ...meta }) => {
+        const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : '';
+        return `${timestamp} [${module}] ${level.toUpperCase()}: ${message} ${metaStr}`;
+      })
+    ),
+    transports: [
+      new winston.transports.DailyRotateFile({
+        filename: 'logs/app-%DATE%.log',
+        datePattern: 'YYYY-MM-DD',
+        maxFiles: '7d',
+        maxSize: '10m',
+      }),
+      new winston.transports.Console({
+        format: winston.format.combine(
+          winston.format.colorize(),
+          winston.format.simple()
+        ),
+        silent: process.env.NODE_ENV === 'test',
+      }),
+    ],
+  });
+}
+```
+
+### 1.2 Usage Pattern
+
+```typescript
+// In each module
+import { createLogger } from '../utils/logger';
+
+const log = createLogger({ module: 'intervals-client' });
+
+// Usage
+log.info('Fetching wellness data', { date: '2026-01-26', athleteId: 'i12345' });
+log.warn('Rate limit approaching', { remaining: 10 });
+log.error('API request failed', { status: 500, endpoint: '/wellness' });
+```
+
+### 1.3 Log Levels
+
+| Level | Use Case |
+|-------|----------|
+| `debug` | Detailed troubleshooting (API payloads, parsing steps) |
+| `info` | Normal operations (started, completed, counts) |
+| `warn` | Recoverable issues (retry, fallback used) |
+| `error` | Failures requiring attention |
+
+---
+
+## 2. Fitatu Integration
+
+### 2.1 CSV Format Specification
+
+**Expected Fitatu Export Format** (Polish locale):
+
+```csv
+Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)
+26.01.2026;Śniadanie;Owsianka z bananem;450;15;65;12;8
+26.01.2026;Obiad;Kurczak z ryżem;650;45;55;18;3
+26.01.2026;Kolacja;Sałatka z łososiem;480;35;15;28;5
+```
+
+**Columns**:
+| Polish | English | Type |
+|--------|---------|------|
+| Data | Date | DD.MM.YYYY |
+| Posiłek | Meal Type | string |
+| Nazwa | Name | string |
+| Kalorie | Calories | number |
+| Białko (g) | Protein | number |
+| Węglowodany (g) | Carbs | number |
+| Tłuszcz (g) | Fat | number |
+| Błonnik (g) | Fiber | number (optional) |
+
+### 2.2 Type Definitions
+
+**File**: `src/types/nutrition-types.ts`
+
+```typescript
+import { z } from 'zod';
+
+// Meal type enum
+export const MealTypeSchema = z.enum([
+  'breakfast',   // Śniadanie
+  'second_breakfast', // II Śniadanie
+  'lunch',       // Obiad
+  'snack',       // Przekąska
+  'dinner',      // Kolacja
+]);
+export type MealType = z.infer<typeof MealTypeSchema>;
+
+// Single meal entry
+export const MealEntrySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  mealType: MealTypeSchema,
+  name: z.string().min(1),
+  calories: z.number().min(0),
+  protein_g: z.number().min(0),
+  carbs_g: z.number().min(0),
+  fat_g: z.number().min(0),
+  fiber_g: z.number().min(0).optional(),
+});
+export type MealEntry = z.infer<typeof MealEntrySchema>;
+
+// Nutrition totals
+export const NutritionTotalsSchema = z.object({
+  calories: z.number(),
+  protein_g: z.number(),
+  carbs_g: z.number(),
+  fat_g: z.number(),
+  fiber_g: z.number().optional(),
+});
+export type NutritionTotals = z.infer<typeof NutritionTotalsSchema>;
+
+// Daily nutrition
+export const DailyNutritionSchema = z.object({
+  date: z.string(),
+  meals: z.array(MealEntrySchema),
+  totals: NutritionTotalsSchema,
+  mealCount: z.number(),
+});
+export type DailyNutrition = z.infer<typeof DailyNutritionSchema>;
+
+// Weekly nutrition
+export const WeeklyNutritionSchema = z.object({
+  weekStart: z.string(),
+  weekEnd: z.string(),
+  days: z.array(DailyNutritionSchema),
+  averages: NutritionTotalsSchema,
+  totalMeals: z.number(),
+});
+export type WeeklyNutrition = z.infer<typeof WeeklyNutritionSchema>;
+```
+
+### 2.3 Parser Implementation
+
+**File**: `src/nutrition/fitatu-parser.ts`
+
+```typescript
+import { parse } from 'csv-parse/sync';
+import { MealEntry, MealType } from '../types/nutrition-types';
+
+const POLISH_MEAL_MAP: Record<string, MealType> = {
+  'Śniadanie': 'breakfast',
+  'II Śniadanie': 'second_breakfast',
+  'Obiad': 'lunch',
+  'Przekąska': 'snack',
+  'Kolacja': 'dinner',
+};
+
+function parsePolishDate(dateStr: string): string {
+  // Convert DD.MM.YYYY to YYYY-MM-DD
+  const [day, month, year] = dateStr.split('.');
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
+
+export function parseFitatuCsv(content: string): MealEntry[] {
+  // Handle BOM
+  const cleanContent = content.replace(/^\uFEFF/, '');
+
+  const records = parse(cleanContent, {
+    delimiter: ';',
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+  });
+
+  return records.map((row: Record<string, string>) => ({
+    date: parsePolishDate(row['Data']),
+    mealType: POLISH_MEAL_MAP[row['Posiłek']] || 'snack',
+    name: row['Nazwa'],
+    calories: parseFloat(row['Kalorie']) || 0,
+    protein_g: parseFloat(row['Białko (g)']) || 0,
+    carbs_g: parseFloat(row['Węglowodany (g)']) || 0,
+    fat_g: parseFloat(row['Tłuszcz (g)']) || 0,
+    fiber_g: row['Błonnik (g)'] ? parseFloat(row['Błonnik (g)']) : undefined,
+  }));
+}
+```
+
+### 2.4 Data Storage
+
+**Location**: `data/nutrition/logs/YYYY-MM-DD_nutrition.json`
+
+```json
+{
+  "weekStart": "2026-01-20",
+  "weekEnd": "2026-01-26",
+  "importedAt": "2026-01-26T14:30:00Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-01-20",
+      "meals": [
+        {
+          "date": "2026-01-20",
+          "mealType": "breakfast",
+          "name": "Owsianka z bananem",
+          "calories": 450,
+          "protein_g": 15,
+          "carbs_g": 65,
+          "fat_g": 12,
+          "fiber_g": 8
+        }
+      ],
+      "totals": {
+        "calories": 2150,
+        "protein_g": 145,
+        "carbs_g": 220,
+        "fat_g": 75,
+        "fiber_g": 28
+      },
+      "mealCount": 4
+    }
+  ],
+  "averages": {
+    "calories": 2100,
+    "protein_g": 140,
+    "carbs_g": 215,
+    "fat_g": 72,
+    "fiber_g": 25
+  },
+  "totalMeals": 28
+}
+```
+
+---
+
+## 3. Nutrition Analysis
+
+### 3.1 Daily Analysis Output
+
+```typescript
+interface DailyNutritionAnalysis {
+  date: string;
+  totals: NutritionTotals;
+  macroRatios: {
+    protein: number; // percentage
+    carbs: number;
+    fat: number;
+  };
+  targets: NutritionTotals; // from user profile
+  variance: {
+    calories: number; // actual - target (can be negative)
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+  };
+  score: number; // 0-100
+  flags: string[]; // e.g., ['low_protein', 'high_fat']
+}
+```
+
+### 3.2 Weekly Analysis Output
+
+```typescript
+interface WeeklyNutritionAnalysis {
+  weekStart: string;
+  weekEnd: string;
+  dailyAnalyses: DailyNutritionAnalysis[];
+  weeklyAverages: NutritionTotals;
+  weeklyScore: number;
+  consistency: {
+    score: number; // 0-100 (how consistent across days)
+    bestDay: string;
+    worstDay: string;
+    variance: number; // standard deviation of daily calories
+  };
+  trends: {
+    vsLastWeek: {
+      calorieChange: number;
+      proteinChange: number;
+    };
+  };
+  recommendations: string[];
+}
+```
+
+### 3.3 Training Correlation Output
+
+```typescript
+interface TrainingNutritionCorrelation {
+  weekStart: string;
+  trainingLoad: {
+    totalTSS: number;
+    totalDuration: number;
+    estimatedCaloriesBurned: number;
+  };
+  nutritionIntake: {
+    totalCalories: number;
+    avgDailyCalories: number;
+  };
+  balance: {
+    netCalories: number; // intake - burned - BMR
+    status: 'deficit' | 'surplus' | 'maintenance';
+    percentage: number; // vs target
+  };
+  fuelingScore: number; // 0-100
+  dayByDay: Array<{
+    date: string;
+    trainingCalories: number;
+    intakeCalories: number;
+    balance: number;
+    isFueledProperly: boolean;
+  }>;
+  recommendations: string[];
+}
+```
+
+---
+
+## 4. Enhanced CLI (Ink)
+
+### 4.1 Component Structure
+
+```
+src/cli/
+├── index.tsx           # Entry point
+├── app.tsx             # Main application
+├── components/
+│   ├── MainMenu.tsx    # Interactive menu
+│   ├── Progress.tsx    # Progress bar
+│   ├── Spinner.tsx     # Loading spinner
+│   ├── StatusLine.tsx  # Status updates
+│   ├── Output.tsx      # Styled output
+│   ├── Table.tsx       # Data tables
+│   └── Box.tsx         # Section containers
+├── screens/
+│   ├── SyncScreen.tsx  # TrainingPeaks sync
+│   ├── ImportScreen.tsx # Fitatu import
+│   ├── AnalyzeScreen.tsx # Analysis view
+│   └── SettingsScreen.tsx # Settings
+└── hooks/
+    ├── useAsync.ts     # Async operation hook
+    └── useProgress.ts  # Progress tracking
+```
+
+### 4.2 Main Menu Options
+
+```typescript
+const MENU_OPTIONS = [
+  { label: 'Sync TrainingPeaks', value: 'sync-tp' },
+  { label: 'Import Fitatu CSV', value: 'import-fitatu' },
+  { label: 'Analyze Week', value: 'analyze' },
+  { label: 'View Reports', value: 'reports' },
+  { label: 'Settings', value: 'settings' },
+  { label: 'Exit', value: 'exit' },
+];
+```
+
+### 4.3 Progress Component API
+
+```typescript
+interface ProgressProps {
+  label: string;
+  current: number;
+  total: number;
+  showPercentage?: boolean;
+  showETA?: boolean;
+}
+
+// Usage
+<Progress
+  label="Scraping workouts"
+  current={3}
+  total={7}
+  showPercentage
+/>
+// Output: Scraping workouts [=====>    ] 43% (3/7)
+```
+
+---
+
+## 5. Web Dashboard API
+
+### 5.1 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/health` | Server health check |
+| GET | `/api/weeks` | List available weeks |
+| GET | `/api/training/week/:date` | Training data for week |
+| GET | `/api/nutrition/week/:date` | Nutrition data for week |
+| GET | `/api/wellness/week/:date` | Wellness data for week |
+| GET | `/api/analysis/week/:date` | Combined analysis |
+| POST | `/api/sync/trainingpeaks` | Trigger TP sync |
+| POST | `/api/import/fitatu` | Upload Fitatu CSV |
+| GET | `/api/jobs/:id` | Check job status |
+
+### 5.2 Response Formats
+
+**GET /api/training/week/:date**
+```json
+{
+  "weekStart": "2026-01-20",
+  "weekEnd": "2026-01-26",
+  "workouts": [...],
+  "summary": {
+    "totalDuration": 480,
+    "totalTSS": 320,
+    "byDiscipline": {
+      "Run": { "count": 3, "duration": 180 },
+      "Bike": { "count": 2, "duration": 240 },
+      "Swim": { "count": 1, "duration": 60 }
+    }
+  }
+}
+```
+
+**POST /api/sync/trainingpeaks**
+```json
+// Request
+{ "date": "2026-01-20" }
+
+// Response
+{
+  "jobId": "job_abc123",
+  "status": "running",
+  "startedAt": "2026-01-26T14:30:00Z"
+}
+```
+
+**GET /api/jobs/:id**
+```json
+{
+  "jobId": "job_abc123",
+  "status": "completed", // running | completed | failed
+  "startedAt": "2026-01-26T14:30:00Z",
+  "completedAt": "2026-01-26T14:32:00Z",
+  "result": {
+    "synced": 7,
+    "updated": 2,
+    "created": 5
+  }
+}
+```
+
+### 5.3 Error Responses
+
+```json
+{
+  "error": {
+    "code": "WEEK_NOT_FOUND",
+    "message": "No data found for week starting 2026-01-20",
+    "details": {}
+  }
+}
+```
+
+**Error Codes**:
+| Code | HTTP Status | Description |
+|------|-------------|-------------|
+| `WEEK_NOT_FOUND` | 404 | No data for requested week |
+| `INVALID_DATE` | 400 | Date format invalid |
+| `JOB_NOT_FOUND` | 404 | Job ID not found |
+| `SYNC_IN_PROGRESS` | 409 | Another sync already running |
+| `INTERNAL_ERROR` | 500 | Server error |
+
+---
+
+## 6. Dashboard Frontend
+
+### 6.1 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Framework | React 18 + TypeScript |
+| Build | Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router v6 |
+| Charts | Recharts |
+| HTTP | fetch / SWR for caching |
+
+### 6.2 Page Structure
+
+```
+dashboard/src/
+├── pages/
+│   ├── Home.tsx           # Week overview
+│   ├── Training.tsx       # Training details
+│   ├── Nutrition.tsx      # Nutrition details
+│   ├── Wellness.tsx       # Wellness details
+│   └── Settings.tsx       # App settings
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx
+│   │   ├── Sidebar.tsx
+│   │   └── MainLayout.tsx
+│   ├── charts/
+│   │   ├── TrainingLoadChart.tsx
+│   │   ├── MacroChart.tsx
+│   │   ├── WellnessChart.tsx
+│   │   └── ComparisonChart.tsx
+│   ├── cards/
+│   │   ├── SummaryCard.tsx
+│   │   ├── WorkoutCard.tsx
+│   │   └── MealCard.tsx
+│   └── common/
+│       ├── WeekSelector.tsx
+│       ├── LoadingState.tsx
+│       └── ErrorState.tsx
+├── hooks/
+│   ├── useWeekData.ts
+│   ├── useTraining.ts
+│   └── useNutrition.ts
+└── api/
+    └── client.ts
+```
+
+### 6.3 Color Scheme
+
+| Element | Color | Hex |
+|---------|-------|-----|
+| Primary | Blue | #3B82F6 |
+| Success | Green | #10B981 |
+| Warning | Yellow | #F59E0B |
+| Error | Red | #EF4444 |
+| Background | Gray | #F3F4F6 |
+| Card | White | #FFFFFF |
+
+### 6.4 Responsive Breakpoints
+
+| Breakpoint | Width | Layout |
+|------------|-------|--------|
+| Mobile | < 640px | Single column, bottom nav |
+| Tablet | 640-1024px | Collapsible sidebar |
+| Desktop | > 1024px | Full sidebar |
+
+---
+
+## 7. File Structure After Implementation
+
+```
+healthAssistant/
+├── src/
+│   ├── cli/                    # NEW: Ink CLI
+│   │   ├── index.tsx
+│   │   ├── app.tsx
+│   │   └── components/
+│   ├── nutrition/              # NEW: Nutrition module
+│   │   ├── fitatu-parser.ts
+│   │   ├── analyze-daily.ts
+│   │   ├── analyze-week.ts
+│   │   ├── training-correlation.ts
+│   │   ├── import-fitatu.ts
+│   │   ├── cli.ts
+│   │   └── index.ts
+│   ├── server/                 # NEW: Express server
+│   │   ├── index.ts
+│   │   ├── app.ts
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   └── services/
+│   ├── utils/
+│   │   ├── logger.ts           # NEW: Winston logger
+│   │   └── ...
+│   └── types/
+│       ├── nutrition-types.ts  # NEW: Nutrition types
+│       └── ...
+├── dashboard/                  # NEW: React dashboard
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.ts
+├── logs/                       # NEW: Log files
+│   └── app-YYYY-MM-DD.log
+├── tests/
+│   ├── unit/
+│   │   ├── nutrition/          # NEW
+│   │   └── scrapers/           # ENHANCED
+│   └── integration/
+│       └── api/                # NEW
+└── docs/dev/
+    ├── HYBRID_IMPLEMENTATION_PLAN.md
+    ├── TASK_TRACKER.md
+    └── TECHNICAL_SPECS.md      # This file
+```
+
+---
+
+*Document version: 1.0*
+*Last updated: January 26, 2026*

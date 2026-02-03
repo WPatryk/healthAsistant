@@ -40,7 +40,21 @@
       "Bash(gh pr create:*)",
       "Bash(gh pr view:*)",
       "Bash(git branch:*)",
-      "Bash(git pull:*)"
+      "Bash(git pull:*)",
+      "Bash(ls:*)",
+      "Skill(agents:training-analyst)",
+      "Bash(npm run scrape:*)",
+      "Bash(npm run intervals:sync:*)",
+      "Bash(dir:*)",
+      "WebSearch",
+      "Bash(npm run coverage:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run fitatu:import:*)",
+      "Bash(npm run tp:import-and-sync:*)",
+      "Bash(npx tsx:*)",
+      "Bash(node -e:*)",
+      "Bash(xxd:*)",
+      "Bash(npx eslint:*)"
     ],
     "deny": [],
     "ask": []

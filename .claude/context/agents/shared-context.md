@@ -35,6 +35,45 @@
 ### Agent Notes & Decisions
 *Agents: Add dated notes here when making decisions that affect other agents*
 
+#### 2026-01-25 - Nutrition Plan Created (Week of Jan 26 - Feb 1)
+- **Decision**: Created periodized nutrition plan based on 11.25hr training volume
+- **Affects**: Cook (meal prep), all agents (fueling strategy)
+- **File**: `data/nutrition/plans/week-2026-01-26.json`
+- **Key Numbers**:
+  - Average daily calories: **3,049 kcal** (periodized 2,132-4,048 based on training)
+  - Daily protein: **207g** (2.5g/kg - high for muscle preservation during deficit)
+  - Weekly deficit: **~3,700 kcal** → projected loss **0.53 kg/week**
+- **Carb Periodization**:
+  - HIGH-carb days: Tuesday (double intervals), Saturday (long ride), Sunday (brick double)
+  - Moderate-carb days: Monday, Wednesday, Thursday, Friday
+- **Critical Fueling Days**:
+  - Tuesday: 3,237 kcal (double session with Z4-5 swim + run intervals)
+  - Sunday: 4,048 kcal (brick-style bike tempo + run intervals)
+- **Recovery Nutrition**: Tart cherry recommended Tuesday & Sunday evenings
+- **Action Required**:
+  - Cook: Prepare high-carb meals for Tue/Sat/Sun
+  - User: Follow pre/during/post workout nutrition timing
+  - Monitor: Energy levels, recovery quality, weight trend
+
+#### 2026-01-25 - Training Plan Import (Week of Jan 26 - Feb 1)
+- **Decision**: Imported trainer's plan for week of 2026-01-26
+- **Affects**: All agents - this is the PRIMARY training plan
+- **Weekly Volume**: 11.25 hours total
+  - Swim: 2h 45min (3 sessions)
+  - Bike: 5h (3 sessions)
+  - Run: 2h 50min (3 sessions)
+  - Strength: 1h (1 session)
+- **Total Sessions**: 10 sessions (high volume week)
+- **Key Sessions**:
+  - Tuesday: Swim intervals Z4-5 + Run 6×200m @ 80-85%
+  - Sunday: Bike 90' with 2×8' tempo @ 200-215w + Run 60' with 12×1' @ 80%
+- **Intensity Level**: High - 4 high-intensity sessions
+- **Rest Days**: 0 (no complete rest days)
+- **Action Required**:
+  - ✅ Nutritionist: Nutrition plan COMPLETED
+  - Strength Coach: Monday strength session already scheduled
+  - Cook: Plan meals for high training days (Tue, Sun especially)
+
 #### 2025-11-17 - Real Coach Integration
 - **Status**: System modified to integrate real triathlon coach's plans
 - **Key Changes**:
@@ -105,16 +144,16 @@
 ## Pending Cross-Agent Tasks
 *Coordination needed between multiple agents*
 
-- [ ] **Task**: Import first week's training plan from TrainingPeaks
+- [x] **Task**: Import first week's training plan from TrainingPeaks
   - **Tool**: `/import-trainer-plan`
   - **User Action Required**: Paste weekly plan from TrainingPeaks
   - **Deadline**: Before first weekly planning session
-  - **Status**: Pending
+  - **Status**: ✅ COMPLETED - Multiple weeks imported (latest: 2026-01-26)
 
-- [ ] **Task**: Initial nutrition plan for fat loss during competition phase
+- [x] **Task**: Initial nutrition plan for fat loss during competition phase
   - **Agents**: Nutritionist (lead), uses imported trainer plan for volume
   - **Deadline**: After first trainer plan is imported
-  - **Status**: Pending - waiting for trainer plan import
+  - **Status**: ✅ COMPLETED 2026-01-25 - Periodized nutrition plan created for Week Jan 26
 
 - [x] **Task**: Preventive strength program design
   - **Agents**: Strength Coach (lead), Medical Trainer (knee maintenance recommendations)
@@ -137,9 +176,9 @@
 
 | Metric | Current Value | Target | Last Updated |
 |--------|--------------|--------|--------------|
-| Daily Calories | 2,900 kcal | Optimize for fat loss | 2025-11-17 |
-| Weekly Training Hours | 8-12 hrs estimated | Maintain current | 2025-11-17 |
-| Body Weight | 82 kg | TBD (fat loss) | 2025-11-17 |
+| Daily Calories | 3,049 kcal avg (periodized 2,132-4,048) | Fat loss with performance | 2026-01-25 |
+| Weekly Training Hours | 11.25 hrs (Week Jan 26) | Maintain current | 2026-01-25 |
+| Body Weight | 82 kg | 72 kg (-0.5 kg/week target) | 2026-01-25 |
 | Sleep Average | TBD | 7-9 hrs | - |
 | Training Sessions/Week | 7-9 sessions | 6-7 tri + 1-2 strength | 2025-11-17 |
 | Daily Steps | 15,000 avg | Maintain | 2024 annual avg |
@@ -183,5 +222,5 @@ User has comprehensive protocol in place:
 
 ---
 
-**Last Updated**: 2025-11-17
+**Last Updated**: 2026-01-25
 **Next Review**: Weekly or as major changes occur

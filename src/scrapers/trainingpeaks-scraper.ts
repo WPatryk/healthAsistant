@@ -13,6 +13,9 @@ import { LoginPage, CalendarPage, type WorkoutElement } from './pages/index.js';
 import { PATHS } from '../utils/config.js';
 import { loadTrainingPeaksCredentials } from '../utils/credentials.js';
 import { formatDate, getWeekDates, parseDuration } from '../utils/date-helpers.js';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger({ module: 'trainingpeaks-scraper' });
 
 interface Workout {
   day: string;
@@ -151,12 +154,14 @@ async function scrapeTrainingPeaks(
   const actualSunday = formatDate(weekDates[6]);
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+  log.info('Starting TrainingPeaks scrape', { weekStart: actualMonday, weekEnd: actualSunday });
   console.log(`\nScraping training week: ${actualMonday} to ${actualSunday}`);
   console.log(`(Week containing the date: ${weekStartDate})\n`);
 
   let browser: Browser | null = null;
 
   try {
+    log.debug('Launching browser', { headless });
     console.log('Launching browser...');
     browser = await chromium.launch({ headless });
 
@@ -175,10 +180,13 @@ async function scrapeTrainingPeaks(
     const loginPage = new LoginPage(page);
 
     if (await loginPage.isLoginPage()) {
+      log.info('Login required, authenticating');
       console.log('Login required. Authenticating...');
       await loginPage.login(creds.username, creds.password);
+      log.info('Login successful');
       console.log('✓ Login successful');
     } else {
+      log.debug('Already logged in, skipping authentication');
       console.log('Already logged in');
     }
 
@@ -220,6 +228,11 @@ async function scrapeTrainingPeaks(
           if (workoutData) {
             const workout = convertToWorkout(dayName, dateStr, workoutData);
             workouts.push(workout);
+            log.debug('Found workout', {
+              day: dayName,
+              discipline: workout.discipline,
+              title: workoutData.title,
+            });
             console.log(`    Found: ${workout.discipline || 'Other'} - ${workoutData.title}`);
           }
         }
@@ -250,6 +263,7 @@ async function scrapeTrainingPeaks(
       note: 'Scraped using Page Object Model - update selectors in CalendarPage.ts if needed',
     };
   } catch (error) {
+    log.error('Scraping failed', { error: error instanceof Error ? error.message : String(error) });
     console.error('ERROR during scraping:', error);
     return null;
   } finally {
@@ -275,53 +289,67 @@ function saveWorkoutData(data: WeekData, weekStartDate: string): string | null {
   const filename = resolve(PATHS.TRAINING_PLANS_DIR, `trainer-plan-${weekStartDate}.json`);
 
   writeFileSync(filename, JSON.stringify(data, null, 2));
+  log.info('Workout data saved', { filename, workoutCount: data.workouts.length });
   console.log(`\nWorkout data saved to: ${filename}`);
 
   return filename;
 }
 
 /**
- * Main entry point
+ * Main entry point - only runs when executed directly
  */
-const args = process.argv.slice(2);
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
 
-if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: npm run scrape <date> [options]');
-  console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <date> [options]');
-  console.log('\nExample: npm run scrape 2025-11-18');
-  console.log('\n<date> can be any date in YYYY-MM-DD format.');
-  console.log('The script will automatically find the Monday of that week.');
-  console.log('(TrainingPeaks weeks run Monday-Sunday)');
-  console.log('\nOptions:');
-  console.log('  --headless        Run browser in background (default)');
-  console.log('  --no-headless     Show browser window (useful for debugging)');
-  process.exit(args.includes('--help') ? 0 : 1);
-}
+  if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
+    console.log('Usage: npm run scrape <date> [options]');
+    console.log('   or: node scripts/scrapers/trainingpeaks-scraper.js <date> [options]');
+    console.log('\nExample: npm run scrape 2025-11-18');
+    console.log('\n<date> can be any date in YYYY-MM-DD format.');
+    console.log('The script will automatically find the Monday of that week.');
+    console.log('(TrainingPeaks weeks run Monday-Sunday)');
+    console.log('\nOptions:');
+    console.log('  --headless        Run browser in background (default)');
+    console.log('  --no-headless     Show browser window (useful for debugging)');
+    process.exit(args.includes('--help') ? 0 : 1);
+  }
 
-const weekStartDate = args[0];
-const headless = !args.includes('--no-headless');
+  const weekStartDate = args[0];
+  const headless = !args.includes('--no-headless');
 
-console.log(`Scraping TrainingPeaks for week containing: ${weekStartDate}`);
-console.log(`Headless mode: ${headless}`);
-console.log(`Using Page Object Model for maintainable scraping`);
+  console.log(`Scraping TrainingPeaks for week containing: ${weekStartDate}`);
+  console.log(`Headless mode: ${headless}`);
+  console.log(`Using Page Object Model for maintainable scraping`);
 
-try {
-  const data = await scrapeTrainingPeaks(weekStartDate, headless);
+  try {
+    const data = await scrapeTrainingPeaks(weekStartDate, headless);
 
-  if (data) {
-    saveWorkoutData(data, data.week_start_date);
-    console.log('\n✓ Done!');
-  } else {
-    console.log('\n✗ Scraping failed');
+    if (data) {
+      saveWorkoutData(data, data.week_start_date);
+      console.log('\n✓ Done!');
+    } else {
+      console.log('\n✗ Scraping failed');
+      process.exit(1);
+    }
+  } catch (error) {
+    log.error('Fatal error in scraper', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    console.error('\n' + '='.repeat(70));
+    console.error('FATAL ERROR:');
+    console.error('='.repeat(70));
+    console.error(error);
+    console.error('='.repeat(70) + '\n');
     process.exit(1);
   }
-} catch (error) {
-  console.error('\n' + '='.repeat(70));
-  console.error('FATAL ERROR:');
-  console.error('='.repeat(70));
-  console.error(error);
-  console.error('='.repeat(70) + '\n');
-  process.exit(1);
 }
 
-export { scrapeTrainingPeaks };
+// Only run if executed directly (not imported)
+import { pathToFileURL } from 'url';
+const isMainModule = import.meta.url === pathToFileURL(process.argv[1] ?? '').href;
+if (isMainModule) {
+  void main();
+}
+
+export { scrapeTrainingPeaks, inferDiscipline, convertToWorkout };
+export type { Workout, WeekData };

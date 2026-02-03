@@ -28,6 +28,9 @@ import { generatePlanComparisonSummary } from './generate-plan-comparison-summar
 import { comparePlanVsActual } from './plan-comparison/index.js';
 import type { EventData, WeeklyAnalysis } from '../types/intervals-types.js';
 import { readFileSync } from 'fs';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger({ module: 'analyze-week' });
 
 /**
  * Weekly comparison data structure
@@ -268,6 +271,9 @@ async function analyzeWeek(): Promise<void> {
     console.log(`   Form (TSB): ${tsb}`);
     console.log('');
   } catch (error) {
+    log.error('Error analyzing week', {
+      error: error instanceof Error ? error.message : String(error),
+    });
     console.error('\n❌ Error analyzing week:\n');
 
     if (error instanceof Error) {
