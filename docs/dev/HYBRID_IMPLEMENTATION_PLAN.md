@@ -1,0 +1,833 @@
+# Hybrid Implementation Plan
+
+**Date**: January 26, 2026
+**Duration**: 6 weeks (3 iterations x 2 weeks)
+**Approach**: Foundation + Nutrition + UX Progressive Enhancement
+
+---
+
+## Overview
+
+This plan breaks down the hybrid scenario into **30 one-day tasks** organized across 3 iterations. Each task is designed to be completable in a single focused work session (4-8 hours).
+
+### Iteration Summary
+
+| Iteration | Focus | Duration | Tasks |
+|-----------|-------|----------|-------|
+| 1 | Foundation + Fitatu CSV | 2 weeks | 10 tasks |
+| 2 | Nutrition Analysis + Enhanced CLI | 2 weeks | 10 tasks |
+| 3 | Web Dashboard MVP | 2 weeks | 10 tasks |
+
+---
+
+## Iteration 1: Foundation + Fitatu CSV MVP
+
+**Goal:** Strengthen core, add basic nutrition import
+
+### Week 1: Foundation
+
+#### Day 1.1: Logging Infrastructure
+**Task:** Implement standardized Winston logging
+
+**Deliverables:**
+- [ ] Install Winston: `npm install winston`
+- [ ] Create `src/utils/logger.ts` with log levels (debug, info, warn, error)
+- [ ] Add file transport (`logs/app.log`) + console transport
+- [ ] Create logger factory: `createLogger(module: string)`
+- [ ] Add log rotation (daily, max 7 days)
+
+**Files to create/modify:**
+- `src/utils/logger.ts` (new)
+- `src/utils/index.ts` (export)
+
+**Acceptance Criteria:**
+```typescript
+import { createLogger } from './utils/logger';
+const log = createLogger('intervals-client');
+log.info('Fetching wellness data', { date: '2026-01-26' });
+// Output: 2026-01-26 10:30:00 [intervals-client] INFO: Fetching wellness data {"date":"2026-01-26"}
+```
+
+---
+
+#### Day 1.2: Logging Integration
+**Task:** Replace console.log with logger across codebase
+
+**Deliverables:**
+- [ ] Update `intervals-client.ts` to use logger
+- [ ] Update `trainingpeaks-scraper.ts` to use logger
+- [ ] Update all CLI entry points (fetch-week-data, analyze-week, sync)
+- [ ] Add request/response logging for API calls
+- [ ] Add timing logs for long operations
+
+**Files to modify:**
+- `src/clients/intervals-client.ts`
+- `src/scrapers/trainingpeaks-scraper.ts`
+- `src/intervals/fetch-week-data.ts`
+- `src/intervals/analyze-week.ts`
+- `src/intervals/sync/cli.ts`
+
+**Acceptance Criteria:**
+- All `console.log` replaced with structured logger
+- Log files generated in `logs/` directory
+- No console output in production (except CLI user feedback)
+
+---
+
+#### Day 1.3: Scraper Test Foundation
+**Task:** Create test infrastructure for TrainingPeaks scraper
+
+**Deliverables:**
+- [ ] Create `tests/unit/scrapers/trainingpeaks-scraper.test.ts`
+- [ ] Mock Playwright browser/page objects
+- [ ] Test `inferDiscipline()` function (already pure)
+- [ ] Test workout parsing logic with mock HTML
+- [ ] Create fixture: `tests/fixtures/trainingpeaks-calendar.html`
+
+**Files to create:**
+- `tests/unit/scrapers/trainingpeaks-scraper.test.ts`
+- `tests/fixtures/trainingpeaks-calendar.html`
+- `tests/mocks/playwright-mocks.ts`
+
+**Acceptance Criteria:**
+- `inferDiscipline()` has 100% coverage
+- At least 10 test cases for discipline inference
+- Mock structure ready for page object tests
+
+---
+
+#### Day 1.4: Scraper Tests - Page Objects
+**Task:** Test CalendarPage and LoginPage objects
+
+**Deliverables:**
+- [ ] Test `LoginPage.login()` with mocked page
+- [ ] Test `CalendarPage.navigateToWeek()`
+- [ ] Test `CalendarPage.getWorkoutElements()`
+- [ ] Test error handling (login failure, timeout)
+- [ ] Achieve 50% scraper coverage
+
+**Files to create/modify:**
+- `tests/unit/scrapers/pages/login-page.test.ts`
+- `tests/unit/scrapers/pages/calendar-page.test.ts`
+
+**Acceptance Criteria:**
+- Page object methods tested with mocks
+- Error scenarios covered
+- Scraper module coverage ≥ 50%
+
+---
+
+#### Day 1.5: Repository Layer Tests
+**Task:** Add tests for data repository functions
+
+**Deliverables:**
+- [ ] Create `tests/unit/repositories/` directory
+- [ ] Test file read/write operations with temp directories
+- [ ] Test data path resolution
+- [ ] Test JSON parsing error handling
+- [ ] Test file-not-found scenarios
+
+**Files to create:**
+- `tests/unit/repositories/training-repository.test.ts`
+- `tests/unit/repositories/wellness-repository.test.ts`
+
+**Acceptance Criteria:**
+- Repository functions have 80% coverage
+- Tests use temp directories (cleanup after)
+- Error cases documented and tested
+
+---
+
+### Week 2: Fitatu CSV Import
+
+#### Day 1.6: Fitatu Data Schema
+**Task:** Define nutrition data types and Zod schemas
+
+**Deliverables:**
+- [ ] Research Fitatu CSV export format (columns, date format)
+- [ ] Create `src/types/nutrition-types.ts`
+- [ ] Define `MealEntry`, `DailyNutrition`, `WeeklyNutrition` types
+- [ ] Create Zod schemas for validation
+- [ ] Document expected CSV format in comments
+
+**Files to create:**
+- `src/types/nutrition-types.ts`
+
+**Types to define:**
+```typescript
+interface MealEntry {
+  date: string;
+  meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  name: string;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g?: number;
+}
+
+interface DailyNutrition {
+  date: string;
+  meals: MealEntry[];
+  totals: NutritionTotals;
+}
+```
+
+**Acceptance Criteria:**
+- Types match Fitatu export structure
+- Zod schemas validate real export data
+- Types exported from `src/types/index.ts`
+
+---
+
+#### Day 1.7: CSV Parser Implementation
+**Task:** Build Fitatu CSV parser
+
+**Deliverables:**
+- [ ] Install csv-parse: `npm install csv-parse`
+- [ ] Create `src/nutrition/fitatu-parser.ts`
+- [ ] Parse CSV to `MealEntry[]`
+- [ ] Handle Polish date format (DD.MM.YYYY)
+- [ ] Handle encoding issues (UTF-8 with BOM)
+- [ ] Aggregate meals into `DailyNutrition`
+
+**Files to create:**
+- `src/nutrition/fitatu-parser.ts`
+- `src/nutrition/index.ts`
+
+**Acceptance Criteria:**
+```typescript
+const meals = await parseFitatuCsv('fitatu-export.csv');
+// Returns: MealEntry[] with proper types
+```
+
+---
+
+#### Day 1.8: CSV Parser Tests
+**Task:** Test Fitatu parser thoroughly
+
+**Deliverables:**
+- [ ] Create sample CSV fixture from real Fitatu export
+- [ ] Test happy path parsing
+- [ ] Test date format variations
+- [ ] Test encoding handling
+- [ ] Test malformed CSV error handling
+- [ ] Test empty file handling
+
+**Files to create:**
+- `tests/unit/nutrition/fitatu-parser.test.ts`
+- `tests/fixtures/fitatu-export-sample.csv`
+- `tests/fixtures/fitatu-export-malformed.csv`
+
+**Acceptance Criteria:**
+- Parser has 90% test coverage
+- Edge cases documented and tested
+- Real Fitatu export parses correctly
+
+---
+
+#### Day 1.9: Fitatu Import CLI
+**Task:** Create CLI command for Fitatu import
+
+**Deliverables:**
+- [ ] Create `src/nutrition/import-fitatu.ts` CLI entry point
+- [ ] Add `npm run fitatu:import` script
+- [ ] Accept `--file` argument for CSV path
+- [ ] Accept `--date` to filter specific week
+- [ ] Save to `data/nutrition/logs/YYYY-MM-DD_nutrition.json`
+- [ ] Print summary after import
+
+**Files to create:**
+- `src/nutrition/import-fitatu.ts`
+
+**package.json addition:**
+```json
+"fitatu:import": "npx tsx src/nutrition/import-fitatu.ts"
+```
+
+**Acceptance Criteria:**
+```bash
+npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
+# Output: Imported 21 meals for week of 2026-01-20
+# File: data/nutrition/logs/2026-01-20_nutrition.json
+```
+
+---
+
+#### Day 1.10: Iteration 1 Integration & Testing
+**Task:** Integration testing and documentation
+
+**Deliverables:**
+- [ ] End-to-end test: export from Fitatu → import → verify JSON
+- [ ] Update README with Fitatu import instructions
+- [ ] Run full test suite, fix any regressions
+- [ ] Verify logging works across all commands
+- [ ] Update test coverage report
+- [ ] Tag release: `v0.5.0-nutrition-import`
+
+**Acceptance Criteria:**
+- All 605+ tests passing
+- Test coverage ≥ 70%
+- Fitatu import documented
+- No regressions in existing features
+
+---
+
+## Iteration 2: Nutrition Analysis + Enhanced CLI
+
+**Goal:** Analyze nutrition data, improve command-line experience
+
+### Week 3: Nutrition Analysis
+
+#### Day 2.1: Daily Nutrition Analyzer
+**Task:** Calculate daily nutrition metrics
+
+**Deliverables:**
+- [ ] Create `src/nutrition/analyze-daily.ts`
+- [ ] Calculate daily totals (calories, macros)
+- [ ] Calculate macro ratios (% protein/carbs/fat)
+- [ ] Compare to targets (from user profile)
+- [ ] Generate daily nutrition score (0-100)
+
+**Files to create:**
+- `src/nutrition/analyze-daily.ts`
+
+**Acceptance Criteria:**
+```typescript
+const analysis = analyzeDailyNutrition(dailyData, targets);
+// Returns: { totals, ratios, score, deficit_surplus }
+```
+
+---
+
+#### Day 2.2: Weekly Nutrition Analyzer
+**Task:** Aggregate weekly nutrition with trends
+
+**Deliverables:**
+- [ ] Create `src/nutrition/analyze-week.ts`
+- [ ] Aggregate 7 days of nutrition data
+- [ ] Calculate weekly averages
+- [ ] Identify best/worst days
+- [ ] Calculate consistency score
+- [ ] Track weekly trends (vs previous week)
+
+**Files to create:**
+- `src/nutrition/analyze-week.ts`
+
+**Acceptance Criteria:**
+```typescript
+const weeklyAnalysis = analyzeWeeklyNutrition(weekData);
+// Returns: { averages, consistency, trends, recommendations }
+```
+
+---
+
+#### Day 2.3: Training-Nutrition Correlation
+**Task:** Correlate training load with nutrition intake
+
+**Deliverables:**
+- [ ] Create `src/nutrition/training-correlation.ts`
+- [ ] Load training data for same week
+- [ ] Calculate calorie needs based on training volume
+- [ ] Compare actual vs required intake
+- [ ] Identify under/over-fueling days
+- [ ] Generate fueling score
+
+**Files to create:**
+- `src/nutrition/training-correlation.ts`
+
+**Acceptance Criteria:**
+```typescript
+const correlation = correlateTrainingNutrition(trainingData, nutritionData);
+// Returns: { calorieBalance, fuelingScore, recommendations }
+```
+
+---
+
+#### Day 2.4: Nutrition Analysis Tests
+**Task:** Test all nutrition analyzers
+
+**Deliverables:**
+- [ ] Test daily analyzer with various scenarios
+- [ ] Test weekly aggregation
+- [ ] Test correlation calculations
+- [ ] Test edge cases (missing days, partial data)
+- [ ] Create realistic test fixtures
+
+**Files to create:**
+- `tests/unit/nutrition/analyze-daily.test.ts`
+- `tests/unit/nutrition/analyze-week.test.ts`
+- `tests/unit/nutrition/training-correlation.test.ts`
+- `tests/fixtures/nutrition-week-sample.json`
+
+**Acceptance Criteria:**
+- Nutrition module has 85% test coverage
+- Edge cases handled gracefully
+- Test fixtures represent real scenarios
+
+---
+
+#### Day 2.5: Nutrition CLI & Reports
+**Task:** CLI for nutrition analysis and report generation
+
+**Deliverables:**
+- [ ] Create `src/nutrition/cli.ts` - unified nutrition CLI
+- [ ] Add `npm run nutrition:analyze` command
+- [ ] Generate markdown report in `reports/nutrition/`
+- [ ] Include charts data (for future dashboard)
+- [ ] Update weekly report to include nutrition section
+
+**Files to create:**
+- `src/nutrition/cli.ts`
+- Template: `reports/nutrition/YYYY-MM-DD_nutrition-report.md`
+
+**Acceptance Criteria:**
+```bash
+npm run nutrition:analyze -- --date 2026-01-20
+# Generates: reports/nutrition/2026-01-20_nutrition-report.md
+```
+
+---
+
+### Week 4: Enhanced CLI
+
+#### Day 2.6: Ink Setup & Menu System
+**Task:** Install Ink and create main menu
+
+**Deliverables:**
+- [ ] Install Ink: `npm install ink ink-select-input ink-spinner`
+- [ ] Create `src/cli/app.tsx` - main Ink application
+- [ ] Create main menu with options:
+  - Sync TrainingPeaks
+  - Import Fitatu
+  - Analyze Week
+  - View Reports
+  - Settings
+- [ ] Add `npm run assistant` entry point
+
+**Files to create:**
+- `src/cli/app.tsx`
+- `src/cli/components/MainMenu.tsx`
+- `src/cli/index.tsx`
+
+**Acceptance Criteria:**
+- `npm run assistant` shows interactive menu
+- Arrow keys navigate, Enter selects
+- ESC/q exits
+
+---
+
+#### Day 2.7: Progress Components
+**Task:** Create progress indicators for long operations
+
+**Deliverables:**
+- [ ] Create `src/cli/components/Progress.tsx` - progress bar
+- [ ] Create `src/cli/components/Spinner.tsx` - loading spinner
+- [ ] Create `src/cli/components/StatusLine.tsx` - status updates
+- [ ] Integrate with scraper (show page load progress)
+- [ ] Integrate with sync (show event progress)
+
+**Files to create:**
+- `src/cli/components/Progress.tsx`
+- `src/cli/components/Spinner.tsx`
+- `src/cli/components/StatusLine.tsx`
+
+**Acceptance Criteria:**
+- Scraping shows: "Scraping day 3/7... [=====>    ] 43%"
+- Sync shows: "Syncing event 5/12..."
+- Smooth animations, no flickering
+
+---
+
+#### Day 2.8: Output Formatting
+**Task:** Color-coded, formatted CLI output
+
+**Deliverables:**
+- [ ] Create `src/cli/components/Output.tsx` - styled output
+- [ ] Success messages in green
+- [ ] Warnings in yellow
+- [ ] Errors in red with details
+- [ ] Tables for data display (weekly summary)
+- [ ] Box components for sections
+
+**Files to create:**
+- `src/cli/components/Output.tsx`
+- `src/cli/components/Table.tsx`
+- `src/cli/components/Box.tsx`
+
+**Acceptance Criteria:**
+- All CLI output is styled consistently
+- Errors are clearly visible
+- Tables align properly in terminal
+
+---
+
+#### Day 2.9: CLI Integration
+**Task:** Integrate Ink CLI with existing commands
+
+**Deliverables:**
+- [ ] Wrap `scrape` command with Ink progress
+- [ ] Wrap `intervals:sync` with Ink progress
+- [ ] Wrap `fitatu:import` with Ink progress
+- [ ] Wrap `intervals:analyze` with Ink output
+- [ ] Add confirmation prompts where needed
+- [ ] Preserve non-interactive mode (`--no-interactive`)
+
+**Files to modify:**
+- `src/scrapers/trainingpeaks-scraper.ts`
+- `src/intervals/sync/cli.ts`
+- `src/nutrition/import-fitatu.ts`
+
+**Acceptance Criteria:**
+- All commands work with enhanced UI
+- `--no-interactive` flag bypasses Ink
+- CI/CD compatible (headless mode)
+
+---
+
+#### Day 2.10: Iteration 2 Polish & Release
+**Task:** Final testing, documentation, release
+
+**Deliverables:**
+- [ ] Full regression test suite
+- [ ] Update all documentation
+- [ ] Record CLI demo GIF for README
+- [ ] Performance benchmark (before/after)
+- [ ] Tag release: `v0.6.0-nutrition-analysis`
+- [ ] Update PROJECT_ROADMAP.md
+
+**Acceptance Criteria:**
+- All tests passing (650+ expected)
+- Test coverage ≥ 75%
+- Documentation complete
+- Demo GIF in README
+
+---
+
+## Iteration 3: Web Dashboard MVP
+
+**Goal:** Read-only web dashboard for data visualization
+
+### Week 5: Backend & API
+
+#### Day 3.1: Express Server Setup
+**Task:** Create Express server foundation
+
+**Deliverables:**
+- [ ] Install dependencies: `npm install express cors helmet`
+- [ ] Create `src/server/index.ts` - Express app
+- [ ] Add `npm run server` script
+- [ ] Configure CORS for local development
+- [ ] Add health check endpoint: `GET /api/health`
+- [ ] Add graceful shutdown handling
+
+**Files to create:**
+- `src/server/index.ts`
+- `src/server/app.ts`
+- `src/server/middleware/`
+
+**Acceptance Criteria:**
+```bash
+npm run server
+# Server running at http://localhost:3001
+curl http://localhost:3001/api/health
+# {"status":"ok","version":"0.6.0"}
+```
+
+---
+
+#### Day 3.2: Data API Endpoints
+**Task:** REST API for dashboard data
+
+**Deliverables:**
+- [ ] `GET /api/training/week/:date` - training data
+- [ ] `GET /api/nutrition/week/:date` - nutrition data
+- [ ] `GET /api/wellness/week/:date` - wellness data
+- [ ] `GET /api/analysis/week/:date` - combined analysis
+- [ ] `GET /api/weeks` - list available weeks
+- [ ] Add request validation with Zod
+
+**Files to create:**
+- `src/server/routes/training.ts`
+- `src/server/routes/nutrition.ts`
+- `src/server/routes/wellness.ts`
+- `src/server/routes/analysis.ts`
+
+**Acceptance Criteria:**
+- All endpoints return JSON
+- 404 for missing weeks
+- Validation errors return 400
+
+---
+
+#### Day 3.3: API Tests
+**Task:** Test all API endpoints
+
+**Deliverables:**
+- [ ] Install supertest: `npm install -D supertest @types/supertest`
+- [ ] Create `tests/integration/api/` directory
+- [ ] Test each endpoint with mock data
+- [ ] Test error handling (404, 400, 500)
+- [ ] Test date validation
+
+**Files to create:**
+- `tests/integration/api/training.test.ts`
+- `tests/integration/api/nutrition.test.ts`
+- `tests/integration/api/wellness.test.ts`
+
+**Acceptance Criteria:**
+- API has 90% test coverage
+- All edge cases tested
+- Tests run in CI
+
+---
+
+#### Day 3.4: Action Endpoints
+**Task:** API endpoints for triggering operations
+
+**Deliverables:**
+- [ ] `POST /api/sync/trainingpeaks` - trigger scrape + sync
+- [ ] `POST /api/import/fitatu` - trigger Fitatu import (with file upload)
+- [ ] `GET /api/jobs/:id` - check job status
+- [ ] Implement job queue (simple in-memory)
+- [ ] WebSocket for real-time progress (optional)
+
+**Files to create:**
+- `src/server/routes/actions.ts`
+- `src/server/services/job-queue.ts`
+
+**Acceptance Criteria:**
+```bash
+curl -X POST http://localhost:3001/api/sync/trainingpeaks?date=2026-01-20
+# {"jobId":"abc123","status":"running"}
+curl http://localhost:3001/api/jobs/abc123
+# {"jobId":"abc123","status":"completed","result":{...}}
+```
+
+---
+
+#### Day 3.5: Static File Serving
+**Task:** Serve dashboard static files
+
+**Deliverables:**
+- [ ] Configure Express to serve `public/` directory
+- [ ] Add build script for dashboard: `npm run dashboard:build`
+- [ ] Serve index.html for SPA routing
+- [ ] Add cache headers for assets
+- [ ] Create placeholder `public/index.html`
+
+**Files to create/modify:**
+- `src/server/index.ts` (static serving)
+- `public/index.html` (placeholder)
+
+**Acceptance Criteria:**
+- `http://localhost:3001/` serves dashboard
+- API routes take precedence over static
+- SPA routing works (all paths serve index.html)
+
+---
+
+### Week 6: Frontend Dashboard
+
+#### Day 3.6: React Setup
+**Task:** Initialize React dashboard
+
+**Deliverables:**
+- [ ] Create `dashboard/` directory with Vite + React
+- [ ] Configure TypeScript for dashboard
+- [ ] Install Tailwind CSS for styling
+- [ ] Create basic layout (header, sidebar, main)
+- [ ] Add routing with React Router
+- [ ] Configure proxy to API server
+
+**Files to create:**
+- `dashboard/` (new Vite project)
+- `dashboard/src/App.tsx`
+- `dashboard/src/layouts/MainLayout.tsx`
+
+**Acceptance Criteria:**
+- `npm run dashboard:dev` starts dev server
+- Hot reload working
+- Can fetch from API (proxy configured)
+
+---
+
+#### Day 3.7: Week Overview Component
+**Task:** Dashboard home with week overview
+
+**Deliverables:**
+- [ ] Create `WeekOverview.tsx` component
+- [ ] Fetch and display current week data
+- [ ] Show summary cards (training load, calories, sleep)
+- [ ] Add week selector (date picker)
+- [ ] Show loading and error states
+
+**Files to create:**
+- `dashboard/src/pages/WeekOverview.tsx`
+- `dashboard/src/components/SummaryCard.tsx`
+- `dashboard/src/components/WeekSelector.tsx`
+
+**Acceptance Criteria:**
+- Home page shows current week
+- Can navigate to different weeks
+- Data loads from API
+
+---
+
+#### Day 3.8: Training Charts
+**Task:** Training data visualizations
+
+**Deliverables:**
+- [ ] Install Recharts: `npm install recharts`
+- [ ] Create `TrainingChart.tsx` - weekly load chart
+- [ ] Create `WorkoutList.tsx` - workout table
+- [ ] Create `DisciplineBreakdown.tsx` - pie chart by sport
+- [ ] Add tooltips and legends
+
+**Files to create:**
+- `dashboard/src/components/TrainingChart.tsx`
+- `dashboard/src/components/WorkoutList.tsx`
+- `dashboard/src/components/DisciplineBreakdown.tsx`
+- `dashboard/src/pages/Training.tsx`
+
+**Acceptance Criteria:**
+- Charts render correctly
+- Interactive (hover for details)
+- Responsive on mobile
+
+---
+
+#### Day 3.9: Nutrition & Wellness Views
+**Task:** Nutrition and wellness dashboard pages
+
+**Deliverables:**
+- [ ] Create `Nutrition.tsx` page with macro charts
+- [ ] Create `Wellness.tsx` page with HRV/sleep trends
+- [ ] Create `CalendarView.tsx` - visual calendar
+- [ ] Add data comparison (this week vs last week)
+- [ ] Mobile-responsive design
+
+**Files to create:**
+- `dashboard/src/pages/Nutrition.tsx`
+- `dashboard/src/pages/Wellness.tsx`
+- `dashboard/src/components/CalendarView.tsx`
+- `dashboard/src/components/ComparisonChart.tsx`
+
+**Acceptance Criteria:**
+- All data types visualized
+- Comparison shows trends
+- Works on mobile viewport
+
+---
+
+#### Day 3.10: Final Integration & Release
+**Task:** Production build, documentation, release
+
+**Deliverables:**
+- [ ] Production build: `npm run dashboard:build`
+- [ ] Integrate build into Express server
+- [ ] Full end-to-end testing
+- [ ] Update all documentation
+- [ ] Create deployment guide
+- [ ] Tag release: `v0.7.0-dashboard`
+- [ ] Update PROJECT_ROADMAP.md with completion
+
+**Acceptance Criteria:**
+- `npm run server` serves complete dashboard
+- All features working end-to-end
+- Documentation complete
+- Ready for daily use
+
+---
+
+## Task Tracking Checklist
+
+### Iteration 1 Progress
+- [ ] Day 1.1: Logging Infrastructure
+- [ ] Day 1.2: Logging Integration
+- [ ] Day 1.3: Scraper Test Foundation
+- [ ] Day 1.4: Scraper Tests - Page Objects
+- [ ] Day 1.5: Repository Layer Tests
+- [ ] Day 1.6: Fitatu Data Schema
+- [ ] Day 1.7: CSV Parser Implementation
+- [ ] Day 1.8: CSV Parser Tests
+- [ ] Day 1.9: Fitatu Import CLI
+- [ ] Day 1.10: Iteration 1 Integration
+
+### Iteration 2 Progress
+- [ ] Day 2.1: Daily Nutrition Analyzer
+- [ ] Day 2.2: Weekly Nutrition Analyzer
+- [ ] Day 2.3: Training-Nutrition Correlation
+- [ ] Day 2.4: Nutrition Analysis Tests
+- [ ] Day 2.5: Nutrition CLI & Reports
+- [ ] Day 2.6: Ink Setup & Menu System
+- [ ] Day 2.7: Progress Components
+- [ ] Day 2.8: Output Formatting
+- [ ] Day 2.9: CLI Integration
+- [ ] Day 2.10: Iteration 2 Polish
+
+### Iteration 3 Progress
+- [ ] Day 3.1: Express Server Setup
+- [ ] Day 3.2: Data API Endpoints
+- [ ] Day 3.3: API Tests
+- [ ] Day 3.4: Action Endpoints
+- [ ] Day 3.5: Static File Serving
+- [ ] Day 3.6: React Setup
+- [ ] Day 3.7: Week Overview Component
+- [ ] Day 3.8: Training Charts
+- [ ] Day 3.9: Nutrition & Wellness Views
+- [ ] Day 3.10: Final Integration
+
+---
+
+## Dependencies & Package Additions
+
+### Iteration 1
+```bash
+npm install winston winston-daily-rotate-file csv-parse
+npm install -D @types/node
+```
+
+### Iteration 2
+```bash
+npm install ink ink-select-input ink-spinner ink-text-input
+npm install -D @types/ink
+```
+
+### Iteration 3
+```bash
+npm install express cors helmet
+npm install -D supertest @types/supertest @types/express @types/cors
+
+# Dashboard (separate package.json in dashboard/)
+npm create vite@latest dashboard -- --template react-ts
+cd dashboard && npm install recharts react-router-dom tailwindcss
+```
+
+---
+
+## Risk Mitigation
+
+| Risk | Mitigation |
+|------|------------|
+| Fitatu CSV format changes | Version detection, flexible parser |
+| Ink compatibility issues | Fallback to basic console output |
+| Dashboard scope creep | Strict MVP features only |
+| Test coverage regression | Pre-commit hooks, CI checks |
+
+---
+
+## Success Metrics
+
+| Metric | Current | After Iter 1 | After Iter 2 | After Iter 3 |
+|--------|---------|--------------|--------------|--------------|
+| Test Coverage | 63% | 70% | 75% | 78% |
+| Test Count | 605 | 680 | 750 | 820 |
+| Features | 3 | 4 | 5 | 6 |
+| CLI UX | Basic | Basic | Enhanced | Enhanced |
+| Dashboard | None | None | None | MVP |
+
+---
+
+*Document created: January 26, 2026*
+*Next review: After each iteration completion*
