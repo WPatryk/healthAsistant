@@ -62,9 +62,9 @@ See `scripts/scrapers/README.md` for detailed setup instructions.
 
 Edit these files with your information:
 ```bash
-.claude/context/user/profile.md              # Your stats, goals, preferences
-.claude/context/user/acl-injury-history.md   # Injury details and status
-.claude/context/user/current-phase.md        # Current training phase
+agents/context/profile.md              # Your stats, goals, preferences
+agents/context/acl-injury-history.md   # Injury details and status
+agents/context/current-phase.md        # Current training phase
 ```
 
 ### 2. Try Your First Agent
@@ -570,13 +570,16 @@ Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_weekly-nutrition.json`
 
 ```
 .claude/
-├── commands/
-│   ├── agents/           # 7 specialized agents
-│   ├── workflows/        # Multi-agent coordinators
-│   └── tools/            # Quick logging commands
-└── context/
-    ├── agents/           # Shared agent context
-    └── user/             # Your profile and status
+└── commands/
+    ├── agents/
+    ├── workflows/
+    └── tools/
+
+agents/
+├── roles/                # 7 specialized agents
+├── workflows/            # Multi-agent coordinators
+├── tools/                # Quick logging commands
+└── context/              # Shared agent context, your profile and status
 
 data/
 ├── health/               # Medical exams, injury tracking
@@ -599,7 +602,7 @@ scripts/                  # Utility scripts (backup, etc.)
 
 ## How Agents Work Together
 
-Agents share context through `.claude/context/agents/shared-context.md`:
+Agents share context through `agents/context/shared-context.md`:
 
 **Example scenario**: Medical Trainer clears you for running
 1. Medical Trainer updates shared context with clearance
@@ -686,7 +689,7 @@ Comprehensive progress review and next-phase planning.
 ## Customization
 
 ### Adding New Agents
-Create new `.md` files in `.claude/commands/agents/`
+Create new `.md` files in `agents/roles/`
 
 ### Modifying Agent Behavior
 Edit agent prompt files to adjust expertise or communication style
@@ -695,7 +698,7 @@ Edit agent prompt files to adjust expertise or communication style
 Modify `templates/` files to track additional metrics
 
 ### Workflows
-Create custom workflows in `.claude/commands/workflows/`
+Create custom workflows in `agents/workflows/`
 
 ## Data Backup
 
@@ -714,7 +717,7 @@ Creates timestamped archive in `backups/` directory.
 ## Troubleshooting
 
 **Agent doesn't remember past conversations?**
-- Check if `.claude/context/agents/shared-context.md` is up to date
+- Check if `agents/context/shared-context.md` is up to date
 - Agents read context files at each interaction
 
 **Plans conflict (e.g., too much training)?**
@@ -722,7 +725,7 @@ Creates timestamped archive in `backups/` directory.
 - Agents should coordinate through shared context
 
 **ACL restrictions unclear?**
-- Check `.claude/context/user/acl-injury-history.md`
+- Check `agents/context/acl-injury-history.md`
 - Use `/medical-trainer` to get current status
 
 **Nutrition not matching training?**

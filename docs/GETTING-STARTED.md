@@ -6,7 +6,7 @@ This guide will walk you through setting up and using your health management sys
 
 ### 1.1 Personal Profile
 
-Open `.claude/context/user/profile.md` and fill in:
+Open `agents/context/profile.md` and fill in:
 
 **Essential Information**:
 - Name, age, gender, height, weight
@@ -35,7 +35,7 @@ Open `.claude/context/user/profile.md` and fill in:
 
 ### 1.2 ACL Injury History
 
-Open `.claude/context/user/acl-injury-history.md` and document:
+Open `agents/context/acl-injury-history.md` and document:
 
 **Critical Information**:
 - Injury date and details
@@ -71,7 +71,7 @@ Open `.claude/context/user/acl-injury-history.md` and document:
 
 ### 1.3 Current Phase
 
-Open `.claude/context/user/current-phase.md` and set:
+Open `agents/context/current-phase.md` and set:
 
 **What to include**:
 - Current training phase
@@ -352,7 +352,7 @@ Use scripts in `scripts/` directory.
 ## Troubleshooting
 
 ### Agents Don't Remember Things
-- Update `.claude/context/agents/shared-context.md`
+- Update `agents/context/shared-context.md`
 - Agents read this file each time
 - Major updates should go here
 
@@ -393,8 +393,8 @@ Now that you're set up:
 ## Getting Help
 
 **System Issues**:
-- Check agent files in `.claude/commands/`
-- Review context files in `.claude/context/`
+- Check agent files in `agents/`
+- Review context files in `agents/context/`
 - Templates in `templates/` show data structure
 
 **Health/Medical Questions**:
@@ -404,7 +404,7 @@ Now that you're set up:
 
 **Customization**:
 - Agent files are plain text - edit them!
-- Add new commands in `.claude/commands/`
+- Add new commands in `agents/`
 - Modify templates to track what matters to you
 
 ---

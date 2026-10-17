@@ -599,7 +599,7 @@ healthAssistant/
 │   │   └── scrapers/           # ENHANCED
 │   └── integration/
 │       └── api/                # NEW
-└── docs/dev/
+└── .planning/dev/
     ├── HYBRID_IMPLEMENTATION_PLAN.md
     ├── TASK_TRACKER.md
     └── TECHNICAL_SPECS.md      # This file

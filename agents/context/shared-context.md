@@ -78,7 +78,7 @@
 - **Status**: System modified to integrate real triathlon coach's plans
 - **Key Changes**:
   - User works with real triathlon coach via TrainingPeaks
-  - New tool: `/import-trainer-plan` to import weekly plans
+  - New tool: `import-trainer-plan` to import weekly plans
   - AI Triathlon Coach now in ANALYSIS/COMPARISON mode (not primary plan creator)
   - Nutritionist bases all calculations on real coach's training volume
   - Strength Coach schedules around real coach's key sessions
@@ -145,7 +145,7 @@
 *Coordination needed between multiple agents*
 
 - [x] **Task**: Import first week's training plan from TrainingPeaks
-  - **Tool**: `/import-trainer-plan`
+  - **Tool**: `import-trainer-plan`
   - **User Action Required**: Paste weekly plan from TrainingPeaks
   - **Deadline**: Before first weekly planning session
   - **Status**: ✅ COMPLETED - Multiple weeks imported (latest: 2026-01-26)
