@@ -1,6 +1,6 @@
 # Group 01 — safe calendar sync updates
 
-Current publication status: [delivery record](delivery.md). The original implementation/review snapshot below is historical; its uncommitted availability notes are superseded by that record.
+**Merged into master** through [PR #20](https://github.com/WPatryk/healthAsistant/pull/20) on 2026-10-18, at `a6fc9f4b5f729fe3a03913840ff57132c438af7c`. Current publication status: [delivery record](delivery.md). The original implementation/review snapshot below is historical; its uncommitted availability notes are superseded by that record.
 
 Local tickets **01 and 14 are complete locally**: implementation, focused offline checks and fresh independent Codex review all pass. The reviewer returned **CLEAR for each ticket**, with no substantive findings or unresolved objections. Master ticket tracking has not been changed.
 
@@ -21,6 +21,6 @@ Local tickets **01 and 14 are complete locally**: implementation, focused offlin
 - Independent review: [invocation](review-invocation.json), [original brief](review-request.md); fresh Codex gpt-6.1-sol / medium / Standard. Final verdict: **01 CLEAR; 14 CLEAR** on this exact unchanged snapshot. See [review result](review-result.md) and [task/run references](review-result.json). The reviewer independently reran the 131 tests, source type checking, focused ESLint and Prettier, and verified all 11 file hashes and the patch SHA-256.
 - Raw check and regression logs: `logs/` under this directory (ignored by Git; carry explicitly with the handoff).
 
-## Availability and limitations
+## Historical availability and limitations (before publication)
 
 The implementation is in this checkout and the saved patch; it is not in a commit or automatically available to other implementation bases. Carry it forward explicitly and revalidate any conflicts. The snapshot excludes external agent-guidance/settings edits and pre-existing untracked planning artifacts. Generated logs and return/review attestations are separate evidence. No live API/calendar activity, scraper run, installation, commit, push, PR, issue mutation or personal-data migration occurred. Scraper/rest-day work and the baseline tooling issues remain separate tickets.
