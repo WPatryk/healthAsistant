@@ -9,7 +9,7 @@ import {
   IntervalsApiClient,
   createClientFromConfig,
 } from '../../../src/clients/intervals-client.js';
-import { IntervalsApiError } from '../../../src/clients/api-error.js';
+import { IntervalsApiError, ValidationError } from '../../../src/clients/api-error.js';
 import type {
   IntervalsConfig,
   WellnessData,
@@ -53,7 +53,7 @@ describe('IntervalsApiClient', () => {
     it('should create proper Basic Auth header', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: () => Promise.resolve({ name: 'Test Athlete' }),
+        json: () => Promise.resolve({ id: 'test-athlete-id', name: 'Test Athlete' }),
       });
 
       await client.getAthlete();
@@ -541,6 +541,192 @@ describe('IntervalsApiClient', () => {
         expect(error).toBeInstanceOf(TypeError);
         expect((error as TypeError).message).toContain('Failed to fetch');
       }
+    });
+  });
+
+  describe('response validation and cache poisoning prevention (Ticket 06)', () => {
+    it('should reject malformed activity payload with ValidationError and not cache it', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-bad',
+              type: 'Run',
+              start_date_local: '2025-11-20T07:00:00',
+              icu_training_load: 'invalid-string-load', // Incompatible type
+            },
+          ]),
+      });
+
+      await expect(client.getActivities('2025-11-20', '2025-11-21')).rejects.toThrow(
+        ValidationError
+      );
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      // Subsequent call with valid data should make a second transport call and succeed
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-good',
+              type: 'Run',
+              start_date_local: '2025-11-20T07:00:00',
+              icu_training_load: 42,
+            },
+          ]),
+      });
+
+      const validResult = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(validResult).toHaveLength(1);
+      expect(validResult[0].id).toBe('activity-good');
+      expect(validResult[0].icu_training_load).toBe(42);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+
+      // Third call should hit cache and not call transport again
+      const cachedResult = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(cachedResult).toEqual(validResult);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject malformed wellness payload with ValidationError and not cache it', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 'not-a-number', // Incompatible type
+            },
+          ]),
+      });
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      // Verify second valid call succeeds and fetches anew
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 48,
+            },
+          ]),
+      });
+
+      const validWellness = await client.getWellness('2025-11-20', '2025-11-21');
+      expect(validWellness).toHaveLength(1);
+      expect(validWellness[0].restingHR).toBe(48);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject activity payload with missing or incompatible required fields without caching', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-missing-required',
+              // missing required start_date_local and type
+            },
+          ]),
+      });
+
+      await expect(client.getActivities('2025-11-20', '2025-11-21')).rejects.toThrow(
+        ValidationError
+      );
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-valid-required',
+              start_date_local: '2025-11-20T09:00:00',
+              type: 'Run',
+            },
+          ]),
+      });
+
+      const valid = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(valid).toHaveLength(1);
+      expect(valid[0].id).toBe('activity-valid-required');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject wellness payload with missing or incompatible required id field without caching', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              // missing required id (date string)
+              restingHR: 50,
+            },
+          ]),
+      });
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 50,
+            },
+          ]),
+      });
+
+      const valid = await client.getWellness('2025-11-20', '2025-11-21');
+      expect(valid).toHaveLength(1);
+      expect(valid[0].id).toBe('2025-11-20');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject malformed event payload with ValidationError', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'evt-bad',
+              athlete_id: 'test-athlete-123',
+              // missing start_date_local and category
+            },
+          ]),
+      });
+
+      await expect(client.getEvents('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+    });
+
+    it('should preserve valid optional and unmodeled fields through passthrough', async () => {
+      const richActivity = {
+        id: 'act-rich',
+        type: 'Ride',
+        start_date_local: '2025-11-20T07:00:00',
+        calories: 650,
+        average_temp: 18.5,
+        trainer: true,
+        custom_extra_field: 'retained',
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve([richActivity]),
+      });
+
+      const result = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(result).toHaveLength(1);
+      expect((result[0] as Record<string, unknown>).custom_extra_field).toBe('retained');
+      expect((result[0] as Record<string, unknown>).calories).toBe(650);
+      expect((result[0] as Record<string, unknown>).trainer).toBe(true);
     });
   });
 });

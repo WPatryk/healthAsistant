@@ -1,7 +1,7 @@
 /**
- * Custom API Error Class
+ * Custom API Error Classes
  *
- * Provides structured error handling for API requests with HTTP status codes.
+ * Provides structured error handling for API requests and response validation.
  */
 
 /**
@@ -118,6 +118,42 @@ export class IntervalsApiError extends Error {
       message: this.message,
       status: this.status,
       context: this.context,
+      stack: this.stack,
+      cause: this.cause?.message,
+    };
+  }
+}
+
+/**
+ * Custom error class for API response validation failures
+ * Thrown when remote data fails schema validation before caching or persistence
+ */
+export class ValidationError extends Error {
+  public readonly issues?: unknown[];
+  public readonly context?: Record<string, unknown>;
+
+  constructor(
+    message: string,
+    public readonly cause?: Error,
+    context?: Record<string, unknown>,
+    issues?: unknown[]
+  ) {
+    super(message);
+    this.name = 'ValidationError';
+    this.context = context;
+    this.issues = issues;
+
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, ValidationError);
+    }
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      context: this.context,
+      issues: this.issues,
       stack: this.stack,
       cause: this.cause?.message,
     };
