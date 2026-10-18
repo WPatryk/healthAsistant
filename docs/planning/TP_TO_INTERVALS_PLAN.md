@@ -10,7 +10,7 @@
 
 Local tickets 01 and 14 replace the positional fallback and the old equality check. Match by external ID, then by the same date and case-insensitive exact name; create a separate event when neither matches. Compare mapper-owned date, category, identity, name, duration, type, description and managed tags. Notes and zones are part of the description. Tag order and personal tags do not cause changes. Updates retain personal tags and leave unrelated metadata fields out of the update payload. Completed-session protection is unchanged.
 
-See [group 01 evidence and review status](../feature-hybrid-iteration-1/group-01/SUMMARY.md). The January status and implementation sketches below are historical; use current source signatures and tests rather than copying the sketches.
+See [group 01 evidence and review status](../../.planning/feature-hybrid-iteration-1/group-01/SUMMARY.md). The January status and implementation sketches below are historical; use current source signatures and tests rather than copying the sketches.
 
 ## Implementation Status
 

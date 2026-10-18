@@ -62,9 +62,9 @@ See `scripts/scrapers/README.md` for detailed setup instructions.
 
 Edit these files with your information:
 ```bash
-agents/context/profile.md              # Your stats, goals, preferences
-agents/context/acl-injury-history.md   # Injury details and status
-agents/context/current-phase.md        # Current training phase
+.claude/context/user/profile.md              # Your stats, goals, preferences
+.claude/context/user/acl-injury-history.md   # Injury details and status
+.claude/context/user/current-phase.md        # Current training phase
 ```
 
 ### 2. Try Your First Agent
@@ -547,6 +547,14 @@ The system supports importing nutrition data from Fitatu CSV exports for compreh
 npm run fitatu:import -- --file /path/to/fitatu-export.csv
 ```
 
+### Import validation and week selection
+
+The importer saves one Monday–Sunday week. Use `--date YYYY-MM-DD` or `--week current|last` to select it; without either option it selects the week containing the oldest valid entry. Importing every represented week automatically remains separate work.
+
+Calories, protein, carbohydrate and fat columns are required. Polish headers and the existing English aliases are supported. Each required cell must contain a complete nonnegative decimal; surrounding whitespace, zero, dot decimals and comma decimals are accepted. Scientific notation, units, negative values and non-finite numbers are rejected. A comma is always interpreted as a decimal separator, never as thousands grouping. Values retain the existing rounding to one decimal place.
+
+Fiber is optional: a missing column or blank cell stays absent; a supplied value must pass the same numeric checks. Missing required numeric headers fail the whole import. Invalid rows are skipped with a row-numbered warning; valid rows still import. If no valid entries remain in the selected week, the command exits unsuccessfully before saving and preserves existing intake. A successful import still replaces that week's file.
+
 ### What Gets Imported
 
 - **Meal entries** with full macro breakdown (calories, protein, carbs, fat, fiber)
@@ -556,7 +564,7 @@ npm run fitatu:import -- --file /path/to/fitatu-export.csv
 
 ### Data Storage
 
-Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_weekly-nutrition.json` where the date is the Monday of each week.
+Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_nutrition.json` where the date is the Monday of each week.
 
 ### Integration with Agents
 
@@ -570,16 +578,13 @@ Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_weekly-nutrition.json`
 
 ```
 .claude/
-└── commands/
-    ├── agents/
-    ├── workflows/
-    └── tools/
-
-agents/
-├── roles/                # 7 specialized agents
-├── workflows/            # Multi-agent coordinators
-├── tools/                # Quick logging commands
-└── context/              # Shared agent context, your profile and status
+├── commands/
+│   ├── agents/           # 7 specialized agents
+│   ├── workflows/        # Multi-agent coordinators
+│   └── tools/            # Quick logging commands
+└── context/
+    ├── agents/           # Shared agent context
+    └── user/             # Your profile and status
 
 data/
 ├── health/               # Medical exams, injury tracking
@@ -602,7 +607,7 @@ scripts/                  # Utility scripts (backup, etc.)
 
 ## How Agents Work Together
 
-Agents share context through `agents/context/shared-context.md`:
+Agents share context through `.claude/context/agents/shared-context.md`:
 
 **Example scenario**: Medical Trainer clears you for running
 1. Medical Trainer updates shared context with clearance
@@ -689,7 +694,7 @@ Comprehensive progress review and next-phase planning.
 ## Customization
 
 ### Adding New Agents
-Create new `.md` files in `agents/roles/`
+Create new `.md` files in `.claude/commands/agents/`
 
 ### Modifying Agent Behavior
 Edit agent prompt files to adjust expertise or communication style
@@ -698,7 +703,7 @@ Edit agent prompt files to adjust expertise or communication style
 Modify `templates/` files to track additional metrics
 
 ### Workflows
-Create custom workflows in `agents/workflows/`
+Create custom workflows in `.claude/commands/workflows/`
 
 ## Data Backup
 
@@ -717,7 +722,7 @@ Creates timestamped archive in `backups/` directory.
 ## Troubleshooting
 
 **Agent doesn't remember past conversations?**
-- Check if `agents/context/shared-context.md` is up to date
+- Check if `.claude/context/agents/shared-context.md` is up to date
 - Agents read context files at each interaction
 
 **Plans conflict (e.g., too much training)?**
@@ -725,7 +730,7 @@ Creates timestamped archive in `backups/` directory.
 - Agents should coordinate through shared context
 
 **ACL restrictions unclear?**
-- Check `agents/context/acl-injury-history.md`
+- Check `.claude/context/user/acl-injury-history.md`
 - Use `/medical-trainer` to get current status
 
 **Nutrition not matching training?**
