@@ -15,6 +15,7 @@ import {
   groupByDate,
   createDailyNutrition,
   createWeeklyNutrition,
+  groupByWeek,
   parseFitatuToWeekly,
 } from '../../../src/nutrition/fitatu-parser.js';
 import type { MealEntry } from '../../../src/types/nutrition-types.js';
@@ -543,6 +544,101 @@ describe('createWeeklyNutrition', () => {
 
     // Day 1: 1000 cal, Day 2: 450 cal → avg 725
     expect(weekly.averages.calories).toBe(725);
+  });
+});
+
+describe('groupByWeek', () => {
+  const entries: MealEntry[] = [
+    {
+      date: '2026-01-25', // Sunday (belongs to week starting 2026-01-19)
+      mealType: 'dinner',
+      name: 'Sunday Salmon',
+      calories: 480,
+      protein_g: 35,
+      carbs_g: 15,
+      fat_g: 28,
+    },
+    {
+      date: '2026-01-20', // Tuesday
+      mealType: 'breakfast',
+      name: 'Oatmeal',
+      calories: 450,
+      protein_g: 15,
+      carbs_g: 65,
+      fat_g: 12,
+    },
+    {
+      date: '2026-02-10', // Tuesday (belongs to week starting 2026-02-09)
+      mealType: 'lunch',
+      name: 'Chicken and Rice',
+      calories: 650,
+      protein_g: 45,
+      carbs_g: 55,
+      fat_g: 18,
+    },
+    {
+      date: '2026-02-09', // Monday (start of week 2026-02-09)
+      mealType: 'breakfast',
+      name: 'Eggs and Toast',
+      calories: 350,
+      protein_g: 20,
+      carbs_g: 30,
+      fat_g: 15,
+    },
+  ];
+
+  it('groups unsorted entries by Monday-based calendar week across Sunday/Monday boundaries', () => {
+    const grouped = groupByWeek(entries);
+
+    expect(grouped.size).toBe(2);
+    expect(grouped.has('2026-01-19')).toBe(true);
+    expect(grouped.has('2026-02-09')).toBe(true);
+
+    const week1 = grouped.get('2026-01-19')!;
+    expect(week1.weekStart).toBe('2026-01-19');
+    expect(week1.weekEnd).toBe('2026-01-25');
+    expect(week1.entries).toHaveLength(2);
+    expect(week1.entries.map((e) => e.name)).toEqual(['Sunday Salmon', 'Oatmeal']);
+
+    const week2 = grouped.get('2026-02-09')!;
+    expect(week2.weekStart).toBe('2026-02-09');
+    expect(week2.weekEnd).toBe('2026-02-15');
+    expect(week2.entries).toHaveLength(2);
+    expect(week2.entries.map((e) => e.name)).toEqual(['Chicken and Rice', 'Eggs and Toast']);
+  });
+
+  it('assigns Sunday to preceding week and Monday to new week', () => {
+    const boundaryEntries: MealEntry[] = [
+      {
+        date: '2026-01-25', // Sunday
+        mealType: 'dinner',
+        name: 'Sunday Meal',
+        calories: 500,
+        protein_g: 30,
+        carbs_g: 40,
+        fat_g: 20,
+      },
+      {
+        date: '2026-01-26', // Monday
+        mealType: 'breakfast',
+        name: 'Monday Meal',
+        calories: 400,
+        protein_g: 20,
+        carbs_g: 50,
+        fat_g: 10,
+      },
+    ];
+
+    const grouped = groupByWeek(boundaryEntries);
+
+    expect(grouped.size).toBe(2);
+    expect(grouped.get('2026-01-19')?.entries[0].name).toBe('Sunday Meal');
+    expect(grouped.get('2026-01-26')?.entries[0].name).toBe('Monday Meal');
+  });
+
+  it('returns empty map for empty entry array', () => {
+    const grouped = groupByWeek([]);
+    expect(grouped.size).toBe(0);
   });
 });
 
