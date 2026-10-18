@@ -45,7 +45,7 @@ npm run format
 
 ```
 health-assistant/
-├── .claude/        # AI agent system (agents, workflows, tools)
+├── agents/         # AI agent system (agents, workflows, tools)
 ├── src/            # TypeScript source code
 ├── tests/          # All test files
 ├── config/         # Configuration & templates

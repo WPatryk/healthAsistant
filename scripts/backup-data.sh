@@ -17,7 +17,7 @@ mkdir -p "$BACKUP_DIR"
 # Create compressed archive of all data
 echo "Backing up data files..."
 tar -czf "${BACKUP_DIR}/${BACKUP_FILE}" \
-    .claude/context/ \
+    agents/context/ \
     data/ \
     --exclude='*.tmp' \
     --exclude='.DS_Store'
