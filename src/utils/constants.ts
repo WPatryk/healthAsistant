@@ -34,6 +34,11 @@ export const RETRY = {
   RATE_LIMIT_WAIT_MS: 60_000,
 } as const;
 
+export const REQUEST = {
+  /** Per-attempt deadline, including response-body consumption, in milliseconds */
+  DEADLINE_MS: 30_000,
+} as const;
+
 /**
  * Cache configuration
  */
