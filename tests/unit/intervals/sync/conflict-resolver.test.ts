@@ -9,7 +9,11 @@ import {
   isCompletedWorkout,
   areEventsIdentical,
 } from '../../../../src/intervals/sync/conflict-resolver.js';
-import type { TrainingPeaksWorkout, EventData } from '../../../../src/types/intervals-types.js';
+import type {
+  TrainingPeaksWorkout,
+  EventData,
+  CreateEventRequest,
+} from '../../../../src/types/intervals-types.js';
 
 /**
  * Helper to create a minimal TrainingPeaksWorkout
@@ -46,7 +50,7 @@ describe('conflict-resolver', () => {
           createEvent({ id: 'event-2', external_id: 'tp-sync-2026-01-13-pm' }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, externalId);
+        const result = findMatchingEvent(workout, existingEvents, externalId);
 
         expect(result).not.toBeNull();
         expect(result?.id).toBe('event-1');
@@ -64,7 +68,7 @@ describe('conflict-resolver', () => {
           }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, externalId);
+        const result = findMatchingEvent(workout, existingEvents, externalId);
 
         expect(result).not.toBeNull();
         expect(result?.id).toBe('event-1');
@@ -81,7 +85,7 @@ describe('conflict-resolver', () => {
           }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, externalId);
+        const result = findMatchingEvent(workout, existingEvents, externalId);
 
         // external_id doesn't match, and date doesn't match, so returns null
         expect(result).toBeNull();
@@ -102,7 +106,7 @@ describe('conflict-resolver', () => {
           }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).not.toBeNull();
         expect(result?.id).toBe('event-1');
@@ -121,7 +125,7 @@ describe('conflict-resolver', () => {
           }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).not.toBeNull();
         expect(result?.id).toBe('event-1');
@@ -140,56 +144,7 @@ describe('conflict-resolver', () => {
           }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
-
-        // Falls through to index matching - should return event at index 0
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-1');
-      });
-    });
-
-    describe('Priority 3: date + order matching', () => {
-      it('should match by date and order when no name match', () => {
-        const workout = createWorkout({
-          date: '2026-01-13',
-          // No description, so can't match by name
-        });
-        const existingEvents = [
-          createEvent({ id: 'event-1', start_date_local: '2026-01-13T06:00:00' }),
-          createEvent({ id: 'event-2', start_date_local: '2026-01-13T18:00:00' }),
-        ];
-
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
-
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-1');
-      });
-
-      it('should match second workout to second event by index', () => {
-        const workout = createWorkout({
-          date: '2026-01-13',
-        });
-        const existingEvents = [
-          createEvent({ id: 'event-1', start_date_local: '2026-01-13T06:00:00' }),
-          createEvent({ id: 'event-2', start_date_local: '2026-01-13T18:00:00' }),
-        ];
-
-        const result = findMatchingEvent(workout, 1, existingEvents, 'tp-sync-2026-01-13-pm');
-
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-2');
-      });
-
-      it('should return null if index exceeds available events', () => {
-        const workout = createWorkout({
-          date: '2026-01-13',
-        });
-        const existingEvents = [
-          createEvent({ id: 'event-1', start_date_local: '2026-01-13T06:00:00' }),
-        ];
-
-        // workoutIndex 1, but only one event exists
-        const result = findMatchingEvent(workout, 1, existingEvents, 'tp-sync-2026-01-13-pm');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).toBeNull();
       });
@@ -198,7 +153,7 @@ describe('conflict-resolver', () => {
     describe('no match scenarios', () => {
       it('should return null when no events exist', () => {
         const workout = createWorkout({ date: '2026-01-13' });
-        const result = findMatchingEvent(workout, 0, [], 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, [], 'tp-sync-2026-01-13-am');
 
         expect(result).toBeNull();
       });
@@ -210,7 +165,7 @@ describe('conflict-resolver', () => {
           createEvent({ id: 'event-2', start_date_local: '2026-01-12T00:00:00' }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).toBeNull();
       });
@@ -222,7 +177,7 @@ describe('conflict-resolver', () => {
         });
         const existingEvents: EventData[] = [];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).toBeNull();
       });
@@ -238,11 +193,9 @@ describe('conflict-resolver', () => {
           createEvent({ id: 'event-1', start_date_local: '2026-01-13T00:00:00', name: 'Run' }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
-        // Falls through to index matching
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-1');
+        expect(result).toBeNull();
       });
 
       it('should handle event with null name', () => {
@@ -254,11 +207,9 @@ describe('conflict-resolver', () => {
           createEvent({ id: 'event-1', start_date_local: '2026-01-13T00:00:00', name: null }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
-        // Can't match by name (null), falls through to index
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-1');
+        expect(result).toBeNull();
       });
 
       it('should handle event with undefined name', () => {
@@ -270,22 +221,20 @@ describe('conflict-resolver', () => {
           createEvent({ id: 'event-1', start_date_local: '2026-01-13T00:00:00', name: undefined }),
         ];
 
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
-        expect(result).not.toBeNull();
-        expect(result?.id).toBe('event-1');
+        expect(result).toBeNull();
       });
 
       it('should filter events by date correctly with different time components', () => {
-        const workout = createWorkout({ date: '2026-01-13' });
+        const workout = createWorkout({ date: '2026-01-13', description: 'Easy Run' });
         const existingEvents = [
-          createEvent({ id: 'event-1', start_date_local: '2026-01-13T06:00:00' }),
+          createEvent({ id: 'event-1', start_date_local: '2026-01-13T06:00:00', name: 'Easy Run' }),
           createEvent({ id: 'event-2', start_date_local: '2026-01-13T23:59:59' }),
           createEvent({ id: 'event-3', start_date_local: '2026-01-14T00:00:00' }),
         ];
 
-        // Should match first event on Jan 13 by index
-        const result = findMatchingEvent(workout, 0, existingEvents, 'tp-sync-2026-01-13-am');
+        const result = findMatchingEvent(workout, existingEvents, 'tp-sync-2026-01-13-am');
 
         expect(result).not.toBeNull();
         expect(result?.id).toBe('event-1');
@@ -321,184 +270,80 @@ describe('conflict-resolver', () => {
   });
 
   describe('areEventsIdentical', () => {
-    it('should return true when name, duration, and type match', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 3600, // 60 minutes in seconds
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(true);
+    const expected: CreateEventRequest = {
+      start_date_local: '2026-01-13T00:00:00',
+      category: 'WORKOUT',
+      external_id: 'tp-sync-2026-01-13-am',
+      name: 'Easy Run',
+      type: 'Run',
+      moving_time: 3600,
+      description: 'Easy Run\nStay relaxed',
+      tags: ['tp-sync', 'run'],
+    };
+    const event = createEvent({
+      start_date_local: '2026-01-13T00:00:00',
+      category: 'WORKOUT',
+      external_id: 'tp-sync-2026-01-13-am',
+      name: 'Easy Run',
+      type: 'Run',
+      moving_time: 3600,
+      description: 'Easy Run\nStay relaxed',
+      tags: ['tp-sync', 'run'],
     });
 
-    it('should return false when name differs', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Different Name',
-        moving_time: 3600,
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
+    it('skips an unchanged mapped session', () => {
+      expect(areEventsIdentical(expected, event)).toBe(true);
     });
 
-    it('should return false when duration differs', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 3000, // 50 minutes, not 60
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
+    it.each([
+      { name: 'Different Name' },
+      { name: 'easy run' },
+      { name: null },
+      { moving_time: 3000 },
+      { moving_time: null },
+      { moving_time: undefined },
+      { type: 'Ride' },
+      { type: 'run' },
+      { type: null },
+      { description: 'Easy Run\nDifferent instructions' },
+      { description: null },
+      { tags: ['tp-sync'] },
+      { tags: ['tp-sync', 'run', 'tt-coach-plan'] },
+      { tags: null },
+      { external_id: 'another-plan' },
+      { start_date_local: '2026-01-13T06:00:00' },
+      { category: 'TARGET' },
+    ])('detects changed mapped fields: %j', (changes) => {
+      expect(areEventsIdentical(expected, { ...event, ...changes })).toBe(false);
     });
 
-    it('should return false when type differs', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 3600,
-        type: 'Ride', // Different type
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
+    it('ignores personal metadata and tag order', () => {
+      expect(
+        areEventsIdentical(expected, {
+          ...event,
+          tags: ['personal', 'run', 'tp-sync'],
+          color: '#123456',
+          load_target: 45,
+        })
+      ).toBe(true);
     });
 
-    it('should handle undefined duration_minutes', () => {
-      const workout = createWorkout({
-        duration_minutes: undefined,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 0,
-        type: 'Run',
-      });
+    it.each([null, undefined, 0])(
+      'normalizes an absent duration to the calendar default %s',
+      (moving_time) => {
+        expect(
+          areEventsIdentical({ ...expected, moving_time: undefined }, { ...event, moving_time })
+        ).toBe(true);
+      }
+    );
 
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(true);
-    });
-
-    it('should handle null moving_time in event', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: null,
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle undefined moving_time in event', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: undefined,
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle null name in event', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: null,
-        moving_time: 3600,
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle null type in event', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 3600,
-        type: null,
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle zero duration correctly', () => {
-      const workout = createWorkout({
-        duration_minutes: 0,
-      });
-      const event = createEvent({
-        name: 'Rest Day',
-        moving_time: 0,
-        type: 'Rest',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Rest Day', 'Rest');
-
-      expect(result).toBe(true);
-    });
-
-    it('should be case-sensitive for name comparison', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'easy run', // lowercase
-        moving_time: 3600,
-        type: 'Run',
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
-
-    it('should be case-sensitive for type comparison', () => {
-      const workout = createWorkout({
-        duration_minutes: 60,
-      });
-      const event = createEvent({
-        name: 'Easy Run',
-        moving_time: 3600,
-        type: 'run', // lowercase
-      });
-
-      const result = areEventsIdentical(workout, event, 'Easy Run', 'Run');
-
-      expect(result).toBe(false);
-    });
+    it.each([null, undefined, ''])(
+      'normalizes an absent description to the calendar default %s',
+      (description) => {
+        expect(
+          areEventsIdentical({ ...expected, description: undefined }, { ...event, description })
+        ).toBe(true);
+      }
+    );
   });
 });

@@ -6,6 +6,14 @@
 
 ---
 
+
+## Sync maintenance — 2026-10-18
+
+Local tickets 01 and 14 have a local implementation for safe calendar matching and coach-instruction refreshes. Sync accepts external-ID or same-date name matches; unrelated events get a separate new event. Description, notes, zones and managed-tag changes enter conflict resolution; personal tags remain intact and unchanged mapped content is skipped. Completed-session protection remains in place.
+
+Offline checks, the independent review verdict and remaining limitations are recorded in [the group 01 handoff](../../.planning/feature-hybrid-iteration-1/group-01/SUMMARY.md). Completion depends on that evidence. Publication status and the exact merged revision are recorded in [the delivery record](../../.planning/feature-hybrid-iteration-1/group-01/delivery.md); do not treat a clear local review as a merged change. Ticket 03 (scraper/rest-day handling) and the remaining approved ticket groups are still separate work. Master ticket-state reconciliation belongs to the coordinator.
+
+
 ## Overview
 
 This plan breaks down the hybrid scenario into **30 one-day tasks** organized across 3 iterations. Each task is designed to be completable in a single focused work session (4-8 hours).

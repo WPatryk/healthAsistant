@@ -113,6 +113,8 @@ npm run intervals:sync -- --date 2026-01-13 -y
 ```
 
 **Core Features:**
+- **Safe calendar matching** - External ID first, then the same date and name; unrelated events are preserved in interactive, automatic and dry-run sync.
+- **Coach instruction refresh** - Description, coach notes, zones and managed-tag changes use conflict resolution. Unchanged mapped content is skipped; personal tags and unrelated calendar metadata are preserved.
 - ✅ **Idempotent sync** - Safe to re-run, no duplicates created
 - ✅ **Interactive conflict resolution** - Choose to keep/update/create events
 - ✅ **Preserves user edits** - intervals.icu is source of truth for actual data

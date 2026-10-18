@@ -132,7 +132,7 @@ Automatic synchronization of training plans from TrainingPeaks to intervals.icu 
 - **Auto-Update Mode**: Non-interactive sync (`--auto-update` / `-y`) for automated workflows
 - **Smart Workout Names**: Extract meaningful names from descriptions when title is "Untitled Workout"
 - **Discipline Inference**: Smart detection of workout type from Polish/English content
-- **Type Comparison**: Conflict detection compares name, duration, AND workout type
+- **Mapped Content Comparison**: Conflict detection compares mapper-owned fields, including description (coach notes and zones) and managed tags; unrelated metadata and personal tags do not cause changes. Matching uses external ID or the same date and name, without a positional fallback. See [group 01 evidence and review status](../../.planning/feature-hybrid-iteration-1/group-01/SUMMARY.md).
 - **Granular Tagging System** (January 8, 2026):
   - `tp-sync`: Base tag for all synced workouts (replaces `trainingpeaks-sync`)
   - `tt-coach-plan`: Automatically added when workout has trainer notes

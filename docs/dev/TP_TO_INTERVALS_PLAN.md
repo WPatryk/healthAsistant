@@ -6,6 +6,12 @@
 
 **Last Updated**: 2026-01-08
 
+## Current sync behavior — 2026-10-18
+
+Local tickets 01 and 14 replace the positional fallback and the old equality check. Match by external ID, then by the same date and case-insensitive exact name; create a separate event when neither matches. Compare mapper-owned date, category, identity, name, duration, type, description and managed tags. Notes and zones are part of the description. Tag order and personal tags do not cause changes. Updates retain personal tags and leave unrelated metadata fields out of the update payload. Completed-session protection is unchanged.
+
+See [group 01 evidence and review status](../../.planning/feature-hybrid-iteration-1/group-01/SUMMARY.md). The January status and implementation sketches below are historical; use current source signatures and tests rather than copying the sketches.
+
 ## Implementation Status
 
 ### ✅ Completed (Phases 1-6 + Enhancements)
@@ -160,9 +166,9 @@ All design decisions were made collaboratively to ensure the sync behavior match
 
 **Decision**: Multi-level matching strategy:
 
-1. **Primary**: Match by `external_id` (e.g., `tp-sync-2026-01-13-mon-am`)
+1. **Primary**: Match by `external_id` (e.g., `tp-sync-2026-01-13-am`)
 2. **Secondary**: Match by date + name (case-insensitive)
-3. **Fallback**: Match by date + order (if multiple workouts same day)
+3. **No identity match**: Create a separate event; date and position alone are insufficient.
 
 **Name Matching**: Case-insensitive exact match
 - ✅ "Easy Run" matches "easy run"
@@ -177,8 +183,8 @@ All design decisions were made collaboratively to ensure the sync behavior match
 - `tags`: Include `trainingpeaks-sync` tag
 
 **Behavior on Re-run**:
-- Events with matching `external_id`: Detected and skipped
-- Existing events without `external_id`: Interactive conflict resolution
+- Events with matching `external_id`: Skip unchanged mapped content; resolve changed content interactively or with auto-update.
+- Existing events without `external_id`: Match only by the same date and name; otherwise create separately.
 - New workouts: Created
 
 ### 4. Batch vs Individual Operations
@@ -296,7 +302,7 @@ Summary: 3 to create, 1 to skip, 1 conflict
 
 ---
 
-## Proposed Changes
+## Historical proposed changes (January 2026)
 
 ### 1. Type Definitions
 

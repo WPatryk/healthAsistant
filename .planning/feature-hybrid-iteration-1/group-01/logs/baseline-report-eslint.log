@@ -1,0 +1,171 @@
+
+D:\workspace\health-assistant\healthAsistant\tests\unit\intervals\generate-recovery-summary.test.ts
+   95:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+   95:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+   95:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  110:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  110:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  110:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  126:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  126:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  126:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  140:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  140:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  140:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  174:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  174:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  174:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  191:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  191:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  191:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  216:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  216:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  216:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  231:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  231:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  231:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  244:11  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  244:50  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  244:55  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  251:7   error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  251:46  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  251:51  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  258:7   error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  258:46  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  258:51  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  265:7   error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  265:46  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  265:51  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  272:7   error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  272:46  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  272:51  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  292:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  292:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  292:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  311:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  311:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  311:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  327:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  327:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  327:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  343:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  343:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  343:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  364:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  364:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  364:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  386:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  386:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  386:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  406:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  406:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  406:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  423:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  423:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  423:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  440:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  440:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  440:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  456:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  456:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  456:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  471:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  471:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  471:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  484:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  484:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  484:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  501:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  501:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  501:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  516:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  516:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  516:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  529:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  529:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  529:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+  544:13  error    Unsafe assignment of an `any` value           @typescript-eslint/no-unsafe-assignment
+  544:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  544:57  error    Unsafe member access .mock on an `any` value  @typescript-eslint/no-unsafe-member-access
+
+D:\workspace\health-assistant\healthAsistant\tests\unit\intervals\save-ai-insights.test.ts
+   12:13  error    'path' is defined but never used                             @typescript-eslint/no-unused-vars
+  173:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  173:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  173:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  174:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  174:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  174:32  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  187:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  187:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  187:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  197:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  197:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  197:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  198:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  198:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  198:32  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  209:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  209:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  209:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  210:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  210:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  210:32  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  227:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  227:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  227:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  228:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  228:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  228:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  228:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  229:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  230:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  231:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  245:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  245:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  245:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  245:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  246:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  247:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  248:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  249:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  249:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  249:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  250:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  251:10  error    Unsafe member access .mockReturnValueOnce on an `any` value  @typescript-eslint/no-unsafe-member-access
+  259:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  259:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  259:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  267:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  267:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  267:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  278:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  278:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  278:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  279:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  279:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  279:32  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  292:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  292:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  292:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  302:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  302:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  302:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  303:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  303:27  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  303:32  error    Unsafe member access .mockImplementation on an `any` value   @typescript-eslint/no-unsafe-member-access
+  315:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  315:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  315:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  325:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  325:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  325:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  334:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  334:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  334:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+  342:7   error    Unsafe call of a(n) `any` typed value                        @typescript-eslint/no-unsafe-call
+  342:25  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  342:30  error    Unsafe member access .mockReturnValue on an `any` value      @typescript-eslint/no-unsafe-member-access
+
+✖ 164 problems (113 errors, 51 warnings)
+
