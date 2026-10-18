@@ -6,6 +6,10 @@
 ---
 
 
+## Weekly analysis maintenance — 2026-10-18
+
+Local ticket 04 is implemented on `fix/group-04-weekly-history`; verification and evidence are recorded in [Group 04 evidence](../../.planning/feature-hybrid-iteration-1/group-04/checks.md). Weekly analysis now loads up to 6 preceding weeks of activity history for the 42-day rolling fitness (CTL) calculation while keeping weekly summary metrics (activities, hours, TSS, distance) strictly limited to the target week. Previous-week training load is derived directly from the prior week's non-breathing activities, correctly distinguishing missing history (`null`) from a confirmed zero-load week (`0`). Offline orchestration tests and real-run child subprocesses verify fitness warmup, load change, and isolation across multi-week, confirmed zero, missing history, and rejected input scenarios. PR delivery and merge remain pending.
+
 ## Development coordination — 2026-10-18
 
 Shared guides and group templates now defer model selection and quota fallbacks to [ticket-group-executor](../../.agents/skills/ticket-group-executor/SKILL.md) from Group 04 onward. Every review still requires a fresh independent context. The user confirmed Group 03 is ongoing; its explicit model policy and prompt remain unchanged. This guidance update starts no implementation group and changes no ticket completion state. Validation and independent review status are recorded in [policy-update evidence](../../.planning/feature-hybrid-iteration-1/model-policy-update/documentation-impact.md).
