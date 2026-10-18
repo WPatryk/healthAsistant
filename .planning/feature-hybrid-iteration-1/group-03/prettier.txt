@@ -1,0 +1,8 @@
+src/scrapers/pages/CalendarPage.ts 256ms
+src/scrapers/trainingpeaks-scraper.ts 48ms
+src/utils/date-helpers.ts 29ms
+tests/unit/scrapers/pages/calendar-page.test.ts 46ms
+tests/unit/scrapers/trainingpeaks-scraper.test.ts 28ms
+tests/unit/scrapers/scraper-sync.test.ts 13ms
+tests/unit/utils/date-helpers.test.ts 46ms
+.planning/feature-hybrid-iteration-1/group-03/run-cli.mjs 220ms

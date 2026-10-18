@@ -85,7 +85,7 @@ describe('CalendarPage', () => {
       expect(mockPage.waitForTimeout).toHaveBeenCalledWith(2000);
     });
 
-    it('handles day locator not visible gracefully', async () => {
+    it('rejects a week that cannot be verified', async () => {
       const dayLocator = createMockLocator({
         shouldThrow: true,
         throwMessage: 'Day not visible',
@@ -100,8 +100,7 @@ describe('CalendarPage', () => {
 
       const calendarPage = new CalendarPage(mockPage);
 
-      // Should not throw, just warn
-      await expect(calendarPage.navigateToWeek('2026-01-26')).resolves.not.toThrow();
+      await expect(calendarPage.navigateToWeek('2026-01-26')).rejects.toThrow('2026-01-26');
     });
   });
 
@@ -137,7 +136,7 @@ describe('CalendarPage', () => {
   });
 
   describe('getWorkoutsForDay', () => {
-    it('returns empty array when day is not visible', async () => {
+    it('rejects a day that is not visible', async () => {
       const dayLocator = createMockLocator({ isVisible: false });
       dayLocator.isVisible = vi.fn().mockResolvedValue(false);
 
@@ -150,12 +149,10 @@ describe('CalendarPage', () => {
       });
 
       const calendarPage = new CalendarPage(mockPage);
-      const result = await calendarPage.getWorkoutsForDay('2026-01-26');
-
-      expect(result).toEqual([]);
+      await expect(calendarPage.getWorkoutsForDay('2026-01-26')).rejects.toThrow('2026-01-26');
     });
 
-    it('returns empty array when activities container not loaded', async () => {
+    it('rejects a day whose content did not load', async () => {
       const activitiesLocator = createMockLocator({
         shouldThrow: true,
         throwMessage: 'Activities not found',
@@ -173,9 +170,7 @@ describe('CalendarPage', () => {
       });
 
       const calendarPage = new CalendarPage(mockPage);
-      const result = await calendarPage.getWorkoutsForDay('2026-01-26');
-
-      expect(result).toEqual([]);
+      await expect(calendarPage.getWorkoutsForDay('2026-01-26')).rejects.toThrow('2026-01-26');
     });
 
     it('returns workout locators for each workout card', async () => {

@@ -1,0 +1,60 @@
+warning: in the working copy of 'docs/dev/HYBRID_IMPLEMENTATION_PLAN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/dev/TASK_TRACKER.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/scrapers/pages/CalendarPage.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/scrapers/trainingpeaks-scraper.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/utils/date-helpers.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/scrapers/pages/calendar-page.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/scrapers/trainingpeaks-scraper.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/utils/date-helpers.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/CHECKLIST.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/SUMMARY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/baseline-cli.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/checks.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/delivery.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/docs-validation.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/documentation-impact.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/final-cli.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/orientation.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/real-run.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/run-cli.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/summary.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/ticket-03-cli.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/ticket-03.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.planning/feature-hybrid-iteration-1/group-03/ticket-16.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/scrapers/scraper-sync.test.ts', LF will be replaced by CRLF the next time Git touches it
+.planning/feature-hybrid-iteration-1/group-03/CHECKLIST.md:70: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/final-tests.txt:303: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/repository-lint-baseline.txt:175: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-green.txt:163: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:87: trailing whitespace.
++- Expected: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:92: trailing whitespace.
+++ Received: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:97: trailing whitespace.
++    102| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:108: trailing whitespace.
++- Expected: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:113: trailing whitespace.
+++ Received: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:117: trailing whitespace.
++    150| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:122: trailing whitespace.
++    154| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:129: trailing whitespace.
++- Expected: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:134: trailing whitespace.
+++ Received: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:138: trailing whitespace.
++    171| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:143: trailing whitespace.
++    175| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-red.txt:152: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-sync-red.txt:76: trailing whitespace.
++- Expected: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-sync-red.txt:79: trailing whitespace.
+++ Received: 
+.planning/feature-hybrid-iteration-1/group-03/ticket-03-sync-red.txt:103: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/ticket-16-green.txt:303: new blank line at EOF.
+.planning/feature-hybrid-iteration-1/group-03/ticket-16-red.txt:137: trailing whitespace.
++    306| 
+.planning/feature-hybrid-iteration-1/group-03/ticket-16-red.txt:171: new blank line at EOF.

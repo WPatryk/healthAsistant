@@ -7,6 +7,10 @@
 ---
 
 
+## Coach parsing maintenance — 2026-10-18
+
+Local tickets 03 and 16 are implemented on `fix/group-03-coach-workout-parsing`: wrong-week, missing or unreadable day content aborts before persistence and combined sync; confirmed rest days create no placeholder workouts; compound durations retain hours. Source checking, 228 focused tests, changed-file lint/format and five actual browser/CLI fixture scenarios pass. Three rejected imports preserve exact existing synthetic plan bytes and never reach sync. [Group 03 evidence](../../.planning/feature-hybrid-iteration-1/group-03/SUMMARY.md) records acceptance checks and real-run proof. Fresh independent Codex review is CLEAR for both tickets and documentation/evidence. Normal hooks pass all 907 tests in 30 files. [PR #23](https://github.com/WPatryk/healthAsistant/pull/23) is open and linked to the implementation thread; merge remains pending. Live TrainingPeaks behavior is unverified. Existing report-test lint and test-inclusive type issues remain outside this group. Coordinator dashboard reconciliation remains separate.
+
 ## Development coordination — 2026-10-18
 
 Shared guides and group templates now defer model selection and quota fallbacks to [ticket-group-executor](../../.agents/skills/ticket-group-executor/SKILL.md) from Group 04 onward. Every review still requires a fresh independent context. The user confirmed Group 03 is ongoing; its explicit model policy and prompt remain unchanged. This guidance update starts no implementation group and changes no ticket completion state. Validation and independent review status are recorded in [policy-update evidence](../../.planning/feature-hybrid-iteration-1/model-policy-update/documentation-impact.md).

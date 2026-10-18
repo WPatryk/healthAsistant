@@ -123,6 +123,8 @@ Quick logging commands:
 
 The system includes automated scraping to import your real coach's training plans from TrainingPeaks.
 
+The import verifies the requested week and readable content for every day. Confirmed rest days produce no workout entries; missing days or unreadable content abort before saving, preserving the existing plan and preventing the combined workflow from reaching calendar sync. Compound durations such as `1h 30min` are stored as 90 minutes. A completely empty week stores an empty workout list, which sync rejects without calendar writes.
+
 ### Why This Matters
 If you work with a human coach who provides plans via TrainingPeaks, their plan becomes the **PRIMARY** training source. The AI triathlon coach shifts to analysis/comparison mode, and all other agents (nutritionist, strength coach, cook) coordinate around your coach's actual plan.
 

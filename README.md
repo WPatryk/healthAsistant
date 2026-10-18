@@ -93,6 +93,8 @@ health-assistant/
 
 ### TrainingPeaks Sync Workflow
 
+The scraper verifies the requested week and each day's content before saving. Confirmed rest days add no workouts. Missing or unreadable days abort the import, preserve the existing plan and stop the combined workflow before calendar sync. Durations such as `1h 30min` retain the full 90 minutes. A fully empty week saves an empty workout list; standalone sync rejects it without calendar writes.
+
 Sync your coach's training plan from TrainingPeaks to intervals.icu with full automation and conflict resolution:
 
 ```bash

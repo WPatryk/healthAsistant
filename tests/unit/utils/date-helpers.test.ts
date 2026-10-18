@@ -132,6 +132,8 @@ describe('parseDuration', () => {
 
   it('should parse "Xh Ym" format', () => {
     expect(parseDuration('1h 30m')).toBe(90);
+    expect(parseDuration('1h 30min')).toBe(90);
+    expect(parseDuration('2 hours 15 minutes')).toBe(135);
     expect(parseDuration('2h 15m')).toBe(135);
   });
 
