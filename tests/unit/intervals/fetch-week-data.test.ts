@@ -676,7 +676,7 @@ describe('fetch-week-data', () => {
 
       const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, true);
 
-      expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
+      expect(result).toBeNull();
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(mockClient.getWeekData).not.toHaveBeenCalled();
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -876,7 +876,9 @@ describe('fetch-week-data', () => {
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-19'); // 2 weeks
 
-      await fetchDateRange(mockClient, fromDate, toDate, {});
+      await expect(fetchDateRange(mockClient, fromDate, toDate, {})).rejects.toThrow(
+        'Failed to fetch weeks: 2025-01-06'
+      );
 
       // Caller makes exactly 1 attempt for week 1 (fails), then 1 attempt for week 2 (succeeds) = 2 total
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -886,13 +888,14 @@ describe('fetch-week-data', () => {
     it('handles IntervalsApiError gracefully', async () => {
       const apiError = new IntervalsApiError('Internal Server Error', 500);
 
-      // Mock to reject once (client owns retries; caller handles error and logs)
-      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockRejectedValueOnce(apiError);
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockRejectedValue(apiError);
 
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-06');
 
-      await fetchDateRange(mockClient, fromDate, toDate, {});
+      await expect(fetchDateRange(mockClient, fromDate, toDate, {})).rejects.toThrow(
+        'Failed to fetch weeks: 2025-01-06'
+      );
 
       expect(console.error).toHaveBeenCalled();
       // eslint-disable-next-line @typescript-eslint/unbound-method
