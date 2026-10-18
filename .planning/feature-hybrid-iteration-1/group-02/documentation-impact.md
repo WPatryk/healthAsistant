@@ -25,3 +25,7 @@ Applies to local tickets 02 and 15. Checked against the implementation base rath
 Repository-wide case-insensitive searches covered Fitatu, CSV, parseNumber/parseFitatuCsv/createWeeklyNutrition callers, fitatu:import, numeric headers and weekly-nutrition filenames across README, docs, hidden .claude instructions, planning and source/tests (excluding installed dependencies and personal data). Changed links and command paths are checked offline; docs-validation.txt records results. The actual CLI entry behind the documented npm script was exercised against isolated files and real storage; real-run.md includes exact commands, fixtures and output.
 
 Review/publication facts are in the independent review and delivery records. Pending merge must not be reported as merged. No automatic multi-week import, wider architecture completion or remote CI pass is claimed.
+
+## Delivery reconciliation
+
+Roadmap and tracker now record CLEAR independent review, the successful normal hook and actual open PR #22; they explicitly retain pending merge. Per-ticket handoffs link to the delivery record. This metadata-only update leaves source, tests, fixtures, policy and real-run inputs unchanged. All updated links are validated again before the fresh delivery review. Normal-hook logs, reviewed-snapshot mapping, push/linking and remote CI observation are retained in delivery.md; no CI pass is inferred from an empty check list.
