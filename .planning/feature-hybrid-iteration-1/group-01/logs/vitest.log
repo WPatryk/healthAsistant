@@ -1,0 +1,140 @@
+
+ RUN  v4.0.13 D:/workspace/health-assistant/healthAsistant
+
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 1: external_id matching > should match by external_id (highest priority) 2ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 1: external_id matching > should return event with matching external_id regardless of date 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 1: external_id matching > should not match when external_id is different and date does not match 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 2: date + name matching > should match by date and name (case-insensitive) 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 2: date + name matching > should match first line of description to event name 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > Priority 2: date + name matching > should not match if name is different 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > no match scenarios > should return null when no events exist 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > no match scenarios > should return null when no events on same date 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > no match scenarios > should return null when workout has no description and no events at index 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > edge cases > should handle empty description string 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > edge cases > should handle event with null name 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > edge cases > should handle event with undefined name 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > findMatchingEvent > edge cases > should filter events by date correctly with different time components 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > isCompletedWorkout > should return true when category is "ACTIVITY" 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > isCompletedWorkout > should return false when category is "WORKOUT" 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > isCompletedWorkout > should return false when category is other value 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > isCompletedWorkout > should return false when category is empty string 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > isCompletedWorkout > should be case-sensitive for category comparison 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > skips an unchanged mapped session 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"name":"Different Name"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"name":"easy run"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"name":null} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"moving_time":3000} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"moving_time":null} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"type":"Ride"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"type":"run"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"type":null} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"description":"Easy Run\nDifferent instructions"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"description":null} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"tags":["tp-sync"]} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"tags":["tp-sync","run","tt-coach-plan"]} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"tags":null} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"external_id":"another-plan"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"start_date_local":"2026-01-13T06:00:00"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > detects changed mapped fields: {"category":"TARGET"} 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > ignores personal metadata and tag order 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent duration to the calendar default null 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent duration to the calendar default undefined 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent duration to the calendar default 0 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent description to the calendar default null 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent description to the calendar default undefined 0ms
+ ✓ tests/unit/intervals/sync/conflict-resolver.test.ts > conflict-resolver > areEventsIdentical > normalizes an absent description to the calendar default  0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "am" suffix for first workout (index 0) 2ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "pm" suffix for second workout (index 1) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "workout-N" suffix for third+ workouts (index >= 2) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should include the date in the external ID 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should always start with "tp-sync-" prefix 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Run" to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Running" to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Bike" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Cycling" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Indoor Cycling" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Swim" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Swimming" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Lap Swimming" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Strength" to "WeightTraining" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Weight Training" to "WeightTraining" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Yoga" to "Yoga" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Rest" to "Rest" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Cross Training" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map unknown disciplines to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should use "Other" when discipline is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map "Breathing" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map team running to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map "Wolne" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map "Over-Unders" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map swimming workout notation to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map running location to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use first line of description as name 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description is empty 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description has only whitespace 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "Untitled Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "untitled workout" (case-insensitive) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "New Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use first line if generic title has no second line 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should trim whitespace from extracted name 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should convert duration from minutes to seconds 2ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should handle fractional minutes 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should return undefined when duration_minutes is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should handle zero duration 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include main description 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include trainer notes with header 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include zones with header 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should combine all description parts 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should return undefined when no description parts exist 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should handle null trainer_notes 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should handle null zones 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > start_date_local formatting > should format date with midnight time 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > start_date_local formatting > should preserve the date exactly 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > external_id generation > should generate external_id using the workout date and index 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > external_id generation > should use different external_ids for different indices 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should set category to "WORKOUT" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should include "tp-sync" tag 1ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should include activity type tag 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should have tp-sync and activity type tags for workout without trainer notes 1ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should add "tt-coach-plan" tag when trainer_notes is present 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should not add "tt-coach-plan" tag when trainer_notes is null 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should not add "tt-coach-plan" tag when trainer_notes is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Run to "run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Bike/Ride to "bike" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Swim to "swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map WeightTraining to "gym" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Yoga to "yoga" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Rest to "rest" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map unknown disciplines to "other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > complete transformation > should transform a complete workout correctly 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > complete transformation > should transform a minimal workout correctly 0ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode 11ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode 6ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'dry-run' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps the accepted same-date name match 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=false 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=true 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'description'-only change through interactive updates 11ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'coach notes'-only change through interactive updates 11ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'zones'-only change through interactive updates 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > treats unchanged mapped content with reordered tags and personal metadata as a no-op 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed sessions when only the coach note changes 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'automatic' mode 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'dry-run' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps unchanged notes and zones as a no-op 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > removes old notes and zones from the update payload 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > explicitly clears a removed description 6ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'missing managed tag' without discarding personal tags 6ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'stale managed tags' without discarding personal tags 4ms
+
+ Test Files  3 passed (3)
+      Tests  131 passed (131)
+   Start at  14:13:14
+   Duration  695ms (transform 355ms, setup 0ms, collect 688ms, tests 145ms, environment 0ms, prepare 25ms)
+

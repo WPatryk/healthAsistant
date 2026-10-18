@@ -1,0 +1,226 @@
+
+ RUN  v4.0.13 D:/workspace/health-assistant/healthAsistant
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode
+CAPTURE creation {"result":{"week_start":"2026-10-19","week_end":"2026-10-25","created":[],"updated":[{"id":"coach-run-42","athlete_id":"athlete-test","start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","external_id":"tp-sync-2026-10-19-am","name":"Old Run","type":"Run","moving_time":2400}],"skipped":[],"failed":[],"conflicts":[]},"creates":[],"updates":[["manual-gym-77",{"start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","type":"Run","name":"Easy Run","description":"Easy Run\nKeep it easy","moving_time":2400,"external_id":"tp-sync-2026-10-19-am","tags":["tp-sync","run"]}]]}
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode
+CAPTURE creation {"result":{"week_start":"2026-10-19","week_end":"2026-10-25","created":[],"updated":[{"id":"coach-run-42","athlete_id":"athlete-test","start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","external_id":"tp-sync-2026-10-19-am","name":"Old Run","type":"Run","moving_time":2400}],"skipped":[],"failed":[],"conflicts":[]},"creates":[],"updates":[["manual-gym-77",{"start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","type":"Run","name":"Easy Run","description":"Easy Run\nKeep it easy","moving_time":2400,"external_id":"tp-sync-2026-10-19-am","tags":["tp-sync","run"]}]]}
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode
+CAPTURE creation {"result":{"week_start":"2026-10-19","week_end":"2026-10-25","created":[],"updated":[],"skipped":[],"failed":[],"conflicts":[{"workout":{"day":"Monday","date":"2026-10-19","discipline":"Running","description":"Easy Run\nKeep it easy","duration_minutes":40},"existingEvent":{"id":"manual-gym-77","athlete_id":"athlete-test","start_date_local":"2026-10-19T18:00:00","category":"WORKOUT","name":"Gym","type":"WeightTraining"},"userChoice":"pending"}]},"creates":[],"updates":[]}
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode
+CAPTURE update [["coach-run-42",{"start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","type":"Run","name":"Easy Run","description":"Easy Run\nKeep it easy","moving_time":2400,"external_id":"tp-sync-2026-10-19-am","tags":["tp-sync","run"]}]]
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode
+CAPTURE update [["coach-run-42",{"start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","type":"Run","name":"Easy Run","description":"Easy Run\nKeep it easy","moving_time":2400,"external_id":"tp-sync-2026-10-19-am","tags":["tp-sync","run"]}]]
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'dry-run' mode
+CAPTURE update []
+
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode 13ms
+   → expected [] to have a length of 1 but got +0
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode 4ms
+   → expected [] to have a length of 1 but got +0
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode 4ms
+   → expected [] to have a length of 1 but got +0
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode 6ms
+   → expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_PAYLOAD' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_PAYLOAD",
++   {
++     "category": "WORKOUT",
++     "description": "Easy Run
++ Keep it easy",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Easy Run",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode 4ms
+   → expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_PAYLOAD' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_PAYLOAD",
++   {
++     "category": "WORKOUT",
++     "description": "Easy Run
++ Keep it easy",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Easy Run",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'dry-run' mode 3ms
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps the accepted same-date name match 3ms
+   → expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_PAYLOAD' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_PAYLOAD",
++   {
++     "category": "WORKOUT",
++     "description": "Easy Run
++ Keep it easy",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Easy Run",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=false 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=true 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/intervals/sync/sync-week.test.ts:83:28
+     81|     console.info('CAPTURE creation', JSON.stringify({ result, creates:…
+     82|     expect(result.failed).toEqual([]);
+     83|     expect(result.created).toHaveLength(1);
+       |                            ^
+     84|     expect(result.updated).toEqual([]);
+     85|     expect(result.conflicts).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode
+AssertionError: expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_PAYLOAD' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_PAYLOAD",
++   {
++     "category": "WORKOUT",
++     "description": "Easy Run
++ Keep it easy",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Easy Run",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/unit/intervals/sync/sync-week.test.ts:111:34
+    109|       expect(askUserForConflictResolution).not.toHaveBeenCalled();
+    110|     } else {
+    111|       expect(client.updateEvent).toHaveBeenCalledWith('coach-run-42', …
+       |                                  ^
+    112|     }
+    113|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps the accepted same-date name match
+AssertionError: expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_PAYLOAD' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_PAYLOAD",
++   {
++     "category": "WORKOUT",
++     "description": "Easy Run
++ Keep it easy",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Easy Run",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/unit/intervals/sync/sync-week.test.ts:121:32
+    119|     ]);
+    120|     await runSync({ autoUpdate: true });
+    121|     expect(client.updateEvent).toHaveBeenCalledWith('coach-run-42', 'C…
+       |                                ^
+    122|     expect(client.createEvent).not.toHaveBeenCalled();
+    123|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  14:08:22
+   Duration  527ms (transform 140ms, setup 0ms, collect 301ms, tests 45ms, environment 0ms, prepare 6ms)
+

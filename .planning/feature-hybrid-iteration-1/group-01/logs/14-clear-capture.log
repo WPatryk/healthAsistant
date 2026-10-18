@@ -1,0 +1,101 @@
+
+ RUN  v4.0.13 D:/workspace/health-assistant/healthAsistant
+
+stdout | tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > explicitly clears a removed description
+CAPTURE clear [["coach-run-42",{"start_date_local":"2026-10-19T00:00:00","category":"WORKOUT","type":"Run","name":"Run Workout","description":"","moving_time":2400,"external_id":"tp-sync-2026-10-19-am","tags":["tp-sync","run"]}]]
+
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode 9ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'dry-run' mode 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps the accepted same-date name match 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=false 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=true 5ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'description'-only change through interactive updates 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'coach notes'-only change through interactive updates 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'zones'-only change through interactive updates 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > treats unchanged mapped content with reordered tags and personal metadata as a no-op 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed sessions when only the coach note changes 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'automatic' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'dry-run' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps unchanged notes and zones as a no-op 11ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > removes old notes and zones from the update payload 4ms
+ × tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > explicitly clears a removed description 18ms
+   → expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_CLEAR' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_CLEAR",
++   {
++     "category": "WORKOUT",
++     "description": "",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Run Workout",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'missing managed tag' without discarding personal tags 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'stale managed tags' without discarding personal tags 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > explicitly clears a removed description
+AssertionError: expected "updateEvent" to be called with arguments: [ 'coach-run-42', 'CAPTURE_CLEAR' ]
+
+Received: 
+
+  1st updateEvent call:
+
+  [
+    "coach-run-42",
+-   "CAPTURE_CLEAR",
++   {
++     "category": "WORKOUT",
++     "description": "",
++     "external_id": "tp-sync-2026-10-19-am",
++     "moving_time": 2400,
++     "name": "Run Workout",
++     "start_date_local": "2026-10-19T00:00:00",
++     "tags": [
++       "tp-sync",
++       "run",
++     ],
++     "type": "Run",
++   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/unit/intervals/sync/sync-week.test.ts:249:32
+    247|     console.info('CAPTURE clear', JSON.stringify(vi.mocked(client.upda…
+    248|     expect(result.failed).toEqual([]);
+    249|     expect(client.updateEvent).toHaveBeenCalledWith('coach-run-42', 'C…
+       |                                ^
+    250|   });
+    251| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  14:10:55
+   Duration  654ms (transform 172ms, setup 0ms, collect 350ms, tests 110ms, environment 0ms, prepare 7ms)
+
