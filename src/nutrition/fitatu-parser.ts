@@ -19,6 +19,7 @@ import {
   FitatuParserOptions,
 } from '../types/nutrition-types.js';
 import { createLogger } from '../utils/logger.js';
+import { getWeekRange } from '../utils/date-helpers.js';
 
 const log = createLogger({ module: 'fitatu-parser' });
 
@@ -342,6 +343,38 @@ export function createWeeklyNutrition(
     averages: calculateAverages(dailyTotals),
     totalMeals: entries.filter((e) => e.date >= weekStart && e.date <= weekEnd).length,
   };
+}
+
+/**
+ * Week group containing entries belonging to a Monday-based calendar week
+ */
+export interface WeekGroup {
+  weekStart: string;
+  weekEnd: string;
+  entries: MealEntry[];
+}
+
+/**
+ * Group meal entries by Monday-based calendar week
+ */
+export function groupByWeek(entries: MealEntry[]): Map<string, WeekGroup> {
+  const grouped = new Map<string, WeekGroup>();
+
+  for (const entry of entries) {
+    const { monday, sunday } = getWeekRange(entry.date);
+    let weekGroup = grouped.get(monday);
+    if (!weekGroup) {
+      weekGroup = {
+        weekStart: monday,
+        weekEnd: sunday,
+        entries: [],
+      };
+      grouped.set(monday, weekGroup);
+    }
+    weekGroup.entries.push(entry);
+  }
+
+  return grouped;
 }
 
 /**
