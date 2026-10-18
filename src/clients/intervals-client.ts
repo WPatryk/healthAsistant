@@ -27,7 +27,7 @@ import {
   UpdateEventRequestSchema,
 } from '../types/intervals-schemas.js';
 import { formatDate } from '../utils/date-helpers.js';
-import { IntervalsApiError } from './api-error.js';
+import { IntervalsApiError, ValidationError } from './api-error.js';
 import { createLogger } from '../utils/logger.js';
 import { RETRY, CACHE, TIME } from '../utils/constants.js';
 
@@ -196,7 +196,7 @@ export class IntervalsApiClient {
     options: {
       useCache?: boolean;
       cacheTtl?: number;
-      schema?: z.ZodType<T, any, any>;
+      schema?: z.ZodType<T, z.ZodTypeDef, unknown>;
     } = {}
   ): Promise<T> {
     const { useCache = true, cacheTtl = CACHE.DEFAULT_TTL_MS, schema } = options;
@@ -212,7 +212,7 @@ export class IntervalsApiClient {
 
     const context = { endpoint, params };
 
-    const data = await this.requestWithRetry(async () => {
+    const rawData = await this.requestWithRetry(async () => {
       const url = new URL(`${this.config.base_url}${endpoint}`);
 
       // Add query parameters
@@ -244,26 +244,34 @@ export class IntervalsApiClient {
         );
       }
 
-      const json = await response.json();
-
-      // Validate with Zod if schema provided
-      if (schema) {
-        try {
-          return schema.parse(json);
-        } catch (validationError) {
-          log.error('Response validation failed', {
-            endpoint,
-            error: validationError,
-          });
-          // Continue without validation for now - log but don't fail
-          return json as T;
-        }
-      }
-
-      return json as T;
+      return await response.json();
     }, context);
 
-    // Cache the result
+    // Validate with Zod if schema provided before caching or returning
+    let data: T;
+    if (schema) {
+      try {
+        data = schema.parse(rawData);
+      } catch (validationError) {
+        log.error('Response validation failed', {
+          endpoint,
+          error: validationError,
+        });
+        const issues = validationError instanceof z.ZodError ? validationError.issues : undefined;
+        throw new ValidationError(
+          `Response validation failed for endpoint ${endpoint}: ${
+            validationError instanceof Error ? validationError.message : String(validationError)
+          }`,
+          validationError instanceof Error ? validationError : undefined,
+          { endpoint, params },
+          issues
+        );
+      }
+    } else {
+      data = rawData as T;
+    }
+
+    // Cache the validated result
     if (useCache) {
       const cacheKey = this.getCacheKey(endpoint, params);
       this.setInCache(cacheKey, data, cacheTtl);
@@ -517,6 +525,7 @@ export class IntervalsApiClient {
 
     log.info(`Fetching activity ${activityId} with streams`);
     const data = await this.get<ActivityData>(endpoint, params, {
+      schema: ActivityDataSchema,
       useCache: false, // Don't cache streams (large data)
     });
     log.info(`Retrieved activity with ${data.stream_types?.length || 0} stream types`);
@@ -748,4 +757,4 @@ export async function createClientFromConfig(configPath?: string): Promise<Inter
 
 // Export types for convenience
 export type { IntervalsConfig, WellnessData, ActivityData, EventData, AthleteData };
-export { IntervalsApiError };
+export { IntervalsApiError, ValidationError };

@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { IntervalsApiError } from '../../../src/clients/api-error.js';
+import { IntervalsApiError, ValidationError } from '../../../src/clients/api-error.js';
 
 describe('IntervalsApiError', () => {
   describe('constructor', () => {
@@ -154,5 +154,43 @@ describe('IntervalsApiError', () => {
       const json = error.toJSON();
       expect(json.cause).toBeUndefined();
     });
+  });
+});
+
+describe('ValidationError', () => {
+  it('should create ValidationError with message, cause, context, and issues', () => {
+    const cause = new Error('Schema parse failed');
+    const issues = [{ code: 'invalid_type', path: ['id'], message: 'Expected string' }];
+    const context = { endpoint: '/activities' };
+
+    const error = new ValidationError('Validation error occurred', cause, context, issues);
+
+    expect(error.name).toBe('ValidationError');
+    expect(error.message).toBe('Validation error occurred');
+    expect(error.cause).toBe(cause);
+    expect(error.context).toEqual(context);
+    expect(error.issues).toEqual(issues);
+  });
+
+  it('should be instance of Error and ValidationError', () => {
+    const error = new ValidationError('Bad data');
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toBeInstanceOf(ValidationError);
+  });
+
+  it('should serialize properly in toJSON', () => {
+    const cause = new Error('Inner failure');
+    const issues = [{ path: ['restingHR'], message: 'Expected number' }];
+    const context = { date: '2025-11-20' };
+
+    const error = new ValidationError('Invalid wellness', cause, context, issues);
+    const json = error.toJSON();
+
+    expect(json.name).toBe('ValidationError');
+    expect(json.message).toBe('Invalid wellness');
+    expect(json.context).toEqual(context);
+    expect(json.issues).toEqual(issues);
+    expect(json.cause).toBe('Inner failure');
+    expect(typeof json.stack).toBe('string');
   });
 });
