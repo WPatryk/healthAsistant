@@ -5,6 +5,18 @@
 
 ---
 
+
+## Development coordination — 2026-10-18
+
+Shared guides and group templates now defer model selection and quota fallbacks to [ticket-group-executor](../../.agents/skills/ticket-group-executor/SKILL.md) from Group 04 onward. Every review still requires a fresh independent context. The user confirmed Group 03 is ongoing; its explicit model policy and prompt remain unchanged. This guidance update starts no implementation group and changes no ticket completion state. Validation and independent review status are recorded in [policy-update evidence](../../.planning/feature-hybrid-iteration-1/model-policy-update/documentation-impact.md).
+
+## Sync maintenance — 2026-10-18
+
+Local tickets 01 and 14 shipped in [PR #20](https://github.com/WPatryk/healthAsistant/pull/20), merged into master on 2026-10-18 at `a6fc9f4b5f729fe3a03913840ff57132c438af7c`. They protect calendar identity matching and refresh changed coach instructions. Sync accepts external-ID or same-date name matches; unrelated events get a separate new event. Description, notes, zones and managed-tag changes enter conflict resolution; personal tags remain intact and unchanged mapped content is skipped. Completed-session protection remains in place.
+
+Both tickets passed fresh independent review (CLEAR), 131 focused offline tests, source type checking, focused lint/format and the normal commit hooks (874 tests in 28 files). [The delivery record](../feature-hybrid-iteration-1/group-01/delivery.md) contains exact revisions and retained evidence. New branches based on this merge include both fixes; do not reapply the original patch. Ticket 03 (scraper/rest-day handling), the other approved groups and existing broader lint/test-fixture type failures remain separate work. Master ticket-state reconciliation belongs to the coordinator.
+
+
 ## Quick Status
 
 | Iteration | Status | Progress | Tasks Done |

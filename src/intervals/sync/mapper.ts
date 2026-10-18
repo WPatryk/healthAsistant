@@ -115,6 +115,18 @@ function extractWorkoutName(description: string | undefined, fallbackType: strin
   return firstLine;
 }
 
+const ACTIVITY_TYPE_TAGS: Record<string, string> = {
+  Run: 'run',
+  Ride: 'bike',
+  Swim: 'swim',
+  WeightTraining: 'gym',
+  Yoga: 'yoga',
+  Rest: 'rest',
+  Other: 'other',
+};
+
+export const MANAGED_TAGS = ['tp-sync', 'tt-coach-plan', ...Object.values(ACTIVITY_TYPE_TAGS)];
+
 /**
  * Map intervals.icu activity type to simple tag format
  *
@@ -124,17 +136,7 @@ function extractWorkoutName(description: string | undefined, fallbackType: strin
  * @returns Simple lowercase tag (e.g., "run", "bike", "gym")
  */
 function mapActivityTypeToTag(type: string): string {
-  const typeMap: Record<string, string> = {
-    Run: 'run',
-    Ride: 'bike',
-    Swim: 'swim',
-    WeightTraining: 'gym',
-    Yoga: 'yoga',
-    Rest: 'rest',
-    Other: 'other',
-  };
-
-  return typeMap[type] || 'other';
+  return ACTIVITY_TYPE_TAGS[type] || 'other';
 }
 
 /**

@@ -24,7 +24,7 @@ import {
 } from '../../types/intervals-types.js';
 import { PATHS } from '../../utils/config.js';
 import { getWeekDates, formatDate } from '../../utils/date-helpers.js';
-import { mapTrainingPeaksToIntervals, generateExternalId } from './mapper.js';
+import { mapTrainingPeaksToIntervals, generateExternalId, MANAGED_TAGS } from './mapper.js';
 import { findMatchingEvent, isCompletedWorkout, areEventsIdentical } from './conflict-resolver.js';
 import { askUserForConflictResolution } from './interactive.js';
 import { logger } from '../../utils/logger.js';
@@ -232,7 +232,7 @@ async function processWorkout(
   const externalId = generateExternalId(workout.date, index);
 
   // Find matching event
-  const matchingEvent = findMatchingEvent(workout, index, existingEvents, externalId);
+  const matchingEvent = findMatchingEvent(workout, existingEvents, externalId);
 
   // Skip completed workouts
   if (matchingEvent && autoSkipCompleted && isCompletedWorkout(matchingEvent)) {
@@ -271,7 +271,7 @@ async function processWorkout(
   }
 
   // Matching event found - check if identical (including name and type)
-  if (areEventsIdentical(workout, matchingEvent, eventRequest.name, eventRequest.type)) {
+  if (areEventsIdentical(eventRequest, matchingEvent)) {
     result.skipped.push({
       workout,
       reason: 'Identical to existing event',
@@ -293,7 +293,14 @@ async function processWorkout(
       });
       logger.info(`⊘ ${workout.date}: Keeping existing event`);
     } else if (resolution === 'update') {
-      const updated = await client.updateEvent(matchingEvent.id, eventRequest);
+      const updated = await client.updateEvent(matchingEvent.id, {
+        ...eventRequest,
+        description: eventRequest.description ?? '',
+        tags: [
+          ...(eventRequest.tags ?? []),
+          ...(matchingEvent.tags?.filter((tag) => !MANAGED_TAGS.includes(tag)) ?? []),
+        ],
+      });
       result.updated.push(updated);
       logger.info(`✓ Updated: ${workout.date} - ${eventRequest.name}`);
     } else if (resolution === 'create_new') {

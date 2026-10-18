@@ -7,10 +7,14 @@
  * Matching Priority:
  * 1. external_id (highest priority - ensures idempotency)
  * 2. date + name (case-insensitive)
- * 3. date + order (for multiple workouts on same day)
  */
 
-import { TrainingPeaksWorkout, EventData } from '../../types/intervals-types.js';
+import {
+  TrainingPeaksWorkout,
+  EventData,
+  CreateEventRequest,
+} from '../../types/intervals-types.js';
+import { MANAGED_TAGS } from './mapper.js';
 
 /**
  * Find matching event for a TrainingPeaks workout
@@ -26,25 +30,19 @@ import { TrainingPeaksWorkout, EventData } from '../../types/intervals-types.js'
  * - Finds manually created events with same name
  * - User may have already created this workout
  *
- * Priority 3: Match by date + order (index)
- * - Fallback for when multiple workouts exist on same day
- * - Assumes workouts are in same order as TrainingPeaks
- *
  * @param workout TrainingPeaks workout to match
- * @param workoutIndex Index of this workout on its date (0 = first, 1 = second, etc.)
  * @param existingEvents All events from intervals.icu for the date range
  * @param externalId Generated external_id for this workout
  * @returns Matching EventData if found, null otherwise
  *
  * @example
- * const match = findMatchingEvent(workout, 0, existingEvents, "tp-sync-2026-01-13-am");
+ * const match = findMatchingEvent(workout, existingEvents, "tp-sync-2026-01-13-am");
  * if (match) {
  *   console.log("Workout already exists:", match.id);
  * }
  */
 export function findMatchingEvent(
   workout: TrainingPeaksWorkout,
-  workoutIndex: number,
   existingEvents: EventData[],
   externalId: string
 ): EventData | null {
@@ -70,11 +68,6 @@ export function findMatchingEvent(
     if (byName) {
       return byName;
     }
-  }
-
-  // Priority 3: Match by date + order (if multiple workouts same day)
-  if (workoutIndex < sameDate.length) {
-    return sameDate[workoutIndex];
   }
 
   return null;
@@ -110,46 +103,20 @@ export function isCompletedWorkout(event: EventData): boolean {
   return false;
 }
 
-/**
- * Determine if two events are identical (no need to update)
- *
- * Compares key fields between TrainingPeaks workout and intervals.icu event
- * to determine if an update is necessary.
- *
- * Current comparison:
- * - Name (expected name from mapper)
- * - Duration (moving_time in seconds)
- * - Type/Discipline (workout sport type)
- *
- * Future enhancements could compare:
- * - Full description
- * - Zones/intensity
- *
- * @param workout TrainingPeaks workout
- * @param event intervals.icu event
- * @param expectedName The expected name (from mapper's extractWorkoutName)
- * @param expectedType The expected intervals.icu type for this workout
- * @returns true if events are identical (no update needed)
- *
- * @example
- * if (areEventsIdentical(workout, event, 'Easy Run', 'Run')) {
- *   console.log("No changes needed - events are identical");
- * }
- */
-export function areEventsIdentical(
-  workout: TrainingPeaksWorkout,
-  event: EventData,
-  expectedName: string,
-  expectedType: string
-): boolean {
-  // Convert workout duration to seconds
-  const workoutDurationSec = workout.duration_minutes ? workout.duration_minutes * 60 : 0;
+/** Compare mapper-owned fields; personal tags and calendar metadata do not affect equality. */
+export function areEventsIdentical(expected: CreateEventRequest, event: EventData): boolean {
+  const managedTags = new Set(event.tags?.filter((tag) => MANAGED_TAGS.includes(tag)));
+  const expectedTags = new Set(expected.tags);
 
-  // Compare name, duration, and type
-  // Note: Exact match required - even minor differences should trigger conflict resolution
   return (
-    event.name === expectedName &&
-    event.moving_time === workoutDurationSec &&
-    event.type === expectedType
+    event.start_date_local === expected.start_date_local &&
+    event.category === expected.category &&
+    event.external_id === expected.external_id &&
+    event.name === expected.name &&
+    (event.moving_time ?? 0) === (expected.moving_time ?? 0) &&
+    event.type === expected.type &&
+    (event.description ?? '') === (expected.description ?? '') &&
+    managedTags.size === expectedTags.size &&
+    [...expectedTags].every((tag) => managedTags.has(tag))
   );
 }

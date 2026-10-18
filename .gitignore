@@ -85,3 +85,6 @@ reports/**/*
 .vscode/
 .idea/
 *.iml
+
+# Local planning scratchpads and agent working files
+.planning/
