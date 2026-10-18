@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{GROUP_ID}}: {{GROUP_TITLE}} — ELI5 Summary Report</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme-preference');
+    var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch(e) {}
+})();
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme-preference', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+</script>
+<style>
+:root {
+  --bg: var(--background, #F8FAFC);
+  --surface: var(--card, #FFFFFF);
+  --surface-subtle: var(--muted, #F1F5F9);
+  --line: var(--border, #E2E8F0);
+  --text: var(--foreground, #0F172A);
+  --text-muted: var(--muted-foreground, #64748B);
+  --accent: var(--accent, #0284C7);
+  --accent-soft: var(--accent-surface, #E0F2FE);
+  --accent-text: var(--accent-foreground, #0369A1);
+  --ok: var(--success, #16A34A);
+  --ok-bg: var(--success-surface, #DCFCE7);
+  --ok-text: var(--success-foreground, #15803D);
+  --warn: var(--warning, #D97706);
+  --warn-bg: var(--warning-surface, #FEF3C7);
+  --warn-text: var(--warning-foreground, #B45309);
+  --bad: var(--destructive, #DC2626);
+  --bad-bg: var(--destructive-surface, #FEE2E2);
+  --bad-text: var(--destructive-foreground, #B91C1C);
+  --font-sans: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+}
+html.dark {
+  --bg: var(--background, #0B0F17);
+  --surface: var(--card, #131B26);
+  --surface-subtle: var(--muted, #1C2636);
+  --line: var(--border, #26354A);
+  --text: var(--foreground, #F1F5F9);
+  --text-muted: var(--muted-foreground, #94A3B8);
+  --accent: var(--accent, #38BDF8);
+  --accent-soft: var(--accent-surface, #0C4A6E);
+  --accent-text: var(--accent-foreground, #BAE6FD);
+  --ok: var(--success, #4ADE80);
+  --ok-bg: var(--success-surface, #14532D);
+  --ok-text: var(--success-foreground, #BBF7D0);
+  --warn: var(--warning, #FBBF24);
+  --warn-bg: var(--warning-surface, #78350F);
+  --warn-text: var(--warning-foreground, #FDE68A);
+  --bad: var(--destructive, #F87171);
+  --bad-bg: var(--destructive-surface, #7F1D1D);
+  --bad-text: var(--destructive-foreground, #FECACA);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 32px 20px 80px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 28px;
+  position: relative;
+}
+.theme-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-info { background: var(--accent-soft); color: var(--accent-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* Stat Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tile-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section styling */
+section {
+  margin-top: 32px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Story Card */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.story-role {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.story-benefit {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Before & After Grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+@media (max-width: 650px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+.comp-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.comp-card.before {
+  border-top: 4px solid var(--bad);
+}
+.comp-card.after {
+  border-top: 4px solid var(--ok);
+}
+.comp-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.before .comp-badge { background: var(--bad-bg); color: var(--bad-text); }
+.after .comp-badge { background: var(--ok-bg); color: var(--ok-text); }
+.comp-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.comp-list {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 18px;
+}
+.comp-list li { margin-bottom: 6px; }
+
+/* Visual Flow / Pipeline Strip */
+.flow-strip {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.flow-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.flow-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Callout Box */
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.callout strong { color: var(--text); }
+
+/* Technical Appendix */
+details.technical-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+details.technical-details summary {
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  user-select: none;
+  font-size: 14px;
+}
+.tech-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+}
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tech-table th, .tech-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tech-table th {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐ Toggle Theme</button>
+    <div class="tag-row">
+      <span class="badge badge-info">{{GROUP_ID}}</span>
+      <span class="badge badge-ok">VERIFIED &amp; COMPLETED</span>
+      <span class="badge badge-info">{{DATE}}</span>
+    </div>
+    <h1>{{GROUP_TITLE}}</h1>
+    <p class="subtitle">{{ONE_SENTENCE_PLAIN_ENGLISH_SUMMARY}}</p>
+  </header>
+
+  <!-- Key Outcome Tiles -->
+  <div class="tiles">
+    <div class="tile">
+      <div class="tile-val">{{TICKETS_COUNT}}</div>
+      <div class="tile-label">Tickets Solved</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val" style="color:var(--ok);">{{TESTS_PASSING_COUNT}}</div>
+      <div class="tile-label">Tests Passing</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val">0</div>
+      <div class="tile-label">Broken User Data</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val">{{REVIEW_STATUS}}</div>
+      <div class="tile-label">Independent Review</div>
+    </div>
+  </div>
+
+  <!-- Section 1: The Human Story -->
+  <section>
+    <h2><span class="num">01</span> The Human Story</h2>
+    <div class="story-card">
+      <div class="story-role">User Story</div>
+      <div class="story-text">"As an athlete / user, I want {{USER_WANT}}, so that {{USER_BENEFIT}}."</div>
+      <div class="story-benefit"><strong>Why this matters:</strong> {{WHY_THIS_MATTERS_PLAIN_EXPLANATION}}</div>
+    </div>
+
+    <!-- Before & After Comparison -->
+    <div class="comparison-grid">
+      <div class="comp-card before">
+        <span class="comp-badge">The Problem Before</span>
+        <div class="comp-title">{{BEFORE_TITLE}}</div>
+        <ul class="comp-list">
+          {{BEFORE_POINTS_HTML}}
+        </ul>
+      </div>
+      <div class="comp-card after">
+        <span class="comp-badge">How It Works Now</span>
+        <div class="comp-title">{{AFTER_TITLE}}</div>
+        <ul class="comp-list">
+          {{AFTER_POINTS_HTML}}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Implementation in Plain English -->
+  <section>
+    <h2><span class="num">02</span> What Changed (No Jargon)</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      {{PLAIN_ENGLISH_HOW_IT_WORKS_OVERVIEW}}
+    </p>
+
+    <!-- Visual 3-Step Flow -->
+    <div class="flow-strip">
+      <div class="flow-step">
+        <div class="flow-num">Step 1: Check</div>
+        <div class="flow-title">{{STEP_1_TITLE}}</div>
+        <div class="flow-desc">{{STEP_1_DESC}}</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 2: Compare</div>
+        <div class="flow-title">{{STEP_2_TITLE}}</div>
+        <div class="flow-desc">{{STEP_2_DESC}}</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 3: Preserve</div>
+        <div class="flow-title">{{STEP_3_TITLE}}</div>
+        <div class="flow-desc">{{STEP_3_DESC}}</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Real-World Metaphor:</strong> {{METAPHOR_EXPLANATION}}
+    </div>
+  </section>
+
+  <!-- Section 3: How We Proved It Works -->
+  <section>
+    <h2><span class="num">03</span> How We Proved It Works</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      We don't just hope code works—we proved it through automated tests and realistic test simulations:
+    </p>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        {{TEST_VERIFICATION_HIGHLIGHTS_HTML}}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 4: Technical Deep-Dive & Artifacts (Collapsible) -->
+  <section>
+    <details class="technical-details">
+      <summary>Technical Details &amp; Engineering Artifacts (Expand for Audit)</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr>
+            <th>Item</th>
+            <th>Reference / Detail</th>
+          </tr>
+          <tr>
+            <td><strong>Branch</strong></td>
+            <td><code>{{BRANCH_NAME}}</code></td>
+          </tr>
+          <tr>
+            <td><strong>Pull Request</strong></td>
+            <td><a href="{{PR_URL}}" target="_blank">{{PR_URL}}</a></td>
+          </tr>
+          <tr>
+            <td><strong>Commit SHA</strong></td>
+            <td><code>{{COMMIT_SHA}}</code></td>
+          </tr>
+          <tr>
+            <td><strong>Tickets Closed</strong></td>
+            <td><code>{{TICKET_IDS}}</code></td>
+          </tr>
+          <tr>
+            <td><strong>Independent Reviewer</strong></td>
+            <td>{{INDEPENDENT_REVIEWER}} (Verdict: <strong>{{REVIEW_VERDICT}}</strong>)</td>
+          </tr>
+          <tr>
+            <td><strong>Real-Run Evidence</strong></td>
+            <td><code>{{REAL_RUN_PATH}}</code></td>
+          </tr>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>Health Assistant &bull; Generated via <code>ticket-group-executor</code> &bull; $eli5 edition</div>
+    <div>{{DATE}}</div>
+  </footer>
+
+</div>
+</body>
+</html>

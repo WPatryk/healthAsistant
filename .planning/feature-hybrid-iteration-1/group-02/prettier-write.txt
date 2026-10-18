@@ -1,6 +1,0 @@
-src/nutrition/import-cli.ts 83ms
-src/nutrition/fitatu-parser.ts 44ms
-tests/integration/nutrition/import-cli.test.ts 17ms (unchanged)
-tests/unit/nutrition/fitatu-parser.test.ts 39ms
-.planning/feature-hybrid-iteration-1/group-02/run-cli.mjs 206ms
-tests/fixtures/nutrition/validation/expected-valid.json 3ms (unchanged)

@@ -10,7 +10,7 @@ Your 7 specialized agents coordinate through a shared context system to provide 
 
 ### Primary Communication Hub
 
-**File**: `.claude/context/agents/shared-context.md`
+**File**: `agents/context/shared-context.md`
 
 This file is **automatically read by every agent** at the start of each interaction. It contains:
 
@@ -333,7 +333,7 @@ Prevents agents from conflicting writes:
 | `data/nutrition/recipes/*` | Cook | All | Cook, Nutritionist |
 | `data/health/examinations/*` | Exam Manager | All | Exam Manager |
 | `data/shared/agent-memory.json` | All | All | All (append only) |
-| `.claude/context/agents/shared-context.md` | All | All | All (following format) |
+| `agents/context/shared-context.md` | All | All | All (following format) |
 
 ## Cross-Agent Workflows
 

@@ -27,34 +27,36 @@ This is a comprehensive health management system built for Claude Code that uses
 
 ```
 health-assistant/
-├── .claude/                       # AI AGENTS SYSTEM
-│   ├── commands/
-│   │   ├── agents/                # 7 specialized agents
-│   │   │   ├── medical-trainer.md
-│   │   │   ├── triathlon-coach.md
-│   │   │   ├── training-analyst.md
-│   │   │   ├── strength-coach.md
-│   │   │   ├── nutritionist.md
-│   │   │   ├── cook.md
-│   │   │   └── exam-manager.md
-│   │   ├── workflows/             # Multi-agent coordinators
-│   │   │   ├── plan-week.md
-│   │   │   ├── injury-check.md
-│   │   │   ├── health-review.md
-│   │   │   └── intervals-weekly-review.md
-│   │   └── tools/                 # Quick logging commands
-│   │       ├── import-trainer-plan.md
-│   │       ├── log-workout.md
-│   │       ├── log-meal.md
-│   │       └── log-exam.md
+├── .claude/
+│   └── commands/
+│       ├── agents/
+│       ├── workflows/
+│       └── tools/
+├── agents/                       # AI AGENTS SYSTEM
+│   ├── roles/                    # 7 specialized agents
+│   │   ├── cook.md
+│   │   ├── exam-manager.md
+│   │   ├── medical-trainer.md
+│   │   ├── nutritionist.md
+│   │   ├── strength-coach.md
+│   │   ├── training-analyst.md
+│   │   └── triathlon-coach.md
+│   ├── workflows/                # Multi-agent coordinators
+│   │   ├── health-review.md
+│   │   ├── injury-check.md
+│   │   ├── intervals-weekly-review.md
+│   │   └── plan-week.md
+│   ├── tools/                    # Quick logging commands
+│   │   ├── import-trainer-plan.md
+│   │   ├── log-exam.md
+│   │   ├── log-meal.md
+│   │   └── log-workout.md
 │   └── context/
-│       ├── agents/                # Inter-agent coordination
-│       │   ├── shared-context.md  # PRIMARY COMMUNICATION HUB
-│       │   └── agent-guidelines.md
-│       └── user/                  # User profile data
-│           ├── profile.md
-│           ├── acl-injury-history.md
-│           └── current-phase.md
+│       ├── shared-context.md     # PRIMARY COMMUNICATION HUB
+│       ├── agent-guidelines.md
+│       ├── profile.md
+│       ├── acl-injury-history.md
+│       └── current-phase.md
 │
 ├── src/                           # SOURCE CODE
 │   ├── clients/                   # API clients
@@ -159,7 +161,7 @@ health-assistant/
 
 ### Communication Protocol
 
-**Primary Hub**: `.claude/context/agents/shared-context.md`
+**Primary Hub**: `agents/context/shared-context.md`
 
 Every agent:
 1. **Reads** `shared-context.md` at start of interaction
@@ -177,19 +179,19 @@ Every agent:
 
 ### Critical Files for Agent Coordination
 
-1. **`.claude/context/agents/shared-context.md`** - Read by ALL agents, contains:
+1. **`agents/context/shared-context.md`** - Read by ALL agents, contains:
    - Current user status and phase
    - Recent agent decisions
    - Active restrictions (especially ACL)
    - Pending cross-agent tasks
 
-2. **`.claude/context/user/acl-injury-history.md`** - CRITICAL for safety:
+2. **`agents/context/acl-injury-history.md`** - CRITICAL for safety:
    - Current injury status
    - Activity clearances and restrictions
    - Medical team contacts
    - Recovery milestones
 
-3. **`.claude/context/agents/agent-guidelines.md`** - Rules of engagement:
+3. **`agents/context/agent-guidelines.md`** - Rules of engagement:
    - Authority hierarchy
    - Communication protocols
    - Conflict resolution
@@ -281,11 +283,11 @@ Each agent "owns" specific data files:
 ### Shared Data
 
 All agents can read/write:
-- `.claude/context/agents/shared-context.md`
+- `agents/context/shared-context.md`
 - `data/shared/agent-memory.json`
 
 All agents can read (but limited write):
-- `.claude/context/user/*` (user profile data)
+- `agents/context/*` (user profile data)
 
 ### Data vs Reports Separation
 
@@ -311,7 +313,7 @@ This separation ensures:
 
 ### Adding New Agents
 
-1. Create new file in `.claude/commands/agents/[agent-name].md`
+1. Create new file in `agents/roles/[agent-name].md`
 2. Define expertise, authority level, required reading
 3. Specify collaboration protocols with existing agents
 4. Document what data files the agent manages
@@ -327,7 +329,7 @@ Agents are defined by markdown files - simply edit them:
 
 ### Creating New Workflows
 
-1. Create file in `.claude/commands/workflows/[workflow-name].md`
+1. Create file in `agents/workflows/[workflow-name].md`
 2. Define orchestration order
 3. Specify which agents are involved
 4. Document output format
@@ -393,7 +395,7 @@ When agents disagree:
 ### Context Loading
 
 Every agent interaction should:
-1. Load `.claude/context/agents/shared-context.md` first
+1. Load `agents/context/shared-context.md` first
 2. Load relevant user profile data
 3. Check recent updates from other agents
 4. Load specific data files as needed
@@ -421,9 +423,9 @@ Users can customize:
 ## Common Operations
 
 ### Starting Fresh
-1. Fill out `.claude/context/user/profile.md`
-2. Fill out `.claude/context/user/acl-injury-history.md`
-3. Set current phase in `.claude/context/user/current-phase.md`
+1. Fill out `agents/context/profile.md`
+2. Fill out `agents/context/acl-injury-history.md`
+3. Set current phase in `agents/context/current-phase.md`
 4. Run `/medical-trainer` to establish baseline
 5. Run `/import-trainer-plan` to import your real coach's weekly plan from TrainingPeaks
 6. Run `/plan-week` for first integrated plan
@@ -472,7 +474,7 @@ To verify system is working correctly:
 
 ### Agents Don't Coordinate
 **Cause**: Shared context not being updated
-**Fix**: Ensure agents update `.claude/context/agents/shared-context.md`
+**Fix**: Ensure agents update `agents/context/shared-context.md`
 
 ### Conflicting Advice
 **Cause**: Agents working from outdated information
@@ -510,7 +512,7 @@ To verify system is working correctly:
 This is a personal health management system. To modify:
 1. Edit agent `.md` files directly
 2. Adjust data templates in `templates/`
-3. Create new workflows in `.claude/commands/workflows/`
+3. Create new workflows in `agents/workflows/`
 4. Update documentation as you customize
 
 ## Privacy & Security
@@ -529,9 +531,9 @@ When working with this codebase:
 
 **ALWAYS READ FIRST**:
 - `data/training/plans/trainer-plan-*.json` (real coach's plan - PRIMARY SOURCE)
-- `.claude/context/agents/shared-context.md` (current state)
-- `.claude/context/user/acl-injury-history.md` (safety critical)
-- `.claude/context/user/current-phase.md` (current goals)
+- `agents/context/shared-context.md` (current state)
+- `agents/context/acl-injury-history.md` (safety critical)
+- `agents/context/current-phase.md` (current goals)
 
 **AGENT AUTHORITY**:
 - Real Coach's training plan > AI Triathlon Coach (training programming)
