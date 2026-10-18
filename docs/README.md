@@ -182,6 +182,8 @@ intervals.icu is a powerful training platform that tracks:
 - Rate limits (429) wait 60 seconds between attempts. Server and network failures wait 2 then 4 seconds by default. Authentication and other client errors stop immediately.
 - Exhausted requests retain the final remote status and error details. A single-week fetch reports failure without saving that failed refresh.
 - Retry settings: `RETRY_MAX_ATTEMPTS` controls total attempts and `RETRY_DELAY_MS` controls the server/network base delay. The 60-second rate-limit wait is fixed.
+- Every GET, create, update and delete attempt has a fixed 30-second deadline (`REQUEST.DEADLINE_MS`), including response-body reads and error-body reads. A timeout cancels that attempt and uses the same retry budget; three stalled attempts take about 96 seconds with default delays. Empty HTTP204 deletes still succeed.
+- Timeout troubleshooting: `Request timed out after 30000ms` retains a `TimeoutError` cause. Check connectivity or service responsiveness; this fixed deadline is not an environment setting. Completed HTTP failures still retain status and response details. Timers are released after success or rejection.
 - Rate limiting to respect API constraints
 - Smart caching to avoid redundant fetches
 

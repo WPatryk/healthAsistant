@@ -203,3 +203,8 @@ _Last updated: February 2, 2026_
 ## Group07 retry maintenance — 2026-10-18
 
 Ticket 07 changes are implemented locally: the API client owns the retry budget, fetch callers invoke it once, and exhausted rate limits retain the final structured error. Focused checks and actual fetch CLI verification are recorded in the Group07 handoff. Independent review, commit, publication and merge remain pending; this is not a completed roadmap milestone.
+
+
+## Group08 deadline maintenance — 2026-10-18
+
+Ticket 08 is implemented locally: GET, create, update and delete attempts share a fixed 30-second deadline covering headers and response bodies. Timeout errors retain their TimeoutError cause, use the existing single retry budget and release their timers; empty HTTP204 deletes remain supported. Source types, changed-file lint/format, 131 focused tests and 19 child-process loopback HTTP scenarios pass, including actual fetch CLI persistence and unchanged seeded output hashes after rejected reads. [Group08 evidence](../../.planning/feature-hybrid-iteration-1/group-08/SUMMARY.md) records the source snapshot and command logs. Fresh independent review, normal-hook commit, publication and merge are pending with the coordinator; this is not a completed product milestone. The Group07 baseline is integrated through merged [PR #28](https://github.com/WPatryk/healthAsistant/pull/28); its earlier pending-delivery note above is retained as dated history.
