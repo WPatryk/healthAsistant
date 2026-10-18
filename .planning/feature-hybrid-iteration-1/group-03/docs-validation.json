@@ -1,5 +1,10 @@
 {
   "relativeLinkFailures": [],
   "sourceHashesMatchFinalRun": true,
-  "placeholderCount": 0
+  "placeholderCount": 0,
+  "htmlPreview": {
+    "width": 390,
+    "consoleErrors": 0
+  },
+  "htmlRender": "Completed through T3"
 }
