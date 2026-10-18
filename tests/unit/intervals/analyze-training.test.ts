@@ -722,12 +722,22 @@ describe('analyze-training', () => {
         expect(result.load_change_from_previous_week).toBe(0);
       });
 
-      it('should default to 0 when previousWeekLoad not provided', () => {
+      it('should return null when previousWeekLoad is not provided', () => {
         const activities = [createActivity('2025-01-06', 'Run', { icu_training_load: 100 })];
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.load_change_from_previous_week).toBe(0);
+        expect(result.previous_week_load).toBeNull();
+        expect(result.load_change_from_previous_week).toBeNull();
+      });
+
+      it('should record previous_week_load when provided', () => {
+        const activities = [createActivity('2025-01-06', 'Run', { icu_training_load: 100 })];
+
+        const result = analyzeTraining(activities, '2025-01-06', 0, 0, 80);
+
+        expect(result.previous_week_load).toBe(80);
+        expect(result.load_change_from_previous_week).toBe(25);
       });
     });
 

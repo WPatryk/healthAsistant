@@ -415,7 +415,8 @@ export interface TrainingSummary {
   ctl?: number; // Fitness
   atl?: number; // Fatigue
   tsb?: number; // Form
-  load_change_from_previous_week?: number;
+  load_change_from_previous_week?: number | null;
+  previous_week_load?: number | null;
 
   // Rest and recovery
   rest_days: number;

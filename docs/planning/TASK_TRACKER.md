@@ -5,6 +5,9 @@
 
 ---
 
+## Weekly analysis maintenance — 2026-10-18
+
+Local ticket 04 is implemented on `fix/group-04-weekly-history` and delivered in [PR #25](https://github.com/WPatryk/healthAsistant/pull/25) (commit `a30ef52ee15a6d1ff10be9486bc9db738370d0b6`); verification, immutable hashes, and independent review records are preserved in [Group 04 evidence](../../.planning/feature-hybrid-iteration-1/group-04/checks.md). Weekly analysis now loads up to 6 preceding weeks of activity history for the 42-day rolling fitness (CTL) calculation while keeping weekly summary metrics (activities, hours, TSS, distance) strictly limited to the target week. Previous-week training load is derived directly from the prior week's non-breathing activities, correctly distinguishing missing history (`null`) from a confirmed zero-load week (`0`). Independent review with Codex `gpt-6.1-sol` concluded with an explicit CLEAR verdict. Offline orchestration tests (121 focused tests passing), persistent CLI real-run reproduction with disk fixtures, and full repository commit hooks (908 tests across 29 files passing) verify fitness warmup, load change, and isolation across multi-week, confirmed zero, missing history, and rejected input scenarios. Merge remains pending.
 
 ## Coach parsing maintenance — 2026-10-18
 
@@ -26,14 +29,13 @@ Local tickets 01 and 14 shipped in [PR #20](https://github.com/WPatryk/healthAsi
 
 Both tickets passed fresh independent review (CLEAR), 131 focused offline tests, source type checking, focused lint/format and the normal commit hooks (874 tests in 28 files). [The delivery record](../../.planning/feature-hybrid-iteration-1/group-01/delivery.md) contains exact revisions and retained evidence. New branches based on this merge include both fixes; do not reapply the original patch. Ticket 03 (scraper/rest-day handling), the other approved groups and existing broader lint/test-fixture type failures remain separate work. Master ticket-state reconciliation belongs to the coordinator.
 
-
 ## Quick Status
 
-| Iteration | Status | Progress | Tasks Done |
-|-----------|--------|----------|------------|
-| 1 - Foundation + Fitatu | Complete | 100% | 10/10 |
-| 2 - Nutrition + CLI | Not Started | 0% | 0/10 |
-| 3 - Dashboard | Not Started | 0% | 0/10 |
+| Iteration               | Status      | Progress | Tasks Done |
+| ----------------------- | ----------- | -------- | ---------- |
+| 1 - Foundation + Fitatu | Complete    | 100%     | 10/10      |
+| 2 - Nutrition + CLI     | Not Started | 0%       | 0/10       |
+| 3 - Dashboard           | Not Started | 0%       | 0/10       |
 
 **Overall Progress**: 10/30 tasks (33%)
 
@@ -43,27 +45,28 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ### Week 1: Foundation
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 1.1 | Logging Infrastructure | [x] Complete | 2026-01-26 | 2026-01-26 | Winston + daily rotate, 15 tests added |
-| 1.2 | Logging Integration | [x] Complete | 2026-01-26 | 2026-01-26 | Updated 5 core modules |
-| 1.3 | Scraper Test Foundation | [x] Complete | 2026-01-26 | 2026-01-26 | 45 tests (inferDiscipline, convertToWorkout) |
-| 1.4 | Scraper Tests - Page Objects | [x] Complete | 2026-01-26 | 2026-01-26 | 28 tests (LoginPage, CalendarPage), 95%+ page coverage |
-| 1.5 | Repository Layer Tests | [x] Complete | 2026-01-27 | 2026-01-27 | Fixed cross-platform path tests, 39 tests total |
+| #   | Task                         | Status       | Date Started | Date Completed | Notes                                                  |
+| --- | ---------------------------- | ------------ | ------------ | -------------- | ------------------------------------------------------ |
+| 1.1 | Logging Infrastructure       | [x] Complete | 2026-01-26   | 2026-01-26     | Winston + daily rotate, 15 tests added                 |
+| 1.2 | Logging Integration          | [x] Complete | 2026-01-26   | 2026-01-26     | Updated 5 core modules                                 |
+| 1.3 | Scraper Test Foundation      | [x] Complete | 2026-01-26   | 2026-01-26     | 45 tests (inferDiscipline, convertToWorkout)           |
+| 1.4 | Scraper Tests - Page Objects | [x] Complete | 2026-01-26   | 2026-01-26     | 28 tests (LoginPage, CalendarPage), 95%+ page coverage |
+| 1.5 | Repository Layer Tests       | [x] Complete | 2026-01-27   | 2026-01-27     | Fixed cross-platform path tests, 39 tests total        |
 
 ### Week 2: Fitatu CSV Import
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 1.6 | Fitatu Data Schema | [x] Complete | 2026-01-27 | 2026-01-27 | Zod schemas + 33 tests, utility functions |
-| 1.7 | CSV Parser Implementation | [x] Complete | 2026-01-27 | 2026-01-27 | BOM handling, European format, date parsing |
-| 1.8 | CSV Parser Tests | [x] Complete | 2026-01-27 | 2026-01-27 | 52 tests for parser functions |
-| 1.9 | Fitatu Import CLI | [x] Complete | 2026-01-27 | 2026-01-27 | npm run fitatu:import, nutrition repository |
-| 1.10 | Iteration 1 Integration | [x] Complete | 2026-01-27 | 2026-02-02 | 843 tests passing, scraper isMainModule fix, all modules integrated |
+| #    | Task                      | Status       | Date Started | Date Completed | Notes                                                               |
+| ---- | ------------------------- | ------------ | ------------ | -------------- | ------------------------------------------------------------------- |
+| 1.6  | Fitatu Data Schema        | [x] Complete | 2026-01-27   | 2026-01-27     | Zod schemas + 33 tests, utility functions                           |
+| 1.7  | CSV Parser Implementation | [x] Complete | 2026-01-27   | 2026-01-27     | BOM handling, European format, date parsing                         |
+| 1.8  | CSV Parser Tests          | [x] Complete | 2026-01-27   | 2026-01-27     | 52 tests for parser functions                                       |
+| 1.9  | Fitatu Import CLI         | [x] Complete | 2026-01-27   | 2026-01-27     | npm run fitatu:import, nutrition repository                         |
+| 1.10 | Iteration 1 Integration   | [x] Complete | 2026-01-27   | 2026-02-02     | 843 tests passing, scraper isMainModule fix, all modules integrated |
 
 **Iteration 1 Blockers**: None
 
 **Iteration 1 Notes**:
+
 - Fixed TrainingPeaks scraper `isMainModule` check on Windows (pathToFileURL)
 - All 843 tests passing across 27 test files
 - Nutrition import CLI verified working
@@ -75,28 +78,27 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ### Week 3: Nutrition Analysis
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 2.1 | Daily Nutrition Analyzer | [ ] Not Started | | | |
-| 2.2 | Weekly Nutrition Analyzer | [ ] Not Started | | | |
-| 2.3 | Training-Nutrition Correlation | [ ] Not Started | | | |
-| 2.4 | Nutrition Analysis Tests | [ ] Not Started | | | |
-| 2.5 | Nutrition CLI & Reports | [ ] Not Started | | | |
+| #   | Task                           | Status          | Date Started | Date Completed | Notes |
+| --- | ------------------------------ | --------------- | ------------ | -------------- | ----- |
+| 2.1 | Daily Nutrition Analyzer       | [ ] Not Started |              |                |       |
+| 2.2 | Weekly Nutrition Analyzer      | [ ] Not Started |              |                |       |
+| 2.3 | Training-Nutrition Correlation | [ ] Not Started |              |                |       |
+| 2.4 | Nutrition Analysis Tests       | [ ] Not Started |              |                |       |
+| 2.5 | Nutrition CLI & Reports        | [ ] Not Started |              |                |       |
 
 ### Week 4: Enhanced CLI
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 2.6 | Ink Setup & Menu System | [ ] Not Started | | | |
-| 2.7 | Progress Components | [ ] Not Started | | | |
-| 2.8 | Output Formatting | [ ] Not Started | | | |
-| 2.9 | CLI Integration | [ ] Not Started | | | |
-| 2.10 | Iteration 2 Polish | [ ] Not Started | | | |
+| #    | Task                    | Status          | Date Started | Date Completed | Notes |
+| ---- | ----------------------- | --------------- | ------------ | -------------- | ----- |
+| 2.6  | Ink Setup & Menu System | [ ] Not Started |              |                |       |
+| 2.7  | Progress Components     | [ ] Not Started |              |                |       |
+| 2.8  | Output Formatting       | [ ] Not Started |              |                |       |
+| 2.9  | CLI Integration         | [ ] Not Started |              |                |       |
+| 2.10 | Iteration 2 Polish      | [ ] Not Started |              |                |       |
 
 **Iteration 2 Blockers**: Requires Iteration 1 completion
 
-**Iteration 2 Notes**:
--
+## **Iteration 2 Notes**:
 
 ---
 
@@ -104,71 +106,72 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ### Week 5: Backend & API
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 3.1 | Express Server Setup | [ ] Not Started | | | |
-| 3.2 | Data API Endpoints | [ ] Not Started | | | |
-| 3.3 | API Tests | [ ] Not Started | | | |
-| 3.4 | Action Endpoints | [ ] Not Started | | | |
-| 3.5 | Static File Serving | [ ] Not Started | | | |
+| #   | Task                 | Status          | Date Started | Date Completed | Notes |
+| --- | -------------------- | --------------- | ------------ | -------------- | ----- |
+| 3.1 | Express Server Setup | [ ] Not Started |              |                |       |
+| 3.2 | Data API Endpoints   | [ ] Not Started |              |                |       |
+| 3.3 | API Tests            | [ ] Not Started |              |                |       |
+| 3.4 | Action Endpoints     | [ ] Not Started |              |                |       |
+| 3.5 | Static File Serving  | [ ] Not Started |              |                |       |
 
 ### Week 6: Frontend Dashboard
 
-| # | Task | Status | Date Started | Date Completed | Notes |
-|---|------|--------|--------------|----------------|-------|
-| 3.6 | React Setup | [ ] Not Started | | | |
-| 3.7 | Week Overview Component | [ ] Not Started | | | |
-| 3.8 | Training Charts | [ ] Not Started | | | |
-| 3.9 | Nutrition & Wellness Views | [ ] Not Started | | | |
-| 3.10 | Final Integration | [ ] Not Started | | | |
+| #    | Task                       | Status          | Date Started | Date Completed | Notes |
+| ---- | -------------------------- | --------------- | ------------ | -------------- | ----- |
+| 3.6  | React Setup                | [ ] Not Started |              |                |       |
+| 3.7  | Week Overview Component    | [ ] Not Started |              |                |       |
+| 3.8  | Training Charts            | [ ] Not Started |              |                |       |
+| 3.9  | Nutrition & Wellness Views | [ ] Not Started |              |                |       |
+| 3.10 | Final Integration          | [ ] Not Started |              |                |       |
 
 **Iteration 3 Blockers**: Requires Iteration 2 completion
 
-**Iteration 3 Notes**:
--
+## **Iteration 3 Notes**:
 
 ---
 
 ## Releases
 
-| Version | Date | Features | Notes |
-|---------|------|----------|-------|
-| v0.5.0-nutrition-import | 2026-02-02 | Fitatu CSV import, logging, 843 tests | Iteration 1 |
-| v0.6.0-nutrition-analysis | TBD | Nutrition analysis, Ink CLI | Iteration 2 |
-| v0.7.0-dashboard | TBD | Web dashboard MVP | Iteration 3 |
+| Version                   | Date       | Features                              | Notes       |
+| ------------------------- | ---------- | ------------------------------------- | ----------- |
+| v0.5.0-nutrition-import   | 2026-02-02 | Fitatu CSV import, logging, 843 tests | Iteration 1 |
+| v0.6.0-nutrition-analysis | TBD        | Nutrition analysis, Ink CLI           | Iteration 2 |
+| v0.7.0-dashboard          | TBD        | Web dashboard MVP                     | Iteration 3 |
 
 ---
 
 ## Blockers & Issues Log
 
 | Date | Issue | Impact | Resolution | Status |
-|------|-------|--------|------------|--------|
-| | | | | |
+| ---- | ----- | ------ | ---------- | ------ |
+|      |       |        |            |        |
 
 ---
 
 ## Test Coverage Tracking
 
-| Date | Statements | Functions | Lines | Tests |
-|------|------------|-----------|-------|-------|
-| 2026-01-26 | 63.15% | 77.51% | - | 605 |
-| 2026-01-26 | ~65% | ~79% | - | 664 |
-| 2026-01-26 | 66.73% | 80.75% | 65.46% | 692 |
-| 2026-01-27 | 68.82% | 83.25% | 67.69% | 731 |
-| 2026-01-27 | 70.15% | 83.77% | 69.18% | 816 |
-| 2026-02-02 | - | - | - | 843 |
+| Date       | Statements | Functions | Lines  | Tests |
+| ---------- | ---------- | --------- | ------ | ----- |
+| 2026-01-26 | 63.15%     | 77.51%    | -      | 605   |
+| 2026-01-26 | ~65%       | ~79%      | -      | 664   |
+| 2026-01-26 | 66.73%     | 80.75%    | 65.46% | 692   |
+| 2026-01-27 | 68.82%     | 83.25%    | 67.69% | 731   |
+| 2026-01-27 | 70.15%     | 83.77%    | 69.18% | 816   |
+| 2026-02-02 | -          | -         | -      | 843   |
 
 ---
 
 ## Daily Log
 
 ### 2026-02-02
+
 - Day 1.10: Closed iteration 1
 - Fixed scraper isMainModule Windows path detection (pathToFileURL)
 - All 843 tests passing across 27 test files
 - Tagged v0.5.0-nutrition-import
 
 ### 2026-01-27
+
 - Day 1.5: Fixed cross-platform path issues in repository tests
 - Day 1.6: Created nutrition types with Zod schemas (33 tests)
 - Day 1.7: Implemented Fitatu CSV parser
@@ -176,6 +179,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 - All 816 tests passing
 
 ### 2026-01-26
+
 - Created implementation plan
 - Created task tracker
 - Day 1.1: Logging infrastructure (Winston)
@@ -185,4 +189,4 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ---
 
-*Last updated: February 2, 2026*
+_Last updated: February 2, 2026_
