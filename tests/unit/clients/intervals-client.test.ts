@@ -138,11 +138,18 @@ describe('IntervalsApiClient', () => {
       );
     });
 
-    it('should wrap network errors in IntervalsApiError', async () => {
-      // Mock all 3 retry attempts
-      mockFetch.mockRejectedValue(new Error('Network error'));
-
-      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow('Network error');
+    it('preserves the network failure after exhausting retries', async () => {
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network error'));
+        const promise = client.getWellness('2025-11-20', '2025-11-21');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network error');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -187,15 +194,22 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should throw IntervalsApiError for non-404 errors', async () => {
-      // Server errors trigger retry logic, so mock all attempts
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error',
-        text: () => Promise.resolve('Server error'),
-      });
-
-      await expect(client.getWellnessForDate('2025-11-20')).rejects.toThrow(IntervalsApiError);
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockResolvedValue({
+          ok: false,
+          status: 500,
+          statusText: 'Internal Server Error',
+          text: () => Promise.resolve('Server error'),
+        });
+        const promise = client.getWellnessForDate('2025-11-20');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect(err).toBeInstanceOf(IntervalsApiError);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -429,9 +443,17 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should handle errors in parallel requests', async () => {
-      mockFetch.mockRejectedValue(new Error('Network error'));
-
-      await expect(client.getWeekData('2025-11-18')).rejects.toThrow();
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network error'));
+        const promise = client.getWeekData('2025-11-18');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network error');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -501,10 +523,17 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should throw error on network failure', async () => {
-      // Mock all retry attempts
-      mockFetch.mockRejectedValue(new Error('Network timeout'));
-
-      await expect(client.testConnection()).rejects.toThrow();
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network timeout'));
+        const promise = client.testConnection();
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network timeout');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -529,18 +558,117 @@ describe('IntervalsApiClient', () => {
       }
     });
 
-    it('should wrap non-IntervalsApiError in IntervalsApiError', async () => {
-      // Mock all retry attempts with the same error
-      mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
-
+    it('preserves the original transport error type', async () => {
+      vi.useFakeTimers();
       try {
-        await client.getWellness('2025-11-20', '2025-11-21');
-        expect.fail('Should have thrown');
-      } catch (error) {
-        // After retries, the error is just the original Error, not wrapped
+        mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+        const promise = client.getWellness('2025-11-20', '2025-11-21');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const error = await handled;
         expect(error).toBeInstanceOf(TypeError);
         expect((error as TypeError).message).toContain('Failed to fetch');
+      } finally {
+        vi.useRealTimers();
       }
+    });
+  });
+
+  describe('bounded retry policy and rate limiting (Ticket 07)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('preserves the final rate-limit status after three attempts', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        text: () => Promise.resolve('Rate limit exceeded. Try again in 60s.'),
+      });
+
+      const promise = client.getAthlete();
+      const handled = promise.catch((err: unknown) => err);
+
+      await vi.runAllTimersAsync();
+
+      const error = await handled;
+      expect(error).toBeInstanceOf(IntervalsApiError);
+      const apiErr = error as IntervalsApiError;
+      expect(apiErr.status).toBe(429);
+      expect(apiErr.isRateLimited()).toBe(true);
+      expect(apiErr.message).toContain('Too Many Requests');
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('should recover on second attempt after transient 429 rate limit', async () => {
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 429,
+          statusText: 'Too Many Requests',
+          text: () => Promise.resolve('Rate limit exceeded'),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: () => Promise.resolve({ id: 'test-athlete-id', name: 'Test Athlete' }),
+        });
+
+      const promise = client.getAthlete();
+      await vi.advanceTimersByTimeAsync(60000);
+
+      const result = await promise;
+      expect(result).toEqual({ id: 'test-athlete-id', name: 'Test Athlete' });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('preserves the final server error after three attempts', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        text: () => Promise.resolve('Internal server error details'),
+      });
+
+      const promise = client.getAthlete();
+      const handled = promise.catch((err: unknown) => err);
+
+      await vi.runAllTimersAsync();
+
+      const error = await handled;
+      expect(error).toBeInstanceOf(IntervalsApiError);
+      const apiErr = error as IntervalsApiError;
+      expect(apiErr.status).toBe(500);
+      expect(apiErr.isServerError()).toBe(true);
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('should fail immediately without retrying on 401 unauthorized', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        statusText: 'Unauthorized',
+        text: () => Promise.resolve('Bad API key'),
+      });
+
+      await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fail immediately without retrying on 404 client error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        text: () => Promise.resolve('Athlete not found'),
+      });
+
+      await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     });
   });
 

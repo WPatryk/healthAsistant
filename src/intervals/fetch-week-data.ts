@@ -22,10 +22,7 @@ import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals
 import { IntervalsApiError } from '../clients/api-error.js';
 import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
-import { createLogger } from '../utils/logger.js';
 import type { WellnessData, ActivityData, EventData } from '../types/intervals-types.js';
-
-const log = createLogger({ module: 'fetch-week-data' });
 
 /**
  * CLI Options (extends shared BaseWeekOptions)
@@ -167,52 +164,6 @@ function dataFilesExist(mondayDate: string, outputDir?: string): boolean {
 }
 
 /**
- * Retry wrapper for API calls
- */
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  maxRetries: number = 3,
-  delayMs: number = 2000
-): Promise<T> {
-  let lastError: Error | undefined;
-
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      return await fn();
-    } catch (error) {
-      lastError = error as Error;
-
-      // Don't retry client errors (4xx) except rate limiting
-      if (error instanceof IntervalsApiError) {
-        if (error.isClientError() && !error.isRateLimited()) {
-          throw error;
-        }
-      }
-
-      if (attempt < maxRetries) {
-        const waitTime =
-          error instanceof IntervalsApiError && error.isRateLimited()
-            ? 60000 // Wait 1 minute for rate limit
-            : delayMs * attempt; // Exponential backoff
-
-        log.warn('API request failed, retrying', {
-          attempt,
-          maxRetries,
-          waitMs: waitTime,
-          error: error instanceof Error ? error.message : String(error),
-        });
-        console.log(`  ⚠️  Attempt ${attempt} failed. Retrying in ${waitTime / 1000}s...`);
-        console.log(`  Error: ${error instanceof Error ? error.message : String(error)}`);
-
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
-      }
-    }
-  }
-
-  throw lastError ?? new Error(`Request failed after ${maxRetries} attempts`);
-}
-
-/**
  * Add delay between API calls to respect rate limits
  */
 async function rateLimitDelay(ms: number = 500): Promise<void> {
@@ -236,11 +187,11 @@ async function fetchSingleWeek(
     return { wellness: 0, activities: 0, events: 0 };
   }
 
-  // Fetch week data with retry logic
-  const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
+  // Fetch week data directly from client (client owns retry policy)
+  const { wellness, activities } = await client.getWeekData(mondayStr);
 
-  // Fetch events (planned workouts) for the week
-  const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
+  // Fetch events (planned workouts) for the week directly from client
+  const events = await client.getEvents(weekStart, weekEnd);
 
   // Save wellness data
   saveWellnessData(wellness, mondayStr, options.output);
@@ -366,7 +317,7 @@ async function fetchWeekData(): Promise<void> {
 
     // Test connection
     console.log('🔌 Testing API connection...');
-    await withRetry(() => client.testConnection());
+    await client.testConnection();
     console.log('✓ Connection successful\n');
 
     await rateLimitDelay();
@@ -409,13 +360,13 @@ async function fetchWeekData(): Promise<void> {
         return;
       }
 
-      // Fetch week data
+      // Fetch week data directly from client
       console.log('📥 Fetching week data...');
-      const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
+      const { wellness, activities } = await client.getWeekData(mondayStr);
 
-      // Fetch events (planned workouts)
+      // Fetch events (planned workouts) directly from client
       console.log('📥 Fetching planned workouts...');
-      const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
+      const events = await client.getEvents(weekStart, weekEnd);
 
       console.log(`✓ Data fetched successfully:`);
       console.log(`  • Wellness records: ${wellness.length}`);
@@ -495,7 +446,6 @@ export {
   saveActivitiesData,
   saveEventsData,
   dataFilesExist,
-  withRetry,
   rateLimitDelay,
   fetchSingleWeek,
   fetchDateRange,

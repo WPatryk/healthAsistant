@@ -988,3 +988,8 @@ cd dashboard && npm install recharts react-router-dom tailwindcss
 
 _Document created: January 26, 2026_
 _Next review: After each iteration completion_
+
+
+## Group07 retry maintenance — 2026-10-18
+
+Ticket 07 changes are implemented locally: the API client owns the retry budget, fetch callers invoke it once, and exhausted rate limits retain the final structured error. Focused checks and actual fetch CLI verification are recorded in the Group07 handoff. Independent review, commit, publication and merge remain pending; this is not a completed roadmap milestone.

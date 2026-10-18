@@ -178,7 +178,10 @@ intervals.icu is a powerful training platform that tracks:
 
 **Automated Data Fetching**
 - Fetch wellness and activity data for any week or date range
-- Automatic retry with exponential backoff for reliability
+- The API client owns one retry budget per request: three total attempts by default; fetch callers do not restart it.
+- Rate limits (429) wait 60 seconds between attempts. Server and network failures wait 2 then 4 seconds by default. Authentication and other client errors stop immediately.
+- Exhausted requests retain the final remote status and error details. A single-week fetch reports failure without saving that failed refresh.
+- Retry settings: `RETRY_MAX_ATTEMPTS` controls total attempts and `RETRY_DELAY_MS` controls the server/network base delay. The 60-second rate-limit wait is fixed.
 - Rate limiting to respect API constraints
 - Smart caching to avoid redundant fetches
 
