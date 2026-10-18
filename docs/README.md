@@ -246,6 +246,8 @@ npm run intervals:fetch -- --week last
 npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
 ```
 
+Historical ranges report fetched, skipped and failed weeks separately, including the Monday dates of failed weeks. A successfully fetched week with no records still counts as fetched. If any week fails, the command finishes processing the range, prints an incomplete summary and exits with status 1. Successfully saved weeks stay on disk. After correcting the reported problem, rerun the same range and output directory without `--force`: existing weeks are skipped and missing weeks are fetched. A range with no failures exits with status 0.
+
 **3. Analyze Week Data**
 ```bash
 # Current week

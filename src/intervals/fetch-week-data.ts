@@ -178,13 +178,13 @@ async function fetchSingleWeek(
   mondayStr: string,
   options: FetchOptions,
   skipExisting: boolean = true
-): Promise<{ wellness: number; activities: number; events: number }> {
+): Promise<{ wellness: number; activities: number; events: number } | null> {
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(mondayStr);
 
   // Check if data already exists
   if (skipExisting && !options.force && dataFilesExist(mondayStr, options.output)) {
     console.log(`   ℹ️  Week ${weekStart} - data already exists, skipping`);
-    return { wellness: 0, activities: 0, events: 0 };
+    return null;
   }
 
   // Fetch week data directly from client (client owns retry policy)
@@ -231,6 +231,8 @@ async function fetchDateRange(
   let totalActivities = 0;
   let totalEvents = 0;
   let skipped = 0;
+  let fetched = 0;
+  const failedWeeks: string[] = [];
 
   while (currentMonday <= endMonday) {
     const mondayStr = formatDate(currentMonday);
@@ -241,10 +243,11 @@ async function fetchDateRange(
     try {
       const stats = await fetchSingleWeek(client, mondayStr, options, true);
 
-      if (stats.wellness === 0 && stats.activities === 0 && stats.events === 0) {
+      if (stats === null) {
         console.log('skipped');
         skipped++;
       } else {
+        fetched++;
         console.log(
           `✓ (${stats.wellness} wellness, ${stats.activities} activities, ${stats.events} events)`
         );
@@ -258,6 +261,7 @@ async function fetchDateRange(
         await rateLimitDelay(1000); // 1 second between weeks
       }
     } catch (error) {
+      failedWeeks.push(mondayStr);
       console.log('✗ failed');
       if (error instanceof IntervalsApiError) {
         console.error(`      Error: ${error.getUserMessage()}`);
@@ -269,13 +273,22 @@ async function fetchDateRange(
     weekNumber++;
   }
 
-  console.log(`\n✅ Date range fetch complete!`);
+  console.log(
+    failedWeeks.length ? '\n⚠️ Date range fetch incomplete!' : '\n✅ Date range fetch complete!'
+  );
   console.log(`   Weeks processed: ${totalWeeks}`);
-  console.log(`   Weeks fetched: ${totalWeeks - skipped}`);
+  console.log(`   Weeks fetched: ${fetched}`);
   console.log(`   Weeks skipped: ${skipped}`);
+  console.log(`   Weeks failed: ${failedWeeks.length}`);
+  if (failedWeeks.length) {
+    console.log(`   Failed weeks: ${failedWeeks.join(', ')}`);
+  }
   console.log(`   Total wellness records: ${totalWellness}`);
   console.log(`   Total activities: ${totalActivities}`);
   console.log(`   Total events: ${totalEvents}\n`);
+  if (failedWeeks.length) {
+    throw new Error(`Failed to fetch weeks: ${failedWeeks.join(', ')}`);
+  }
 }
 
 /**
