@@ -547,6 +547,14 @@ The system supports importing nutrition data from Fitatu CSV exports for compreh
 npm run fitatu:import -- --file /path/to/fitatu-export.csv
 ```
 
+### Import validation and week selection
+
+The importer saves one Monday–Sunday week. Use `--date YYYY-MM-DD` or `--week current|last` to select it; without either option it selects the week containing the oldest valid entry. Importing every represented week automatically remains separate work.
+
+Calories, protein, carbohydrate and fat columns are required. Polish headers and the existing English aliases are supported. Each required cell must contain a complete nonnegative decimal; surrounding whitespace, zero, dot decimals and comma decimals are accepted. Scientific notation, units, negative values and non-finite numbers are rejected. A comma is always interpreted as a decimal separator, never as thousands grouping. Values retain the existing rounding to one decimal place.
+
+Fiber is optional: a missing column or blank cell stays absent; a supplied value must pass the same numeric checks. Missing required numeric headers fail the whole import. Invalid rows are skipped with a row-numbered warning; valid rows still import. If no valid entries remain in the selected week, the command exits unsuccessfully before saving and preserves existing intake. A successful import still replaces that week's file.
+
 ### What Gets Imported
 
 - **Meal entries** with full macro breakdown (calories, protein, carbs, fat, fiber)
@@ -556,7 +564,7 @@ npm run fitatu:import -- --file /path/to/fitatu-export.csv
 
 ### Data Storage
 
-Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_weekly-nutrition.json` where the date is the Monday of each week.
+Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_nutrition.json` where the date is the Monday of each week.
 
 ### Integration with Agents
 

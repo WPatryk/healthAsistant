@@ -106,18 +106,30 @@ describe('parseNumber', () => {
     expect(parseNumber('12,5')).toBe(12.5);
   });
 
-  it('returns 0 for empty string', () => {
-    expect(parseNumber('')).toBe(0);
+  it.each([
+    '',
+    ' ',
+    null,
+    undefined,
+    'abc',
+    'NaN',
+    'Infinity',
+    '12kcal',
+    '1,2,3',
+    '1.2.3',
+    '1e3',
+    '-0.01',
+  ])('rejects incomplete or invalid intake %s', (value) => {
+    expect(() => parseNumber(value)).toThrow('Invalid numeric value:');
   });
 
-  it('returns 0 for null/undefined', () => {
-    expect(parseNumber(null)).toBe(0);
-    expect(parseNumber(undefined)).toBe(0);
+  it('preserves legitimate zero intake', () => {
+    expect(parseNumber('0')).toBe(0);
+    expect(parseNumber('0,0')).toBe(0);
   });
 
-  it('returns 0 for non-numeric strings', () => {
-    expect(parseNumber('abc')).toBe(0);
-    expect(parseNumber('NaN')).toBe(0);
+  it('rejects numbers that overflow during rounding', () => {
+    expect(() => parseNumber('9'.repeat(309))).toThrow('Numeric value is too large');
   });
 
   it('trims whitespace', () => {
@@ -294,6 +306,53 @@ describe('parseFitatuCsv', () => {
     expect(result.entries[0].mealType).toBe('snack'); // 'Breakfast' not in Polish map
   });
 
+  it.each(['', '   '])('leaves blank optional fiber absent (%s)', (fiber) => {
+    const csv = `Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)
+27.01.2026;Obiad;Meal;100;0;0;0;${fiber}`;
+    const result = parseFitatuCsv(csv);
+    expect(result.parsed).toBe(1);
+    expect(result.entries[0].fiber_g).toBeUndefined();
+  });
+
+  it('rejects invalid supplied fiber instead of inventing zero', () => {
+    const csv = `Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)
+27.01.2026;Obiad;Meal;100;0;0;0;BAD`;
+    const result = parseFitatuCsv(csv);
+    expect(result.entries).toEqual([]);
+    expect(result.skipped).toBe(1);
+    expect(result.errors).toEqual([
+      'Row 2: Invalid numeric value: "BAD". Expected a nonnegative decimal',
+    ]);
+    expect(() => parseFitatuCsv(csv, { skipInvalid: false })).toThrow('Invalid numeric value:');
+  });
+
+  it('rejects a truncated row with missing required numeric cells', () => {
+    const result = parseFitatuCsv(`Date;Meal;Food;kcal;Protein;Carbohydrates;Fat
+2026-01-27;Obiad;Meal;100;0`);
+    expect(result.parsed).toBe(0);
+    expect(result.skipped).toBe(1);
+    expect(result.errors).toEqual([
+      'Row 2: Invalid numeric value: undefined. Expected a nonnegative decimal',
+    ]);
+  });
+
+  it('accepts alternate numeric headers and zero values', () => {
+    const result = parseFitatuCsv(`Date;Meal;Food;kcal;Protein;Carbohydrates;Fat;Fiber
+2026-01-27;Obiad;Meal;0;0;0;0;0`);
+    expect(result.entries).toEqual([
+      {
+        date: '2026-01-27',
+        mealType: 'lunch',
+        name: 'Meal',
+        calories: 0,
+        protein_g: 0,
+        carbs_g: 0,
+        fat_g: 0,
+        fiber_g: 0,
+      },
+    ]);
+  });
+
   it('throws for severely malformed CSV', () => {
     const malformedCsv = 'not;a;valid\ncsv"file';
 
@@ -302,8 +361,8 @@ describe('parseFitatuCsv', () => {
   });
 
   it('handles CSV with empty data rows gracefully', () => {
-    const emptyRowsCsv = `Data;Posiłek;Nazwa;Kalorie
-27.01.2026;Śniadanie;Valid;100
+    const emptyRowsCsv = `Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g)
+27.01.2026;Śniadanie;Valid;100;0;0;0
 
 `;
 

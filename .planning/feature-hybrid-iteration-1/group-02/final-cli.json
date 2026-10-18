@@ -1,0 +1,158 @@
+{
+  "phase": "final",
+  "root": "D:\\workspace\\health-assistant\\healthAsistant-group-02",
+  "temporaryRoot": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv",
+  "revision": "40708f62adb164b22a27592c8259c2cabcd2ccc8",
+  "implementation": {
+    "src/nutrition/import-cli.ts": "44de4ad07d402155441ae641c51e656427c101554aaf830e11b0591b0d091b8c",
+    "src/nutrition/fitatu-parser.ts": "9872254ab56e183b14be0bc1307c550956629d92083d800184e3dcc1d6ee52bd",
+    "src/nutrition/nutrition-repository.ts": "21127778db4f6e483821cb22a0c4818cd7f7ecedc6e7dafdf664ce8b3ac7317c",
+    "src/types/nutrition-types.ts": "52f6638661c6262192644167ac7f23263f00ef381df7a6d30257dfff3f3c3596"
+  },
+  "cases": [
+    {
+      "name": "valid",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\valid",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\valid\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)\n20.01.2026;Śniadanie;Decimal meal;450,5;15,2;65,8;12,3;8,1\n20.01.2026;Obiad;Zero meal;0;0;0;0;",
+      "fixtureSha256": "532da0a2f8af35dcc86a94f8c63ffa60ffe9f061f91fd6d1239ffb2540dd5d89",
+      "expected": "exit 0; two meals; calories 450.5; zero preserved",
+      "status": 0,
+      "stdout": "14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\valid\\input.csv\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 172 bytes from file\u001b[39m\r\n14:49:04 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mCSV records parsed\u001b[39m {\"count\":2}\r\n14:49:04 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mParsing complete\u001b[39m {\"parsed\":2,\"skipped\":0,\"dateRange\":{\"oldest\":\"2026-01-20\",\"newest\":\"2026-01-20\"}}\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mParse Results:\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries parsed: 2\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries skipped: 0\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-01-19 to 2026-01-25\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeekly Summary:\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Days with data: 1\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Total meals: 2\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Daily averages: 451 kcal | P: 15g | C: 66g | F: 12g | Fiber: 8g\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mDaily Breakdown:\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  2026-01-20: 2 meals | 450.5 kcal | P: 15.2g | C: 65.8g | F: 12.3g | Fiber: 8.1g\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m\u001b[39m\n\u001b[33mExisting data found for week 2026-01-19, will be overwritten\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m✓ Import complete! Data saved to: data\\nutrition\\logs\\2026-01-19_nutrition.json\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\n  \"weekStart\": \"2026-01-19\",\n  \"weekEnd\": \"2026-01-25\",\n  \"importedAt\": \"2026-10-18T12:49:04.108Z\",\n  \"source\": \"fitatu-csv\",\n  \"days\": [\n    {\n      \"date\": \"2026-01-20\",\n      \"meals\": [\n        {\n          \"date\": \"2026-01-20\",\n          \"mealType\": \"breakfast\",\n          \"name\": \"Decimal meal\",\n          \"calories\": 450.5,\n          \"protein_g\": 15.2,\n          \"carbs_g\": 65.8,\n          \"fat_g\": 12.3,\n          \"fiber_g\": 8.1\n        },\n        {\n          \"date\": \"2026-01-20\",\n          \"mealType\": \"lunch\",\n          \"name\": \"Zero meal\",\n          \"calories\": 0,\n          \"protein_g\": 0,\n          \"carbs_g\": 0,\n          \"fat_g\": 0\n        }\n      ],\n      \"totals\": {\n        \"calories\": 450.5,\n        \"protein_g\": 15.2,\n        \"carbs_g\": 65.8,\n        \"fat_g\": 12.3,\n        \"fiber_g\": 8.1\n      },\n      \"mealCount\": 2\n    }\n  ],\n  \"averages\": {\n    \"calories\": 451,\n    \"protein_g\": 15,\n    \"carbs_g\": 66,\n    \"fat_g\": 12,\n    \"fiber_g\": 8\n  },\n  \"totalMeals\": 2\n}",
+      "isPreserved": false,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "d6c17e34bf67cf9b08fe01893d569b119b87d02b7f3af1d507c56c77b05cb3de"
+    },
+    {
+      "name": "absent",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\absent",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\absent\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)\n13.01.2026;Obiad;Other week;500;30;50;20;10",
+      "fixtureSha256": "30b0d83b0f2af0559320675a57fb67e69da500f0bd5ec2c06d70c1200ac80b26",
+      "expected": "exit 1; previous bytes preserved",
+      "status": 1,
+      "stdout": "14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\absent\\input.csv\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 121 bytes from file\u001b[39m\r\n14:49:04 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mCSV records parsed\u001b[39m {\"count\":1}\r\n14:49:04 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mParsing complete\u001b[39m {\"parsed\":1,\"skipped\":0,\"dateRange\":{\"oldest\":\"2026-01-13\",\"newest\":\"2026-01-13\"}}\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mParse Results:\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries parsed: 1\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries skipped: 0\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-01-19 to 2026-01-25\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[31merror\u001b[39m: \u001b[31mNo valid entries for selected week 2026-01-19 to 2026-01-25. Check --date/--week or export that week. Existing intake was not changed.\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "isPreserved": true,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206"
+    },
+    {
+      "name": "missing-header",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\missing-header",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\missing-header\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Białko (g);Węglowodany (g);Tłuszcz (g)\n20.01.2026;Obiad;Missing calories;30;50;20",
+      "fixtureSha256": "623355a56ec748cc8e8c3d9b7c5476f72fbe95926e5a59145769550d778bec8e",
+      "expected": "exit 1; previous bytes preserved",
+      "status": 1,
+      "stdout": "14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\missing-header\\input.csv\u001b[39m\r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:04 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 100 bytes from file\u001b[39m\r\n14:49:04 [fitatu-parser] \u001b[31merror\u001b[39m: \u001b[31mCSV parsing failed\u001b[39m {\"error\":\"Missing required numeric column: Kalorie / Calories / kcal\"}\r\n14:49:04 [fitatu-import] \u001b[31merror\u001b[39m: \u001b[31m\u001b[39m\n\u001b[31mImport failed: Failed to parse CSV: Missing required numeric column: Kalorie / Calories / kcal\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "isPreserved": true,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206"
+    },
+    {
+      "name": "malformed",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\malformed",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\malformed\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)\n20.01.2026;Obiad;Bad meal;450kcal;30;50;20;10",
+      "fixtureSha256": "4feec2a320f408d4f14b8b87f09c2647fc314a7803ba4ee68b6be9d56ba8bbfe",
+      "expected": "exit 1; previous bytes preserved",
+      "status": 1,
+      "stdout": "14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\malformed\\input.csv\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 123 bytes from file\u001b[39m\r\n14:49:05 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mCSV records parsed\u001b[39m {\"count\":1}\r\n14:49:05 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mParsing complete\u001b[39m {\"parsed\":0,\"skipped\":1,\"dateRange\":null}\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mParse Results:\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries parsed: 0\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries skipped: 1\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m  Warnings:\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m    - Row 2: Invalid numeric value: \"450kcal\". Expected a nonnegative decimal\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[31merror\u001b[39m: \u001b[31m\u001b[39m\n\u001b[31mNo valid entries found in CSV file\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "isPreserved": true,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206"
+    },
+    {
+      "name": "fully-rejected-selection",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\fully-rejected-selection",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\fully-rejected-selection\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)\n13.01.2026;Obiad;Other week;500;30;50;20;10\n20.01.2026;Obiad;Bad meal;BAD;30;50;20;10",
+      "fixtureSha256": "c9d39c41505e0ba6a7203c1f83dd96d00291d53542614318d20d188ed5329d66",
+      "expected": "exit 1; previous bytes preserved",
+      "status": 1,
+      "stdout": "14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\fully-rejected-selection\\input.csv\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 163 bytes from file\u001b[39m\r\n14:49:05 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mCSV records parsed\u001b[39m {\"count\":2}\r\n14:49:05 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mParsing complete\u001b[39m {\"parsed\":1,\"skipped\":1,\"dateRange\":{\"oldest\":\"2026-01-13\",\"newest\":\"2026-01-13\"}}\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mParse Results:\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries parsed: 1\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries skipped: 1\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m  Warnings:\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m    - Row 3: Invalid numeric value: \"BAD\". Expected a nonnegative decimal\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:05 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-01-19 to 2026-01-25\u001b[39m\r\n14:49:05 [fitatu-import] \u001b[31merror\u001b[39m: \u001b[31mNo valid entries for selected week 2026-01-19 to 2026-01-25. Check --date/--week or export that week. Existing intake was not changed.\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "isPreserved": true,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206"
+    },
+    {
+      "name": "mixed",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\mixed",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\node_modules\\tsx\\dist\\cli.mjs",
+        "D:\\workspace\\health-assistant\\healthAsistant-group-02\\src\\nutrition\\import-cli.ts",
+        "--file",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\mixed\\input.csv",
+        "--date",
+        "2026-01-20"
+      ],
+      "fixtureCsv": "Data;Posiłek;Nazwa;Kalorie;Białko (g);Węglowodany (g);Tłuszcz (g);Błonnik (g)\n20.01.2026;Śniadanie;Decimal meal;450,5;15,2;65,8;12,3;8,1\n20.01.2026;Obiad;Zero meal;0;0;0;0;\n20.01.2026;Obiad;Bad meal;BAD;30;50;20;10",
+      "fixtureSha256": "199704a63e111add069f7624308c3a339ad18933845dbd7d828a4340e93eb615",
+      "expected": "exit 0; two meals; calories 450.5; zero preserved",
+      "status": 0,
+      "stdout": "14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFitatu CSV Import\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mFile: C:\\Users\\wiecz\\AppData\\Local\\Temp\\nutrition-group-02-zTxwPv\\mixed\\input.csv\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mRead 214 bytes from file\u001b[39m\r\n14:49:06 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mCSV records parsed\u001b[39m {\"count\":3}\r\n14:49:06 [fitatu-parser] \u001b[32minfo\u001b[39m: \u001b[32mParsing complete\u001b[39m {\"parsed\":2,\"skipped\":1,\"dateRange\":{\"oldest\":\"2026-01-20\",\"newest\":\"2026-01-20\"}}\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mParse Results:\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries parsed: 2\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Entries skipped: 1\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m  Warnings:\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m    - Row 4: Invalid numeric value: \"BAD\". Expected a nonnegative decimal\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-01-19 to 2026-01-25\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mWeekly Summary:\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Days with data: 1\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Total meals: 2\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  Daily averages: 451 kcal | P: 15g | C: 66g | F: 12g | Fiber: 8g\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32mDaily Breakdown:\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m  2026-01-20: 2 meals | 450.5 kcal | P: 15.2g | C: 65.8g | F: 12.3g | Fiber: 8.1g\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[33mwarn\u001b[39m: \u001b[33m\u001b[39m\n\u001b[33mExisting data found for week 2026-01-19, will be overwritten\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m✓ Import complete! Data saved to: data\\nutrition\\logs\\2026-01-19_nutrition.json\u001b[39m\r\n14:49:06 [fitatu-import] \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic intake\",\"totalMeals\":7}\n",
+      "after": "{\n  \"weekStart\": \"2026-01-19\",\n  \"weekEnd\": \"2026-01-25\",\n  \"importedAt\": \"2026-10-18T12:49:06.410Z\",\n  \"source\": \"fitatu-csv\",\n  \"days\": [\n    {\n      \"date\": \"2026-01-20\",\n      \"meals\": [\n        {\n          \"date\": \"2026-01-20\",\n          \"mealType\": \"breakfast\",\n          \"name\": \"Decimal meal\",\n          \"calories\": 450.5,\n          \"protein_g\": 15.2,\n          \"carbs_g\": 65.8,\n          \"fat_g\": 12.3,\n          \"fiber_g\": 8.1\n        },\n        {\n          \"date\": \"2026-01-20\",\n          \"mealType\": \"lunch\",\n          \"name\": \"Zero meal\",\n          \"calories\": 0,\n          \"protein_g\": 0,\n          \"carbs_g\": 0,\n          \"fat_g\": 0\n        }\n      ],\n      \"totals\": {\n        \"calories\": 450.5,\n        \"protein_g\": 15.2,\n        \"carbs_g\": 65.8,\n        \"fat_g\": 12.3,\n        \"fiber_g\": 8.1\n      },\n      \"mealCount\": 2\n    }\n  ],\n  \"averages\": {\n    \"calories\": 451,\n    \"protein_g\": 15,\n    \"carbs_g\": 66,\n    \"fat_g\": 12,\n    \"fiber_g\": 8\n  },\n  \"totalMeals\": 2\n}",
+      "isPreserved": false,
+      "beforeSha256": "6360ae7e8733ea1f01d5dce6ac30f29228736daaad21b3492764210ae9602206",
+      "afterSha256": "63c0f8779d7ab7c9c2ab1c505a201649bc27aceba9ac90f46d885958016cf26c"
+    }
+  ]
+}

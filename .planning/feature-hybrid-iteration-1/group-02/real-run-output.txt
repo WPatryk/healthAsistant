@@ -1,0 +1,33 @@
+[
+  {
+    "name": "valid",
+    "status": 0,
+    "isPreserved": false
+  },
+  {
+    "name": "absent",
+    "status": 1,
+    "isPreserved": true
+  },
+  {
+    "name": "missing-header",
+    "status": 1,
+    "isPreserved": true
+  },
+  {
+    "name": "malformed",
+    "status": 1,
+    "isPreserved": true
+  },
+  {
+    "name": "fully-rejected-selection",
+    "status": 1,
+    "isPreserved": true
+  },
+  {
+    "name": "mixed",
+    "status": 0,
+    "isPreserved": false
+  }
+]
+All final CLI outcomes and persisted content verified.

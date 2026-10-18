@@ -1,0 +1,47 @@
+{
+  "weekStart": "2026-01-19",
+  "weekEnd": "2026-01-25",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-01-20",
+      "meals": [
+        {
+          "date": "2026-01-20",
+          "mealType": "breakfast",
+          "name": "Decimal meal",
+          "calories": 450.5,
+          "protein_g": 15.2,
+          "carbs_g": 65.8,
+          "fat_g": 12.3,
+          "fiber_g": 8.1
+        },
+        {
+          "date": "2026-01-20",
+          "mealType": "lunch",
+          "name": "Zero meal",
+          "calories": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      ],
+      "totals": {
+        "calories": 450.5,
+        "protein_g": 15.2,
+        "carbs_g": 65.8,
+        "fat_g": 12.3,
+        "fiber_g": 8.1
+      },
+      "mealCount": 2
+    }
+  ],
+  "averages": {
+    "calories": 451,
+    "protein_g": 15,
+    "carbs_g": 66,
+    "fat_g": 12,
+    "fiber_g": 8
+  },
+  "totalMeals": 2
+}

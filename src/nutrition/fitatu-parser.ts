@@ -87,23 +87,22 @@ export function mapMealType(polishName: string, defaultType: MealType = 'snack')
 }
 
 /**
- * Parse a numeric value, handling comma decimals and empty strings
+ * Parse a complete nonnegative decimal, handling comma decimals.
  */
 export function parseNumber(value: string | undefined | null): number {
-  if (value === undefined || value === null || value === '') {
-    return 0;
+  const normalized = value?.trim().replace(',', '.') ?? '';
+  if (!/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
+    throw new Error(
+      `Invalid numeric value: ${JSON.stringify(value)}. Expected a nonnegative decimal`
+    );
   }
 
-  // Handle comma as decimal separator (European format)
-  const normalized = value.trim().replace(',', '.');
-  const parsed = parseFloat(normalized);
-
-  if (isNaN(parsed)) {
-    return 0;
+  const decimalScale = 10;
+  const rounded = Math.round(Number(normalized) * decimalScale) / decimalScale;
+  if (!Number.isFinite(rounded)) {
+    throw new Error(`Numeric value is too large: ${value}`);
   }
-
-  // Round to 1 decimal place for consistency
-  return Math.round(parsed * 10) / 10;
+  return rounded;
 }
 
 /**
@@ -171,7 +170,20 @@ export function parseFitatuCsv(
   try {
     records = parse(cleanContent, {
       delimiter,
-      columns: true,
+      columns: (headers: string[]) => {
+        const requiredNumericHeaders = [
+          ['Kalorie', 'Calories', 'kcal'],
+          ['Białko (g)', 'Protein (g)', 'Protein'],
+          ['Węglowodany (g)', 'Carbs (g)', 'Carbohydrates'],
+          ['Tłuszcz (g)', 'Fat (g)', 'Fat'],
+        ];
+        for (const aliases of requiredNumericHeaders) {
+          if (!aliases.some((header) => headers.includes(header))) {
+            throw new Error(`Missing required numeric column: ${aliases.join(' / ')}`);
+          }
+        }
+        return headers;
+      },
       skip_empty_lines: true,
       trim: true,
       relax_column_count: true,
@@ -194,11 +206,11 @@ export function parseFitatuCsv(
       const dateStr = row['Data'] || row['Date'] || '';
       const mealStr = row['Posiłek'] || row['Meal'] || '';
       const nameStr = row['Nazwa'] || row['Name'] || row['Food'] || '';
-      const caloriesStr = row['Kalorie'] || row['Calories'] || row['kcal'] || '';
-      const proteinStr = row['Białko (g)'] || row['Protein (g)'] || row['Protein'] || '';
-      const carbsStr = row['Węglowodany (g)'] || row['Carbs (g)'] || row['Carbohydrates'] || '';
-      const fatStr = row['Tłuszcz (g)'] || row['Fat (g)'] || row['Fat'] || '';
-      const fiberStr = row['Błonnik (g)'] || row['Fiber (g)'] || row['Fiber'] || '';
+      const caloriesStr = row['Kalorie'] ?? row['Calories'] ?? row['kcal'];
+      const proteinStr = row['Białko (g)'] ?? row['Protein (g)'] ?? row['Protein'];
+      const carbsStr = row['Węglowodany (g)'] ?? row['Carbs (g)'] ?? row['Carbohydrates'];
+      const fatStr = row['Tłuszcz (g)'] ?? row['Fat (g)'] ?? row['Fat'];
+      const fiberStr = row['Błonnik (g)'] ?? row['Fiber (g)'] ?? row['Fiber'];
 
       // Validate required fields
       if (!dateStr) {
@@ -222,7 +234,7 @@ export function parseFitatuCsv(
         protein_g: parseNumber(proteinStr),
         carbs_g: parseNumber(carbsStr),
         fat_g: parseNumber(fatStr),
-        fiber_g: fiberStr ? parseNumber(fiberStr) : undefined,
+        fiber_g: fiberStr?.trim() ? parseNumber(fiberStr) : undefined,
       };
 
       // Validate with Zod schema

@@ -217,6 +217,13 @@ function main(): void {
     // Create weekly nutrition data
     const weeklyNutrition = createWeeklyNutrition(parseResult.entries, weekStart, weekEnd);
 
+    if (weeklyNutrition.totalMeals === 0) {
+      log.error(
+        `No valid entries for selected week ${weekStart} to ${weekEnd}. Check --date/--week or export that week. Existing intake was not changed.`
+      );
+      process.exit(1);
+    }
+
     log.info('');
     log.info('Weekly Summary:');
     log.info(`  Days with data: ${weeklyNutrition.days.length}`);
