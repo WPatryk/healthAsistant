@@ -165,46 +165,18 @@ export type WeeklyNutrition = z.infer<typeof WeeklyNutritionSchema>;
 
 **File**: `src/nutrition/fitatu-parser.ts`
 
+The current parser returns `FitatuParseResult` (entries, parsed/skipped counts, row errors and valid date range), rather than a bare array. It validates required numeric headers before processing rows. Required calorie/protein/carbohydrate/fat cells accept complete finite nonnegative decimals, including zero and comma decimals, then round to one decimal place. Invalid rows are skipped by default; `skipInvalid: false` throws on the first invalid row. Missing required headers always fail parsing.
+
+Fiber remains absent when its column or cell is empty. Supplied malformed fiber rejects the row. Numeric prefixes with units, exponent notation, negative values and multiple decimal separators are rejected. Supported header aliases remain in `src/nutrition/fitatu-parser.ts`.
+
+The CLI selects one Monday–Sunday week (the oldest valid entry's week by default). It rejects a selected week without valid entries before constructing the repository or saving. Valid rows in a mixed export still save and replace that selected week's file. See [the import guide](../README.md#nutrition-tracking-fitatu-integration) for commands and storage.
+
 ```typescript
-import { parse } from 'csv-parse/sync';
-import { MealEntry, MealType } from '../types/nutrition-types';
+import { parseFitatuCsv, createWeeklyNutrition } from '../../src/nutrition/fitatu-parser.js';
 
-const POLISH_MEAL_MAP: Record<string, MealType> = {
-  'Śniadanie': 'breakfast',
-  'II Śniadanie': 'second_breakfast',
-  'Obiad': 'lunch',
-  'Przekąska': 'snack',
-  'Kolacja': 'dinner',
-};
-
-function parsePolishDate(dateStr: string): string {
-  // Convert DD.MM.YYYY to YYYY-MM-DD
-  const [day, month, year] = dateStr.split('.');
-  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-}
-
-export function parseFitatuCsv(content: string): MealEntry[] {
-  // Handle BOM
-  const cleanContent = content.replace(/^\uFEFF/, '');
-
-  const records = parse(cleanContent, {
-    delimiter: ';',
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-  });
-
-  return records.map((row: Record<string, string>) => ({
-    date: parsePolishDate(row['Data']),
-    mealType: POLISH_MEAL_MAP[row['Posiłek']] || 'snack',
-    name: row['Nazwa'],
-    calories: parseFloat(row['Kalorie']) || 0,
-    protein_g: parseFloat(row['Białko (g)']) || 0,
-    carbs_g: parseFloat(row['Węglowodany (g)']) || 0,
-    fat_g: parseFloat(row['Tłuszcz (g)']) || 0,
-    fiber_g: row['Błonnik (g)'] ? parseFloat(row['Błonnik (g)']) : undefined,
-  }));
-}
+const result = parseFitatuCsv(csvContent);
+const weekly = createWeeklyNutrition(result.entries, '2026-01-19', '2026-01-25');
+// The CLI checks weekly.totalMeals before saving.
 ```
 
 ### 2.4 Data Storage

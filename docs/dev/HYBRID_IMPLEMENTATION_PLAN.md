@@ -7,6 +7,12 @@
 ---
 
 
+## Nutrition maintenance — 2026-10-18
+
+Local tickets 02 and 15 are implemented on `fix/safe-nutrition-import`; verification and independent review are recorded in [Group 02 evidence](../../.planning/feature-hybrid-iteration-1/group-02/checks.md). Publication and merge remain pending. Empty selected weeks fail before saving. Required numeric headers and complete numeric cells are validated; zero/comma decimals remain supported, missing or blank fiber stays optional, and invalid supplied values follow the skipped-row policy. Existing intake is preserved after rejected imports.
+
+The actual CLI was exercised with isolated temporary data for valid, absent-week, missing-header, malformed-number, fully rejected selection and mixed-row imports; see [real-run proof](../../.planning/feature-hybrid-iteration-1/group-02/real-run.md). Source type checking and 109 focused tests pass. Existing report-test lint and test-fixture type issues remain separate; ticket 19 has not enabled a test-inclusive gate. Ticket 05 (automatic import of every represented week) and the rest of the architecture batch remain open. Master dashboard reconciliation belongs to the coordinator.
+
 ## Sync maintenance — 2026-10-18
 
 Local tickets 01 and 14 shipped in [PR #20](https://github.com/WPatryk/healthAsistant/pull/20), merged into master on 2026-10-18 at `a6fc9f4b5f729fe3a03913840ff57132c438af7c`. They protect calendar identity matching and refresh changed coach instructions. Sync accepts external-ID or same-date name matches; unrelated events get a separate new event. Description, notes, zones and managed-tag changes enter conflict resolution; personal tags remain intact and unchanged mapped content is skipped. Completed-session protection remains in place.

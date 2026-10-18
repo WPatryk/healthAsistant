@@ -1,0 +1,153 @@
+{
+  "base": "40708f62adb164b22a27592c8259c2cabcd2ccc8",
+  "head": "40708f62adb164b22a27592c8259c2cabcd2ccc8",
+  "stagedTree": "4063a8bd898fa61bf7caa0ff112d0cdeb5410c8a",
+  "patchSha256": "d2386baec0ca2360fd18f8216f166442ef3437cab7970a9d1fad738c58936e87",
+  "files": [
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/02-return.md",
+      "blob": "35e30b0a1e7dc1d4e12216e144f82b4c21f466e1"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/15-return.md",
+      "blob": "a22f8c69d69e97312321a310019da512b02c85e1"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/baseline-cli.json",
+      "blob": "27e9bd3ac98d2bd5cfe957d115a2530ecd17d15a"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/baseline-report-lint.txt",
+      "blob": "432743e992bb83541699c41187419935737fa2ab"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/checks.md",
+      "blob": "0671cab20644a0c26cc4b1e05f1e875f69fe4083"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/docs-validation.txt",
+      "blob": "1c2f8019ba9f0674541ee5f41e8ec9c9f854105d"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/documentation-impact.md",
+      "blob": "b343d6aaac4b4d805048bf4c8ad019227e086ad4"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/eslint-final.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/eslint.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/final-cli.json",
+      "blob": "9f0e35cbd6a0b4e84184e61eee685ac515d1c2de"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/focused-tests.txt",
+      "blob": "a31ef18365a01e4ab048c157a64246905c64101b"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/prettier-check.txt",
+      "blob": "4aa0d16e7a0ff5c16269bf45771cebe89cc2e81d"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/prettier-write.txt",
+      "blob": "8a87115dd1ccfc49febc1f21e3d2bfaa2672da17"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/real-run-output.txt",
+      "blob": "14338dabc7f92cb1da55762394c58c3d03fb8169"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/real-run.md",
+      "blob": "ad85084d55c2e4e59cabcf50326d7d4d9f5a74f2"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/review-request.md",
+      "blob": "b8f1bafb2b764e4bbbe82c316df4500154f59902"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/run-cli.mjs",
+      "blob": "b0f23a56b68fd08ccf22748c4ca382254fb4c6cc"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/runner-format.txt",
+      "blob": "9fa4c58f210b2481d2726972a42f061f02f31517"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/source-types.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/ticket-02-cli.json",
+      "blob": "06c869d7dbe394d8a1946a2f8df48259c1ea716e"
+    },
+    {
+      "path": ".planning/feature-hybrid-iteration-1/group-02/ticket-02-tests.txt",
+      "blob": "f4971929430557eb95d0522666b7edfdd4e72e04"
+    },
+    {
+      "path": "docs/README.md",
+      "blob": "a129d1100bd9678c77ef7952c0b711629fb19852"
+    },
+    {
+      "path": "docs/dev/HYBRID_IMPLEMENTATION_PLAN.md",
+      "blob": "12738c23bd75e09d86d074c23736fa7bac1016d0"
+    },
+    {
+      "path": "docs/dev/TASK_TRACKER.md",
+      "blob": "49739721cf695e09d972b5bac967bb8a3d76257f"
+    },
+    {
+      "path": "docs/dev/TECHNICAL_SPECS.md",
+      "blob": "f1403d191cb737d928033b2eb05deda94dee20bd"
+    },
+    {
+      "path": "src/nutrition/fitatu-parser.ts",
+      "blob": "6313b0b74b647940c8de5528c665a840fd243d86"
+    },
+    {
+      "path": "src/nutrition/import-cli.ts",
+      "blob": "cb7b12611102522a9d727f5e83a3dafc68ca6557"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/absent.csv",
+      "blob": "4349d08c75bc36fa780da5d73136d942dfcd1c8a"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/expected-valid.json",
+      "blob": "4469e6c0bb85df18033b0bcbdc969475b9a9b480"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/fully-rejected-selection.csv",
+      "blob": "bb2a815789162600edffef5c38dd38b9ec41bc33"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/malformed.csv",
+      "blob": "8f4248e3c488e712942a20fe18200ea3145e3d43"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/missing-header.csv",
+      "blob": "920d36a35f8ad5d2909bed1d410944e198155407"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/mixed.csv",
+      "blob": "f6f65a0c1035d88780c9fd6e7eec6c245d631710"
+    },
+    {
+      "path": "tests/fixtures/nutrition/validation/valid.csv",
+      "blob": "d2007c8e129711edc6aae62abb5c2a24323c4e04"
+    },
+    {
+      "path": "tests/integration/nutrition/import-cli.test.ts",
+      "blob": "d94d7d024994b53147173c991883e859ec3d8a39"
+    },
+    {
+      "path": "tests/unit/nutrition/fitatu-parser.test.ts",
+      "blob": "ed31378dbe8a83fc37b130c28d75ea9e424b1236"
+    }
+  ],
+  "note": "Snapshot patch and this manifest plus subsequent independent-review/delivery metadata are excluded from their own content identity."
+}
