@@ -7,6 +7,9 @@
 ---
 
 
+## Coach parsing maintenance — 2026-10-18
+
+Local tickets 03 and 16 are implemented on `fix/group-03-coach-workout-parsing`: wrong-week, missing or unreadable day content aborts before persistence and combined sync; confirmed rest days create no placeholder workouts; compound durations retain hours. Source checking, 228 focused tests, changed-file lint/format and five actual browser/CLI fixture scenarios pass. Three rejected imports preserve exact existing synthetic plan bytes and never reach sync. [Group 03 evidence](../../.planning/feature-hybrid-iteration-1/group-03/SUMMARY.md) records acceptance checks and real-run proof. Independent review, normal hooks and PR publication are pending at this snapshot; merge remains pending. Live TrainingPeaks behavior is unverified. Existing report-test lint and test-inclusive type issues remain outside this group. Coordinator dashboard reconciliation remains separate.
 ## Nutrition maintenance — 2026-10-18
 
 Local tickets 02 and 15 are implemented on `fix/safe-nutrition-import`; verification and independent review are recorded in [Group 02 evidence](../../.planning/feature-hybrid-iteration-1/group-02/checks.md). Both tickets and the documentation passed fresh independent Codex review (CLEAR). [PR #22](https://github.com/WPatryk/healthAsistant/pull/22) is open; merge remains pending. See the [delivery record](../../.planning/feature-hybrid-iteration-1/group-02/delivery.md) for revision and publication evidence. Empty selected weeks fail before saving. Required numeric headers and complete numeric cells are validated; zero/comma decimals remain supported, missing or blank fiber stays optional, and invalid supplied values follow the skipped-row policy. Existing intake is preserved after rejected imports.

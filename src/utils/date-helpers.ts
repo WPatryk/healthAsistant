@@ -252,18 +252,18 @@ export function parseDuration(durationStr?: string): number | undefined {
     return hours * TIME.MINUTES_PER_HOUR + minutes;
   }
 
-  // Try minutes only
-  const minMatch = durationStr.match(/(\d+)\s*min/i);
-  if (minMatch) {
-    return parseInt(minMatch[1]);
-  }
-
   // Try hours and minutes
   const hourMinMatch = durationStr.match(/(\d+)\s*h(?:our)?s?\s*(\d+)\s*m(?:in)?/i);
   if (hourMinMatch) {
     const hours = parseInt(hourMinMatch[1]);
     const minutes = parseInt(hourMinMatch[2]);
     return hours * TIME.MINUTES_PER_HOUR + minutes;
+  }
+
+  // Try minutes only
+  const minMatch = durationStr.match(/(\d+)\s*min/i);
+  if (minMatch) {
+    return parseInt(minMatch[1]);
   }
 
   // Try hours only

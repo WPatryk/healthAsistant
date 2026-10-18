@@ -1,5 +1,9 @@
 # Implementation Plan: TrainingPeaks to Intervals.icu Sync
 
+## Coach parsing maintenance — 2026-10-18
+
+Local tickets 03 and 16 on `fix/group-03-coach-workout-parsing` make unreadable or wrong-week calendar content abort before plan persistence and combined calendar sync. Confirmed rest days add no placeholder workout; compound text durations retain hours through conversion. An entirely empty week saves an empty workout list; existing sync rejects it before calendar access. See [Group 03 evidence](../../.planning/feature-hybrid-iteration-1/group-03/SUMMARY.md). Local browser fixture verification and focused checks pass; independent review and delivery are pending at this snapshot. Live TrainingPeaks behavior is unverified. The design examples below remain historical proposals, not current scraper behavior.
+
 **Version**: 2.4
 **Date**: January 2026
 **Status**: ✅ Feature Complete & Enhanced

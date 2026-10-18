@@ -1,0 +1,12 @@
+{
+  "base": "d375d443af1aeb3466430880aec57f1fb04b4810",
+  "patch": ".planning/feature-hybrid-iteration-1/group-03/review-round-1.patch",
+  "sha256": "74899bb2c80e65bc0fced19106faf6cbfb25c7b01fef4550c0adca7286fc9976",
+  "scope": "Full intended PR diff before review metadata; current git diff plus group evidence files",
+  "runtime": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "medium",
+    "serviceTier": "default"
+  }
+}
