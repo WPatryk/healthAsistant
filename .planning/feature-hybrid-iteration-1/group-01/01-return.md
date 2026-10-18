@@ -1,8 +1,10 @@
 # Return handoff — local ticket 01
 
+Current delivery: **merged into master** via [PR #20](https://github.com/WPatryk/healthAsistant/pull/20) on 2026-10-18. Implementation commit `4728cff03ea6a3c758798c2a6dee6df60b5d1fc6`; merge revision `a6fc9f4b5f729fe3a03913840ff57132c438af7c`. The snapshot/base details below record the original pre-publication review; see [delivery.md](delivery.md) for the current integration state.
+
 Implemented safe calendar identity matching. A same-day event without an external-ID or accepted same-date name match is left alone and a separate event is created (or previewed in dry-run). Existing external-ID priority, date/name matching and completed-session protection remain.
 
-Status: **complete locally**, with focused checks and independent review passed. No publication or master tracking-state reconciliation performed.
+Status: **complete locally**, with focused checks and independent review passed. Publication completed through PR #20; master tracking-state reconciliation remains with the coordinator.
 
 ## Acceptance evidence
 
@@ -25,7 +27,7 @@ Status: **complete locally**, with focused checks and independent review passed.
 - Documentation impact: [documentation-impact.md](documentation-impact.md).
 - Independent review invocation: [review-invocation.json](review-invocation.json); requested fresh Codex `gpt-6.1-sol`, `reasoningEffort=medium`, `serviceTier=default`. Final verdict: **CLEAR for both local tickets 01 and 14**, with no substantive findings or unresolved objections. See [review-result.md](review-result.md) and the exact task/run references in [review-result.json](review-result.json). The reviewer independently reran all focused checks and verified the patch/file hashes. The implementation snapshot remains unchanged after review.
 
-## Availability and limits
+## Historical availability and limits (before publication)
 
 Changes are available only in this shared checkout plus the immutable patch. They are not committed, pushed or available automatically to another worktree starting at the base commit. Carry the patch (and evidence directory) into later bases explicitly; revalidate after conflict resolution. The patch excludes external AGENTS.md/settings edits and pre-existing untracked planning material. It includes the source, tests, five project documents and documentation-impact record. Generated logs, handoffs and review attestations are separate evidence.
 

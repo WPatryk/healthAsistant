@@ -8,9 +8,9 @@
 
 ## Sync maintenance — 2026-10-18
 
-Local tickets 01 and 14 have a local implementation for safe calendar matching and coach-instruction refreshes. Sync accepts external-ID or same-date name matches; unrelated events get a separate new event. Description, notes, zones and managed-tag changes enter conflict resolution; personal tags remain intact and unchanged mapped content is skipped. Completed-session protection remains in place.
+Local tickets 01 and 14 shipped in [PR #20](https://github.com/WPatryk/healthAsistant/pull/20), merged into master on 2026-10-18 at `a6fc9f4b5f729fe3a03913840ff57132c438af7c`. They protect calendar identity matching and refresh changed coach instructions. Sync accepts external-ID or same-date name matches; unrelated events get a separate new event. Description, notes, zones and managed-tag changes enter conflict resolution; personal tags remain intact and unchanged mapped content is skipped. Completed-session protection remains in place.
 
-Offline checks, the independent review verdict and remaining limitations are recorded in [the group 01 handoff](../../.planning/feature-hybrid-iteration-1/group-01/SUMMARY.md). Completion depends on that evidence. Publication status and the exact merged revision are recorded in [the delivery record](../../.planning/feature-hybrid-iteration-1/group-01/delivery.md); do not treat a clear local review as a merged change. Ticket 03 (scraper/rest-day handling) and the remaining approved ticket groups are still separate work. Master ticket-state reconciliation belongs to the coordinator.
+Both tickets passed fresh independent review (CLEAR), 131 focused offline tests, source type checking, focused lint/format and the normal commit hooks (874 tests in 28 files). [The delivery record](../../.planning/feature-hybrid-iteration-1/group-01/delivery.md) contains exact revisions and retained evidence. New branches based on this merge include both fixes; do not reapply the original patch. Ticket 03 (scraper/rest-day handling), the other approved groups and existing broader lint/test-fixture type failures remain separate work. Master ticket-state reconciliation belongs to the coordinator.
 
 
 ## Quick Status
