@@ -142,11 +142,15 @@ export class IntervalsApiClient {
 
           // Special handling for rate limiting
           if (error.isRateLimited()) {
-            log.warn(
-              `Rate limited, waiting ${RETRY.RATE_LIMIT_WAIT_MS}ms before retry ${attempt}/${RETRY.MAX_ATTEMPTS}`
-            );
-            await this.sleep(RETRY.RATE_LIMIT_WAIT_MS);
-            continue;
+            lastError = error;
+            if (attempt < RETRY.MAX_ATTEMPTS) {
+              log.warn(
+                `Rate limited, waiting ${RETRY.RATE_LIMIT_WAIT_MS}ms before retry ${attempt}/${RETRY.MAX_ATTEMPTS}`
+              );
+              await this.sleep(RETRY.RATE_LIMIT_WAIT_MS);
+              continue;
+            }
+            throw error;
           }
 
           // Don't retry on client errors (except rate limiting)
@@ -155,14 +159,18 @@ export class IntervalsApiClient {
           }
 
           // Retry on server errors
-          if (error.isServerError() && attempt < RETRY.MAX_ATTEMPTS) {
-            const delay = RETRY.DELAY_MS * attempt; // Exponential backoff
-            log.warn(
-              `Server error, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
-              { context, error: error.toJSON() }
-            );
-            await this.sleep(delay);
-            continue;
+          if (error.isServerError()) {
+            lastError = error;
+            if (attempt < RETRY.MAX_ATTEMPTS) {
+              const delay = RETRY.DELAY_MS * attempt; // Exponential backoff
+              log.warn(
+                `Server error, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
+                { context, error: error.toJSON() }
+              );
+              await this.sleep(delay);
+              continue;
+            }
+            throw error;
           }
 
           throw error;
@@ -180,7 +188,9 @@ export class IntervalsApiClient {
             }
           );
           await this.sleep(delay);
+          continue;
         }
+        throw error;
       }
     }
 

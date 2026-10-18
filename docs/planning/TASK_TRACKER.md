@@ -198,3 +198,8 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 ---
 
 _Last updated: February 2, 2026_
+
+
+## Group07 retry maintenance — 2026-10-18
+
+Ticket 07 changes are implemented locally: the API client owns the retry budget, fetch callers invoke it once, and exhausted rate limits retain the final structured error. Focused checks and actual fetch CLI verification are recorded in the Group07 handoff. Independent review, commit, publication and merge remain pending; this is not a completed roadmap milestone.
