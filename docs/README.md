@@ -574,7 +574,7 @@ npm run fitatu:import -- --file /path/to/fitatu-export.csv
 
 ### Import validation and week selection
 
-With no explicit week selector, the importer groups all valid entries into Monday–Sunday weeks and saves every represented week automatically (without creating empty gap weeks). When `--date YYYY-MM-DD` or `--week current|last` is provided, import is limited to the selected week and valid entries outside that week are clearly reported as excluded.
+With no explicit week selector, the importer groups all valid entries into Monday–Sunday weeks and saves every represented week automatically (without creating empty gap weeks). When `--date YYYY-MM-DD` or `--week current|last|N` is provided, import is limited to the selected week and valid entries outside that week are clearly reported as excluded. Dates must be real local calendar dates; numeric week selectors must be nonnegative whole decimal counts (0 means current). See [calendar dates and week selectors](WEEKLY_STORAGE.md#calendar-dates-and-week-selectors) for timezone behavior, fetch ranges, comparison counts and rejected input.
 
 Calories, protein, carbohydrate and fat columns are required. Polish headers and the existing English aliases are supported. Each required cell must contain a complete nonnegative decimal; surrounding whitespace, zero, dot decimals and comma decimals are accepted. Scientific notation, units, negative values and non-finite numbers are rejected. A comma is always interpreted as a decimal separator, never as thousands grouping. Values retain the existing rounding to one decimal place.
 

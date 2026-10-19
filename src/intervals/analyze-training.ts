@@ -6,7 +6,7 @@
  */
 
 import type { ActivityData, TrainingSummary } from '../types/intervals-types.js';
-import { formatDate, getWeekRange, formatHoursAsTime } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, formatHoursAsTime, parseDate } from '../utils/date-helpers.js';
 
 /**
  * Discipline statistics
@@ -157,7 +157,7 @@ function countDayTypes(activities: ActivityData[], mondayDate: string) {
 
   // Generate all days of the week
   const allDays: string[] = [];
-  const mondayDateObj = new Date(monday);
+  const mondayDateObj = parseDate(monday);
   for (let i = 0; i < 7; i++) {
     const currentDate = new Date(mondayDateObj);
     currentDate.setDate(currentDate.getDate() + i);

@@ -4,7 +4,8 @@
  * Shared utilities for parsing CLI arguments and calculating week dates.
  */
 
-import { getMondayOfWeek, addDays } from './date-helpers.js';
+import { getMondayOfWeek, addDays, parseDate } from './date-helpers.js';
+import { TIME } from './constants.js';
 
 /**
  * Base options for week-based CLI commands
@@ -30,15 +31,11 @@ export interface BaseWeekOptions {
  * ```
  */
 export function calculateMondayFromOptions(options: BaseWeekOptions): Date {
-  if (options.date) {
-    const date = new Date(options.date);
-    if (isNaN(date.getTime())) {
-      throw new Error(`Invalid date format: ${options.date}. Use YYYY-MM-DD format.`);
-    }
-    return getMondayOfWeek(date);
+  if (options.date !== undefined) {
+    return getMondayOfWeek(parseDate(options.date));
   }
 
-  if (options.week) {
+  if (options.week !== undefined) {
     const today = new Date();
     const currentMonday = getMondayOfWeek(today);
 
@@ -47,17 +44,23 @@ export function calculateMondayFromOptions(options: BaseWeekOptions): Date {
     }
 
     if (options.week === 'last') {
-      return addDays(currentMonday, -7);
+      return addDays(currentMonday, -TIME.DAYS_IN_WEEK);
     }
 
-    const weeksAgo = parseInt(options.week, 10);
-    if (isNaN(weeksAgo) || weeksAgo < 0) {
+    const weeksAgo = Number(options.week);
+    const monday = addDays(currentMonday, -TIME.DAYS_IN_WEEK * weeksAgo);
+    if (
+      !/^\d+$/.test(options.week) ||
+      !Number.isSafeInteger(weeksAgo) ||
+      isNaN(monday.getTime()) ||
+      monday.getFullYear() < 0
+    ) {
       throw new Error(
-        `Invalid week value: ${options.week}. Use 'last', 'current', or a positive number.`
+        `Invalid week value: ${options.week}. Use 'last', 'current', or a nonnegative whole number of weeks within the supported date range.`
       );
     }
 
-    return addDays(currentMonday, -7 * weeksAgo);
+    return monday;
   }
 
   // Default: current week

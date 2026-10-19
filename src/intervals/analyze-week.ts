@@ -110,13 +110,14 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
   console.log('📊 intervals.icu Weekly Analysis Generator\n');
 
   const options = cliOptions ?? parseCliArgs();
-  const monday = calculateMondayFromOptions(options);
-  const mondayStr = formatDate(monday);
-  const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
-
-  console.log(`📅 Analyzing week: ${weekStart} to ${weekEnd}\n`);
 
   try {
+    const monday = calculateMondayFromOptions(options);
+    const mondayStr = formatDate(monday);
+    const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
+
+    console.log(`📅 Analyzing week: ${weekStart} to ${weekEnd}\n`);
+
     assertWeekPublication(mondayStr, options.output);
     // Load wellness data
     const {
@@ -331,14 +332,28 @@ if (isMainModule) {
   const options = parseCliArgs();
 
   // Handle --compare flag
-  if (options.compare) {
-    const numWeeks = parseInt(options.compare, 10);
-    if (isNaN(numWeeks) || numWeeks < 2) {
-      console.error('❌ --compare requires a number >= 2 (e.g., --compare 4)');
+  if (options.compare !== undefined) {
+    const minimumComparisonWeeks = 2;
+    const numWeeks = Number(options.compare);
+    let endMonday: Date;
+    try {
+      endMonday = calculateMondayFromOptions(options);
+    } catch (error) {
+      console.error(`❌ ${error instanceof Error ? error.message : String(error)}`);
+      process.exit(1);
+    }
+    const oldestMonday = addDays(endMonday, -DAYS_PER_WEEK * (numWeeks - 1));
+    if (
+      !/^\d+$/.test(options.compare) ||
+      !Number.isSafeInteger(numWeeks) ||
+      numWeeks < minimumComparisonWeeks ||
+      isNaN(oldestMonday.getTime()) ||
+      oldestMonday.getFullYear() < 0
+    ) {
+      console.error('❌ --compare requires a whole number >= 2 (e.g., --compare 4)');
       process.exit(1);
     }
 
-    const endMonday = calculateMondayFromOptions(options);
     const dataDir = options.output || 'data/training/analysis';
 
     try {

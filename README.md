@@ -91,6 +91,8 @@ health-assistant/
 - `npm test` - Run test suite
 - `npm run test:coverage` - Generate coverage report
 
+Dates and relative week selectors use the process's local calendar. Impossible dates and partial or fractional week counts are rejected. See [calendar dates and week selectors](docs/WEEKLY_STORAGE.md#calendar-dates-and-week-selectors) for accepted syntax and timezone behavior across fetch, analysis, nutrition and sync.
+
 ### TrainingPeaks Sync Workflow
 
 The scraper verifies the requested week and each day's content before saving. Confirmed rest days add no workouts. Missing or unreadable days abort the import, preserve the existing plan and stop the combined workflow before calendar sync. Durations such as `1h 30min` retain the full 90 minutes. A fully empty week saves an empty workout list; standalone sync rejects it without calendar writes.
