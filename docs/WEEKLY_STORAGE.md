@@ -1,6 +1,6 @@
 # Weekly training storage
 
-Fetch and weekly analysis share [weekly-storage.ts](../src/repositories/weekly-storage.ts) for raw wellness, activity and event paths, writes and reads. This includes single-week fetches, historical ranges, skip/forced fetches, current-week analysis and activity history. The client continues to own remote response validation, retries and deadlines. Analysis calculations and derived report formats are unchanged.
+Fetch and weekly analysis share [weekly-storage.ts](../src/repositories/weekly-storage.ts) for raw wellness, activity and event paths, writes and reads. This includes single-week fetches, historical ranges, skip/forced fetches, current-week analysis and activity history. The client continues to own remote response validation, retries and deadlines. Raw file contracts and derived report formats are unchanged. Current sport matching and load-bucket behavior is described in [plan comparison guidance](README.md#plan-vs-actual-comparison).
 
 ## Commands and paths
 

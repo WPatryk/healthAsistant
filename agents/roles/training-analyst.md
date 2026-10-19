@@ -156,6 +156,8 @@ If plan data available (`plan_comparison` in weekly analysis):
 - **Daily Adherence**: Which days deviated from plan (under/over/matched)
 - **Discipline Balance**: Did actual training match planned discipline distribution?
 
+Interpret completion using the saved compatible-sport, same-day matches; each activity can complete one plan. Equal duration/load in another sport does not complete it. For per-sport comparisons, use the saved normalized sport buckets, including unmatched actual activities; `WORKOUT` is an event category, not a sport. Daily load status does not prove session completion. See [matching compatibility and per-sport examples](../../docs/README.md#plan-vs-actual-comparison).
+
 **Key Questions to Answer:**
 - Is the plan realistic and sustainable given adherence patterns?
 - Are missed workouts strategic (fatigue management) or problematic (motivation/time constraints)?

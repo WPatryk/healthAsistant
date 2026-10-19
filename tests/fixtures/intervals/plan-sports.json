@@ -1,0 +1,69 @@
+{
+  "week_start": "2026-01-12",
+  "events": [
+    {
+      "id": "planned-ride",
+      "athlete_id": "synthetic-plan-sports",
+      "start_date_local": "2026-01-12T09:00:00",
+      "category": "WORKOUT",
+      "type": "Cycling",
+      "name": "Planned ride",
+      "moving_time": 3600,
+      "load": 100
+    },
+    {
+      "id": "planned-swim",
+      "athlete_id": "synthetic-plan-sports",
+      "start_date_local": "2026-01-13T09:00:00",
+      "category": "WORKOUT",
+      "type": "Swimming",
+      "name": "Planned swim",
+      "moving_time": 1800,
+      "load": 60
+    }
+  ],
+  "activities": [
+    {
+      "id": "wrong-swim",
+      "start_date_local": "2026-01-12T09:00:00",
+      "type": "Swim",
+      "name": "Wrong sport for ride",
+      "moving_time": 3600,
+      "icu_training_load": 100
+    },
+    {
+      "id": "compatible-ride",
+      "start_date_local": "2026-01-12T10:00:00",
+      "type": "Ride",
+      "name": "Compatible ride",
+      "moving_time": 3960,
+      "icu_training_load": 30
+    },
+    {
+      "id": "wrong-ride",
+      "start_date_local": "2026-01-13T09:00:00",
+      "type": "Ride",
+      "name": "Wrong sport for swim",
+      "moving_time": 1800,
+      "icu_training_load": 60
+    }
+  ],
+  "wellness": [
+    {
+      "id": "2026-01-12",
+      "date": "2026-01-12",
+      "hrvRMSSD": 62,
+      "restingHR": 46,
+      "sleepSecs": 27000
+    }
+  ],
+  "history": [
+    {
+      "id": "history-ride",
+      "start_date_local": "2026-01-07T09:00:00",
+      "type": "Ride",
+      "moving_time": 7200,
+      "icu_training_load": 140
+    }
+  ]
+}

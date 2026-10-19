@@ -432,11 +432,25 @@ When poor metrics are detected (low HRV, poor sleep) and context is missing, the
 Automatically compares your planned workouts (from intervals.icu calendar) against actual completed activities to track training plan adherence:
 
 **What Gets Compared:**
-- **Matched Workouts**: Activities that align with planned workouts (exact/close/loose match quality)
+- **Matched Workouts**: Compatible sports on the same day, with each activity used once (exact/close/loose match quality)
 - **Missed Workouts**: Planned sessions that weren't completed (impact assessment: high/medium/low)
 - **Unplanned Workouts**: Activities done outside the plan (categorized: recovery/make-up/spontaneous)
 - **Load Adherence**: How closely actual training load matches planned load
 - **Daily Adherence**: Day-by-day comparison of planned vs actual
+
+Sport compatibility is checked before duration or load can earn a match. Existing aliases (for example Cycling/Bike→Ride, Swimming→Swim and Running→Run) are retained, along with the explicit Ride plan→VirtualRide activity and Run plan→VirtualRun activity cases. Equal duration and load cannot turn an incompatible sport into a completed plan.
+
+Per-sport load uses the planned event's `type` and the actual activity's `type` through the same existing normalization. A planned `category: WORKOUT` describes the event, not its sport. Older plans without a type retain category fallback. Virtual sports keep their existing separate load buckets; matching compatibility does not merge those buckets. Unmatched activities still count toward actual sport and overall load. Daily load status remains a load-only comparison, separate from session completion.
+
+For the synthetic [two-sport fixture](../tests/fixtures/intervals/plan-sports.json), the saved comparison and summary contain:
+
+| Sport | Planned load (TSS) | Actual load (TSS) |
+| --- | --- | --- |
+| Ride | 100 | 90 |
+| Swim | 60 | 100 |
+| Total | 160 | 190 |
+
+The compatible ride completes the ride plan. A ride cannot complete the swim plan, even with its exact duration and load; that swim stays missed and the incompatible activities stay unplanned.
 
 **Adherence Metrics:**
 - **Adherence Rate**: Percentage of planned workouts completed (target: >80%)
