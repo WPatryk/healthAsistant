@@ -28,7 +28,7 @@ Whenever starting a turn, resuming after context compaction, or taking over from
 To protect quotas while maintaining maximum engineering rigor, adhere to the standard pairing (routing details: [model-router](../model-router/SKILL.md)):
 - **Implementation Worker**: Claude Sonnet 5.5 medium (`claudeAgent_claude_personal` via T3) or GPT-6.1-sol medium (`codex` via T3).
   - *Note*: Heavy frontier models like `gpt-6-astra` are excluded from routine implementation to prevent quota exhaustion and speculative refactors.
-- **Independent Reviewer**: always a different family from the actual implementer.
+- **Independent Reviewer**: select a family uninvolved in all implementation contributions. Mixed Anthropic/OpenAI work requires Google review; see the model-router skill for forced-route selection and current CLI worker capability limits. Prefer T3 delegation for full workers.
   - Claude-implemented work -> `codex:gpt-6.1-sol` (`reasoningEffort=medium`, `serviceTier=default`).
   - GPT-implemented work -> Claude Opus 5.5.
   - Adversarial gatekeeper invoked strictly at Phase F to inspect uncommitted diffs, tests, and real-run logs.
@@ -37,7 +37,7 @@ To protect quotas while maintaining maximum engineering rigor, adhere to the sta
   2. Antigravity Claude via `scripts/ai/dispatch.ps1` (T3 cannot list Antigravity Claude models).
   3. Gemini 3.8 Flash via the T3 `antigravity` provider.
   - Gemini 4 Argon only as a reserve.
-- **Batch Ledger**: record the actual implementer family (`anthropic`, `openai` or `google`) for each ticket so the reviewer choice can be checked.
+- **Batch Ledger**: record every contributing implementer family (`anthropic`, `openai` or `google`), including partial repairs before quota fallback, for each ticket so the reviewer choice can be checked.
 
 ### D. Strict Verification Gates (Red-Green-Verify)
 - **Offline / Non-interactive**: Always run commands non-interactively using `--no-install` (e.g., `npx --no-install vitest run <file>`, `npx --no-install tsc --noEmit`).

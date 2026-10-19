@@ -46,6 +46,7 @@ $routesPath = Join-Path $PSScriptRoot 'routes.json'
 $schemaPath = Join-Path $PSScriptRoot 'result.schema.json'
 if (-not $WorkDir) { $WorkDir = $repoRoot }
 if (-not $LedgerPath) { $LedgerPath = Join-Path $repoRoot '.planning\quota-ledger.json' }
+$LedgerPath = [System.IO.Path]::GetFullPath($LedgerPath, (Get-Location).Path)
 $WorkDir = (Resolve-Path $WorkDir).Path
 
 $reviewRoles = @('review', 'review-of-gpt')
@@ -66,7 +67,7 @@ $claudeExe = if ($env:DISPATCH_CLAUDE_EXE) { $env:DISPATCH_CLAUDE_EXE } else { '
 $codexExe = if ($env:DISPATCH_CODEX_EXE) { $env:DISPATCH_CODEX_EXE } else { 'codex' }
 $limitPatternByProvider = @{
     'agy'             = 'RESOURCE_EXHAUSTED|\b429\b|quota (?:exceeded|exhausted)|rate limit(?:ed| exceeded)'
-    'claude-personal' = 'usage limit reached|rate_limit_error|\b429\b|hit your (?:usage )?limit|limit will reset'
+    'claude-personal' = 'usage limit reached|rate_limit_error|\b429\b|hit your (?:(?:usage|session) )?limit|limit will reset'
     'codex'           = 'usage limit|rate limit (?:reached|exceeded)|\b429\b|Too Many Requests'
 }
 
@@ -164,7 +165,7 @@ function Get-RouteCommand {
             $sandbox = if ($isRead) { 'read-only' } else { 'workspace-write' }
             return @{
                 Exe             = $codexExe
-                Arguments       = @('exec', '--model', $Info.Model, '--sandbox', $sandbox, '--cd', $WorkDir, '--config', "model_reasoning_effort=$($Info.Effort)", '-')
+                Arguments       = @('exec', '--model', $Info.Model, '--sandbox', $sandbox, '--cd', $WorkDir, '--config', "model_reasoning_effort=$($Info.Effort)", '--config', 'approval_policy=never', '-')
                 IsPromptOnStdin = $true
             }
         }
@@ -179,18 +180,32 @@ function Format-CommandLine {
 }
 
 function Find-WorkTreeFingerprint {
-    $scratchIndex = Join-Path ([System.IO.Path]::GetTempPath()) "dispatch-index-$([guid]::NewGuid())"
-    $previousIndex = $env:GIT_INDEX_FILE
-    $env:GIT_INDEX_FILE = $scratchIndex
     try {
-        & git -C $WorkDir add --all 2>$null
-        if ($LASTEXITCODE -ne 0) { return $null }
-        $tree = & git -C $WorkDir write-tree 2>$null
-        if ($LASTEXITCODE -ne 0) { return $null }
-        return $tree
-    } finally {
-        if ($null -ne $previousIndex) { $env:GIT_INDEX_FILE = $previousIndex } else { Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue }
-        Remove-Item $scratchIndex -Force -ErrorAction SilentlyContinue
+        if ([System.IO.File]::GetAttributes($WorkDir) -band [System.IO.FileAttributes]::ReparsePoint) { return $null }
+        $entries = [System.Collections.Generic.List[string]]::new()
+        $pending = [System.Collections.Generic.Stack[System.IO.DirectoryInfo]]::new()
+        $pending.Push([System.IO.DirectoryInfo]::new($WorkDir))
+        while ($pending.Count -gt 0) {
+            foreach ($item in $pending.Pop().EnumerateFileSystemInfos()) {
+                if ($item.FullName -eq (Join-Path $WorkDir '.git') -or $item.FullName -eq $LedgerPath) { continue }
+                if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { return $null }
+                if ($item -is [System.IO.DirectoryInfo]) {
+                    $entries.Add("d|$($item.FullName)")
+                    $pending.Push($item)
+                } else {
+                    $stream = [System.IO.File]::Open($item.FullName, 'Open', 'Read', 'Read')
+                    try { $hash = [System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($stream)) }
+                    finally { $stream.Dispose() }
+                    $entries.Add("f|$($item.FullName)|$hash")
+                }
+            }
+        }
+        $entries.Sort([System.StringComparer]::Ordinal)
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($entries -join "`n")
+        [System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($bytes))
+    } catch {
+        Write-DispatchLog "Cannot fingerprint files under ${WorkDir}: $($_.Exception.Message)"
+        return $null
     }
 }
 
@@ -261,9 +276,11 @@ function Invoke-RouteChain {
             $attempts.Add((New-Attempt $info 'cooldown' $null "Pool '$($info.Pool)' cooling down until $($cooldownUntil.ToString('o'))"))
             continue
         }
-        $fingerprintBefore = if ($AccessMode -eq 'write') { Find-WorkTreeFingerprint } else { $null }
+        $isWrite = $AccessMode -eq 'write'
+        $fingerprintBefore = if ($isWrite) { Find-WorkTreeFingerprint } else { $null }
         Write-DispatchLog "Trying $($info.Route) ($AccessMode)."
         $run = Invoke-Route -Info $info -AccessMode $AccessMode
+        $fingerprintAfter = if ($isWrite) { Find-WorkTreeFingerprint } else { $null }
         $attempts.Add($run.Attempt)
         if ($run.Attempt.outcome -eq 'ok') {
             return @{ IsSuccess = $true; Result = [ordered]@{ route = $info.Route; family = $info.Family; pool = $info.Pool; output = $run.Output } }
@@ -272,10 +289,9 @@ function Invoke-RouteChain {
         if ($run.Attempt.outcome -eq 'rate_limited') {
             Set-Cooldown -Pool $info.Pool -Reason "Usage limit on $($info.Route)"
         }
-        if ($AccessMode -eq 'write') {
-            $fingerprintAfter = Find-WorkTreeFingerprint
-            if ($null -eq $fingerprintBefore -or $fingerprintBefore -ne $fingerprintAfter) {
-                return @{ IsWriteStopped = $true; Message = "Route $($info.Route) failed after the working tree in $WorkDir changed (or could not be checked); not re-running the write task on another model. Inspect the tree before retrying." }
+        if ($isWrite) {
+            if ($run.Attempt.outcome -ne 'rate_limited' -or $null -eq $fingerprintBefore -or $null -eq $fingerprintAfter -or $fingerprintBefore -ne $fingerprintAfter) {
+                return @{ IsWriteStopped = $true; Message = "Write route $($info.Route) ended with '$($run.Attempt.outcome)'; only a usage limit with proven unchanged file bytes under $WorkDir permits fallback. Changed or uncheckable files stop retries. Inspect $WorkDir before retrying." }
             }
         }
     }

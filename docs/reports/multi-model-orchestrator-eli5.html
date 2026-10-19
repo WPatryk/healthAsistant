@@ -175,7 +175,7 @@
     <div class="step-box">
       <div class="step-num">Step 3</div>
       <div class="step-title">💤 Auto-Nap</div>
-      <p>If a run fails with that provider's usage-limit message, the model rests for 1 hour (Argon: 3 days) and the dispatcher tries the next helper. A write task that already changed files stops instead of switching.</p>
+      <p>If a run fails with that provider's usage-limit message, the model rests for 1 hour (Argon: 3 days) and the dispatcher tries the next helper. A failed write switches helpers only after a real usage limit and matching saved file bytes, including ignored files. Uncheckable files and other failures stop.</p>
     </div>
     <div class="step-box">
       <div class="step-num">Step 4</div>
@@ -185,7 +185,7 @@
   </div>
 
   <div class="callout">
-    <strong>💡 The Golden Rule:</strong> Never grade your own homework. When Claude builds a feature, OpenAI Codex audits the code. When GPT writes code, Claude Opus reviews it. When Gemini writes code, GPT or Claude reviews it.
+    <strong>💡 The Golden Rule:</strong> Never grade your own homework. When Claude builds a feature, OpenAI Codex audits the code. When GPT writes code, Claude Opus reviews it. When Gemini writes code, GPT or Claude reviews it. When Claude and GPT both contributed, Google must review the result.
   </div>
 
   <h2>3. Role Mapping Matrix (Updated Priority)</h2>
@@ -243,6 +243,12 @@
       </tr>
     </tbody>
   </table>
+
+  <div class="callout">
+    <strong>2026-10-19 repair: awaiting independent review.</strong>
+    <p>Codex wrote a file and ran a shell command in a temporary folder. Claude personal hit its session limit; the unchanged task then moved to Codex. Antigravity wrote a file but could not run the shell, so the task stopped. Use T3 for complete workers when these CLI limits apply. Read-only and prompt-delivery evidence includes the original failed Codex probe and its corrected run.</p>
+    <p>Claude and GPT contributed to this repair; a fresh Google review is required. No commit or publication yet. Groups 14–18 remain stopped. <a href="../../.planning/multi-model-router/round3handoff.md">Commands, proof and limits</a></p>
+  </div>
 
   <h2>4. Simple Usage Guide (Command Cheat Sheet)</h2>
   <pre>

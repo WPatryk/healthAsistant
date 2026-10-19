@@ -114,6 +114,32 @@ try {
     $claudeDry = Invoke-Dispatch @('-Role', 'implement', '-Prompt', 'x', '-ForceRoute', 'claude-personal:opus:high', '-DryRun')
     Assert-That 'claude personal passes the selected model and effort' ($claudeDry.Stdout.Contains('--model opus --effort high')) $claudeDry.Stdout
 
+    $capturePath = Join-Path $scratchDir 'invocation.json'
+    $captureStub = Join-Path $stubDir 'capture.ps1'
+    @'
+$record = @{ arguments = @($args); stdin = ($input | Out-String).TrimEnd("`r", "`n"); cwd = (Get-Location).Path; config = $env:CLAUDE_CONFIG_DIR }
+$record | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $env:DISPATCH_TEST_CAPTURE
+'CAPTURE_OK'
+exit 0
+'@ | Set-Content -LiteralPath $captureStub
+    $env:DISPATCH_TEST_CAPTURE = $capturePath
+    $quotedPrompt = "FIRST 'single' `"double`" `$HOME & | < > ``tick```nSECOND [bracket] {brace} ; # end"
+    foreach ($provider in $providerRoutes.Keys) {
+        foreach ($accessMode in @('read', 'write')) {
+            $spec = $providerRoutes[$provider]
+            $run = Invoke-Dispatch @('-Role', 'implement', '-Prompt', $quotedPrompt, '-ForceRoute', $spec.Route, '-Access', $accessMode, '-WorkDir', $workDir, '-LedgerPath', (New-TempLedger)) @{ $provider = $captureStub }
+            $captured = Get-Content -LiteralPath $capturePath -Raw | ConvertFrom-Json
+            $expectedMode = if ($accessMode -eq 'read') { $spec.Read } else { $spec.Write }
+            $expectedArguments = if ($provider -eq 'agy') { @('--model', 'gemini-3.8-flash-medium') + ($expectedMode -split ' ') + @('--add-dir', $workDir, '--print', $quotedPrompt) }
+            elseif ($provider -eq 'claude') { @('--print', '--model', 'opus', '--effort', 'high', '--permission-mode', $(if ($accessMode -eq 'read') { 'plan' } else { 'acceptEdits' }), '--permission-prompts', 'none', '--add-dir', $workDir) }
+            else { @('exec', '--model', 'gpt-6.1-sol', '--sandbox', $(if ($accessMode -eq 'read') { 'read-only' } else { 'workspace-write' }), '--cd', $workDir, '--config', 'model_reasoning_effort=high', '--config', 'approval_policy=never', '-') }
+            Assert-That "$provider $accessMode executable receives exact flags and working directory" (($run.ExitCode -eq $exitOk) -and $captured.cwd -eq $workDir -and ($captured.arguments | ConvertTo-Json -Compress) -ceq ($expectedArguments | ConvertTo-Json -Compress)) $run.Stdout
+            $receivedPrompt = if ($provider -eq 'agy') { $captured.arguments[-1] } else { $captured.stdin }
+            Assert-That "$provider $accessMode receives multiline quotes intact" ($receivedPrompt -ceq $quotedPrompt) $receivedPrompt
+            if ($provider -eq 'claude') { Assert-That 'Claude child uses the personal account directory' ($captured.config -eq (Join-Path $HOME '.claude_personal')) $captured.config }
+        }
+    }
+
     Write-Host '=== Argument validation ===' -ForegroundColor Cyan
     $promptFile = Join-Path $scratchDir 'prompt.txt'
     'x' | Set-Content -Path $promptFile -Encoding utf8
@@ -160,6 +186,14 @@ try {
     $ledger = New-TempLedger
     $run = Invoke-Dispatch @('-Role', 'fast', '-Prompt', 'x', '-SimulateLimit', '-LedgerPath', $ledger)
     Assert-That '-SimulateLimit writes cooldowns to the injected ledger' (($run.ExitCode -eq $exitRoutesExhausted) -and (Test-Path $ledger)) "$($run.ExitCode) $($run.Stdout)"
+    $relativeLedgerName = "ledger-$([guid]::NewGuid()).json"
+    Push-Location $scratchDir
+    try {
+        $run = Invoke-Dispatch @('-Role', 'fast', '-Prompt', 'x', '-SimulateLimit', '-LedgerPath', $relativeLedgerName)
+    } finally {
+        Pop-Location
+    }
+    Assert-That 'bare-filename -LedgerPath is saved relative to the current directory' (($run.ExitCode -eq $exitRoutesExhausted) -and (Test-Path (Join-Path $scratchDir $relativeLedgerName))) "$($run.ExitCode) $($run.Stderr)"
 
     Write-Host '=== Prompt length guard ===' -ForegroundColor Cyan
     $longPromptFile = Join-Path $scratchDir 'long-prompt.txt'
@@ -178,7 +212,39 @@ try {
     Assert-That 'write task is not re-run on the next model' (((Get-Outcomes $run) -join ',') -eq 'rate_limited') ((Get-Outcomes $run) -join ',')
     $failNoEdit = New-Stub 'fail-no-edit' @('echo boom 1>&2', 'exit /b 1')
     $run = Invoke-Dispatch @('-Role', 'fast', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ agy = $failNoEdit }
-    Assert-That 'write task falls back when the tree is unchanged' (((Get-Outcomes $run) -join ',') -eq 'failed,failed') ((Get-Outcomes $run) -join ',')
+    Assert-That 'write task stops after a non-limit failure even with an unchanged tree' (($run.ExitCode -eq $exitWriteStopped) -and ((Get-Outcomes $run) -join ',') -eq 'failed') "$($run.ExitCode) $((Get-Outcomes $run) -join ',')"
+    '.planning/' | Set-Content -Path (Join-Path $repoDir '.gitignore')
+    $ignoredEditThenLimit = New-Stub 'ignored-edit-then-limit' @('mkdir .planning 2>nul', 'echo handoff>.planning\handoff.md', 'echo RESOURCE_EXHAUSTED: 429 1>&2', 'exit /b 1')
+    $run = Invoke-Dispatch @('-Role', 'fast', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ agy = $ignoredEditThenLimit }
+    Assert-That 'write task stops after a usage limit that changed a git-ignored file' (($run.ExitCode -eq $exitWriteStopped) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited') "$($run.ExitCode) $((Get-Outcomes $run) -join ',')"
+    $okStub = New-Stub 'ok' @('echo AUDIT_FINDINGS', 'exit /b 0')
+    $run = Invoke-Dispatch @('-Role', 'implement', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ claude = $limitStub; codex = $okStub }
+    Assert-That 'write task falls back after a usage limit that changed nothing' (($run.ExitCode -eq $exitOk) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited,ok' -and $run.Json.results[0].family -eq 'openai') "$($run.ExitCode) $((Get-Outcomes $run) -join ',')"
+
+    $sameLengthStub = Join-Path $stubDir 'same-length.ps1'
+    @'
+$path = Join-Path (Get-Location).Path '.planning/handoff.md'
+$timestamp = [System.IO.File]::GetLastWriteTimeUtc($path)
+[System.IO.File]::WriteAllText($path, 'BBBB')
+[System.IO.File]::SetLastWriteTimeUtc($path, $timestamp)
+'RESOURCE_EXHAUSTED: 429'
+exit 1
+'@ | Set-Content -LiteralPath $sameLengthStub
+    [System.IO.File]::WriteAllText((Join-Path $repoDir '.planning/handoff.md'), 'AAAA')
+    $run = Invoke-Dispatch @('-Role', 'fast', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ agy = $sameLengthStub }
+    Assert-That 'same-length ignored edits with restored timestamps stop fallback' (($run.ExitCode -eq $exitWriteStopped) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited') $run.Stdout
+    $lockedFile = [System.IO.File]::Open((Join-Path $repoDir 'seed.txt'), 'Open', 'ReadWrite', 'None')
+    try {
+        $run = Invoke-Dispatch @('-Role', 'implement', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ claude = $limitStub; codex = $forbiddenStub }
+        Assert-That 'unreadable file bytes stop fallback without crashing JSON output' (($run.ExitCode -eq $exitWriteStopped) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited' -and -not (Test-Path $forbiddenMarker)) $run.Stdout
+    } finally { $lockedFile.Dispose() }
+    $sessionLimitStub = New-Stub 'session-limit' @('echo You''ve hit your session limit 1>&2', 'exit /b 1')
+    $run = Invoke-Dispatch @('-Role', 'implement', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ claude = $sessionLimitStub; codex = $okStub }
+    Assert-That 'captured Claude session limit permits unchanged write fallback' (($run.ExitCode -eq $exitOk) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited,ok') $run.Stdout
+    $junction = Join-Path $repoDir 'linked-data'
+    New-Item -ItemType Junction -Path $junction -Target $workDir | Out-Null
+    $run = Invoke-Dispatch @('-Role', 'implement', '-Prompt', 'x', '-Access', 'write', '-WorkDir', $repoDir, '-LedgerPath', (New-TempLedger)) @{ claude = $limitStub; codex = $forbiddenStub }
+    Assert-That 'uncheckable reparse targets stop fallback even when both snapshots are unknown' (($run.ExitCode -eq $exitWriteStopped) -and ((Get-Outcomes $run) -join ',') -eq 'rate_limited' -and -not (Test-Path $forbiddenMarker)) $run.Stdout
 
     Write-Host '=== Dual audit ===' -ForegroundColor Cyan
     $dualDry = Invoke-Dispatch @('-Role', 'debug', '-Prompt', 'x', '-DualAudit', '-AuthorFamily', 'anthropic', '-DryRun')
@@ -196,7 +262,6 @@ try {
     $run = Invoke-Dispatch @('-Role', 'debug', '-Prompt', 'x', '-DualAudit', '-AuthorFamily', 'anthropic', '-Reserve', '-LedgerPath', (New-TempLedger -CoolingPools $allPools))
     Assert-That 'dual audit with every pool cooling down exits non-zero' (($run.ExitCode -eq $exitAuditIncomplete) -and $run.Json.status -eq 'failed' -and $run.Json.results.Count -eq 0) "$($run.ExitCode) $($run.Stdout)"
 
-    $okStub = New-Stub 'ok' @('echo AUDIT_FINDINGS', 'exit /b 0')
     $ledger = New-TempLedger
     $run = Invoke-Dispatch @('-Role', 'debug', '-Prompt', 'x', '-DualAudit', '-AuthorFamily', 'anthropic', '-LedgerPath', $ledger) @{ codex = $limitStub; agy = $okStub }
     Assert-That 'dual audit with one failed slot exits non-zero and reports it' (($run.ExitCode -eq $exitAuditIncomplete) -and $run.Json.results.Count -eq 1 -and ((Get-Outcomes $run) -contains 'rate_limited')) "$($run.ExitCode) $($run.Stdout)"
@@ -220,7 +285,11 @@ try {
     $realLedgerHashAfter = if (Test-Path $realLedgerPath) { (Get-FileHash $realLedgerPath).Hash } else { $null }
     Assert-That 'real quota ledger is untouched' ($realLedgerHashBefore -eq $realLedgerHashAfter) 'real ledger changed'
 } finally {
+    Remove-Item Env:DISPATCH_TEST_CAPTURE -ErrorAction SilentlyContinue
     Remove-Item Env:DISPATCH_AGY_EXE, Env:DISPATCH_CLAUDE_EXE, Env:DISPATCH_CODEX_EXE -ErrorAction SilentlyContinue
+    $resolvedScratch = (Resolve-Path -LiteralPath $scratchDir).Path
+    $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+    if (-not $resolvedScratch.StartsWith($tempRoot, [System.StringComparison]::OrdinalIgnoreCase) -or (Split-Path $resolvedScratch -Leaf) -notlike 'dispatch-tests-*') { throw "Unsafe cleanup target: $resolvedScratch" }
     Remove-Item $scratchDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
