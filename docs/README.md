@@ -328,7 +328,7 @@ Provides expert interpretation and actionable insights.
 
 ### Data Files
 
-Fetch and analysis use the [shared weekly storage contract](WEEKLY_STORAGE.md). It documents unchanged file envelopes and paths, custom output directories, required-file errors, optional plan behavior and actual disk tests.
+Fetch and analysis use the [shared weekly storage contract](WEEKLY_STORAGE.md). It documents unchanged raw envelopes and paths, the completion record, interrupted-refresh recovery, compatible legacy reads, custom output directories, required-file errors, optional plan behavior and actual disk tests.
 
 **Automated Data (Scripts):**
 ```

@@ -15,7 +15,6 @@ import {
   saveWellnessData,
   saveActivitiesData,
   saveEventsData,
-  hasWeekData,
 } from '../../../src/repositories/weekly-storage.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
 import type { WellnessData, ActivityData, EventData } from '../../../src/types/intervals-types.js';
@@ -28,6 +27,7 @@ import { join } from 'path';
 vi.mock('fs', () => ({
   readFileSync: vi.fn(),
   writeFileSync: vi.fn(),
+  renameSync: vi.fn(),
   mkdirSync: vi.fn(),
   existsSync: vi.fn(),
 }));
@@ -35,6 +35,7 @@ vi.mock('fs', () => ({
 describe('fetch-week-data', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fs.readFileSync).mockReturnValue('{"wellness":[],"activities":[],"events":[]}');
   });
 
   describe('calculateMondayFromOptions', () => {
@@ -428,62 +429,6 @@ describe('fetch-week-data', () => {
     });
   });
 
-  describe('hasWeekData', () => {
-    it('returns true when all files exist', () => {
-      vi.mocked(fs.existsSync).mockReturnValue(true);
-
-      const result = hasWeekData('2025-11-17');
-
-      expect(result).toBe(true);
-      expect(fs.existsSync).toHaveBeenCalledTimes(3);
-    });
-
-    it('returns false when wellness file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(false) // wellness
-        .mockReturnValueOnce(true) // activities
-        .mockReturnValueOnce(true); // events
-
-      const result = hasWeekData('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('returns false when activities file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(true) // wellness
-        .mockReturnValueOnce(false) // activities
-        .mockReturnValueOnce(true); // events
-
-      const result = hasWeekData('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('returns false when events file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(true) // wellness
-        .mockReturnValueOnce(true) // activities
-        .mockReturnValueOnce(false); // events
-
-      const result = hasWeekData('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('uses custom directory when provided', () => {
-      vi.mocked(fs.existsSync).mockReturnValue(true);
-      const customDir = 'custom/data';
-
-      hasWeekData('2025-11-17', customDir);
-
-      // All 3 files should use the custom directory
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_wellness.json'));
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_activities.json'));
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_events.json'));
-    });
-  });
-
   describe('retry budget through the real client and fetch caller', () => {
     const expectedMaxAttempts = 3;
     const rateLimitTotalWaitMs = 120_000;
@@ -571,7 +516,6 @@ describe('fetch-week-data', () => {
         expect(Date.now() - startedMs).toBe(scenario.waitMs);
         if (scenario.attempts === 2) {
           expect(outcome.result).toEqual({ wellness: 0, activities: 0, events: 0 });
-          expect(fs.writeFileSync).toHaveBeenCalledTimes(3);
         } else {
           expect(fs.writeFileSync).not.toHaveBeenCalled();
           if (scenario.status === 0) {
@@ -671,11 +615,12 @@ describe('fetch-week-data', () => {
       expect(mockClient.getWeekData).toHaveBeenCalledWith('2025-01-06');
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(mockClient.getEvents).toHaveBeenCalled();
-      expect(fs.writeFileSync).toHaveBeenCalledTimes(3); // wellness, activities, events
     });
 
     it('skips fetching when data already exists and skipExisting is true', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const result = await fetchSingleWeek(
         mockClient,
@@ -692,7 +637,9 @@ describe('fetch-week-data', () => {
     });
 
     it('fetches data when force option is true even if files exist', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [
         { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
@@ -719,7 +666,9 @@ describe('fetch-week-data', () => {
     });
 
     it('does not skip when skipExisting is false', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [];
       const activitiesData: ActivityData[] = [];
@@ -921,7 +870,9 @@ describe('fetch-week-data', () => {
     });
 
     it('skips weeks where data already exists', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-12');
@@ -934,7 +885,9 @@ describe('fetch-week-data', () => {
     });
 
     it('respects force option to refetch existing data', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [];
       const activitiesData: ActivityData[] = [];
