@@ -22,10 +22,12 @@ When a request matches a trigger below, read and follow its prompt. Resolve proj
 
 ## Multi-Model Routing & Orchestration
 
-For implementation, code review, planning, and debugging tasks, consult [.agents/skills/model-router/SKILL.md](.agents/skills/model-router/SKILL.md) and dispatch sub-tasks using [`scripts/ai/dispatch.ps1`](scripts/ai/dispatch.ps1).
-- **Default implementers**: Antigravity Claude Sonnet 5.5 Medium or OpenAI Codex (`gpt-6.1-sol` Medium).
-- **Cross-family review**: Claude-authored code is independently reviewed by Codex; GPT-authored code is reviewed by Claude Opus.
-- **Dual-Audit**: Run simultaneously only when explicitly requested via `-DualAudit`.
+For implementation, code review, planning, and debugging tasks, consult [.agents/skills/model-router/SKILL.md](.agents/skills/model-router/SKILL.md) and dispatch sub-tasks using [`scripts/ai/dispatch.ps1`](scripts/ai/dispatch.ps1); inside T3 Code, prefer `delegate_task` for providers T3 exposes (see the skill's "Inside T3 Code" section).
+- **Default implementer**: the `implement` route in [`scripts/ai/routes.json`](scripts/ai/routes.json): Claude Sonnet 5.5 medium (Claude personal), then OpenAI Codex `gpt-6.1-sol` medium, then Antigravity Claude Sonnet 5.5 medium, then Gemini 3.8 Flash.
+- **Cross-family review**: record every contributing family and select an uninvolved family. Claude-only changes use Codex; GPT-only changes use Claude Opus; mixed Claude/GPT changes use Google. Pass `-AuthorFamily`; for mixed authorship also force the uninvolved route as described in the model-router skill.
+- **Dual-Audit**: only when explicitly requested via `-DualAudit`; two read-only audits from two families other than the author's, run one after the other.
+- **Worker capability**: prefer T3 delegation. See the model-router skill for current CLI write/shell limits; a text response alone does not prove a complete implementation worker.
+- **Verification**: offline tests and dry-run evidence are in [.planning/multi-model-router/EVIDENCE.md](.planning/multi-model-router/EVIDENCE.md).
 
 ## Documentation
 
