@@ -33,6 +33,7 @@ import {
   loadWellnessData,
   loadActivitiesData,
   loadEventsData,
+  assertWeekPublication,
 } from '../repositories/weekly-storage.js';
 import { createLogger } from '../utils/logger.js';
 
@@ -116,6 +117,7 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
   console.log(`📅 Analyzing week: ${weekStart} to ${weekEnd}\n`);
 
   try {
+    assertWeekPublication(mondayStr, options.output);
     // Load wellness data
     const {
       wellness: wellnessPath,
@@ -148,6 +150,7 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
 
       if (existsSync(priorActivitiesPath)) {
         try {
+          assertWeekPublication(priorMondayStr, options.output);
           const priorActivities = await loadActivitiesData(priorActivitiesPath);
           historicalActivities.push(...priorActivities);
 

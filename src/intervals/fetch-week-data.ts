@@ -21,13 +21,7 @@ import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals
 import { IntervalsApiError } from '../clients/api-error.js';
 import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
-import {
-  getWeekDataPaths,
-  hasWeekData,
-  saveWellnessData,
-  saveActivitiesData,
-  saveEventsData,
-} from '../repositories/weekly-storage.js';
+import { getWeekDataPaths, hasWeekData, publishWeekData } from '../repositories/weekly-storage.js';
 
 /**
  * CLI Options (extends shared BaseWeekOptions)
@@ -110,14 +104,7 @@ async function fetchSingleWeek(
   // Fetch events (planned workouts) for the week directly from client
   const events = await client.getEvents(weekStart, weekEnd);
 
-  // Save wellness data
-  saveWellnessData(wellness, mondayStr, options.output);
-
-  // Save activities data
-  saveActivitiesData(activities, mondayStr, options.output);
-
-  // Save events data
-  saveEventsData(events, mondayStr, options.output);
+  publishWeekData({ wellness, activities, events }, mondayStr, options.output);
 
   return { wellness: wellness.length, activities: activities.length, events: events.length };
 }
@@ -296,19 +283,14 @@ async function fetchWeekData(): Promise<void> {
       console.log(`  • Activities: ${activities.length}`);
       console.log(`  • Planned workouts: ${events.length}\n`);
 
-      // Save wellness data
-      console.log('💾 Saving wellness data...');
-      const wellnessPath = saveWellnessData(wellness, mondayStr, options.output);
+      console.log('💾 Publishing complete week...');
+      const {
+        wellness: wellnessPath,
+        activities: activitiesPath,
+        events: eventsPath,
+      } = publishWeekData({ wellness, activities, events }, mondayStr, options.output);
       console.log(`✓ Saved to: ${wellnessPath}`);
-
-      // Save activities data
-      console.log('💾 Saving activities data...');
-      const activitiesPath = saveActivitiesData(activities, mondayStr, options.output);
       console.log(`✓ Saved to: ${activitiesPath}`);
-
-      // Save events data
-      console.log('💾 Saving events data...');
-      const eventsPath = saveEventsData(events, mondayStr, options.output);
       console.log(`✓ Saved to: ${eventsPath}`);
 
       // Summary

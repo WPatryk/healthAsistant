@@ -49,7 +49,8 @@ describe('historical fetch command', () => {
       const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
         throw new Error('Command exited');
       });
-      const seed = '{"fixture":"previously saved week"}\n';
+      const seed =
+        '{"wellness":[],"activities":[],"events":[],"fixture":"previously saved week"}\n';
       if (skipped) {
         for (const kind of ['wellness', 'activities', 'events']) {
           writeFileSync(join(output, `2026-01-05_${kind}.json`), seed);

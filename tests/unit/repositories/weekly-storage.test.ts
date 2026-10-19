@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import {
@@ -78,6 +78,26 @@ describe('weekly storage reads', () => {
     expect(await loadActivitiesData(join(output, '2026-01-12_activities.json'))).toEqual([]);
     expect(await loadWellnessData(join(output, '2026-01-12_wellness.json'))).toEqual([]);
     expect(await loadEventsData(join(output, '2026-01-12_events.json'))).toEqual([]);
+  });
+
+  it.each([
+    ['wellness', 'invalid'],
+    ['activities', 'invalid'],
+    ['events', 'invalid'],
+    ['wellness', 'missing'],
+    ['activities', 'missing'],
+    ['events', 'missing'],
+  ])('does not skip a legacy week with %s %s content', (kind, failure) => {
+    for (const collection of ['wellness', 'activities', 'events']) {
+      copyFileSync(
+        join('tests/fixtures/intervals/legacy-week', `2026-01-12_${collection}.json`),
+        join(output, `2026-01-12_${collection}.json`)
+      );
+    }
+    const file = join(output, `2026-01-12_${kind}.json`);
+    if (failure === 'missing') unlinkSync(file);
+    else writeFileSync(file, '{}');
+    expect(hasWeekData('2026-01-12', output)).toBe(false);
   });
 
   describe.each([
