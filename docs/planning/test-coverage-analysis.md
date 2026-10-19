@@ -1,5 +1,8 @@
 # Test Coverage Analysis: Reaching 80% Coverage
 
+Storage maintenance note (2026-10-18): the activity/wellness repository implementations and their 39 tests described below are historical. Group10 now exercises the production weekly storage module through actual disk and fetch-to-analysis tests; see [current storage and testing guidance](../WEEKLY_STORAGE.md). Earlier coverage tables/counts remain dated snapshots, not new measurements. Independent review and merged delivery of Group10 remain pending.
+
+
 ## ✅ Status Update (2026-02-02)
 
 **Initial Coverage:** 53.61% (Statements) | 55.54% (Branches) | 65.37% (Functions)

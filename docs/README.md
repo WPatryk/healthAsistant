@@ -328,6 +328,8 @@ Provides expert interpretation and actionable insights.
 
 ### Data Files
 
+Fetch and analysis use the [shared weekly storage contract](WEEKLY_STORAGE.md). It documents unchanged file envelopes and paths, custom output directories, required-file errors, optional plan behavior and actual disk tests.
+
 **Automated Data (Scripts):**
 ```
 data/health/wellness/YYYY-MM-DD_wellness.json           # Raw wellness data

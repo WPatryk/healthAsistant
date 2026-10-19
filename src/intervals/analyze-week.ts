@@ -19,8 +19,8 @@ import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
-import { analyzeWellness, loadWellnessData } from './analyze-wellness.js';
-import { analyzeTraining, loadActivitiesData, isBreathingExercise } from './analyze-training.js';
+import { analyzeWellness } from './analyze-wellness.js';
+import { analyzeTraining, isBreathingExercise } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
@@ -28,6 +28,12 @@ import { generatePlanComparisonSummary } from './generate-plan-comparison-summar
 import { comparePlanVsActual } from './plan-comparison/index.js';
 import type { ActivityData, EventData, WeeklyAnalysis } from '../types/intervals-types.js';
 import { readFileSync } from 'fs';
+import {
+  getWeekDataPaths,
+  loadWellnessData,
+  loadActivitiesData,
+  loadEventsData,
+} from '../repositories/weekly-storage.js';
 import { createLogger } from '../utils/logger.js';
 
 const log = createLogger({ module: 'analyze-week' });
@@ -111,14 +117,11 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
 
   try {
     // Load wellness data
-    const wellnessDir = options.output || 'data/health/wellness';
-    const wellnessPath = join(wellnessDir, `${mondayStr}_wellness.json`);
-
-    if (!existsSync(wellnessPath)) {
-      console.error(`❌ Wellness data not found: ${wellnessPath}`);
-      console.error(`   Run: npm run intervals:fetch -- --date ${mondayStr}\n`);
-      process.exit(1);
-    }
+    const {
+      wellness: wellnessPath,
+      activities: activitiesPath,
+      events: eventsPath,
+    } = getWeekDataPaths(mondayStr, options.output);
 
     console.log(`📥 Loading wellness data from ${wellnessPath}...`);
     const wellnessData = await loadWellnessData(wellnessPath);
@@ -129,13 +132,6 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
     const reportsTrainingDir = options.output
       ? join(options.output, 'reports')
       : 'reports/training';
-    const activitiesPath = join(dataDir, `${mondayStr}_activities.json`);
-
-    if (!existsSync(activitiesPath)) {
-      console.error(`❌ Activities data not found: ${activitiesPath}`);
-      console.error(`   Run: npm run intervals:fetch -- --date ${mondayStr}\n`);
-      process.exit(1);
-    }
 
     console.log(`📥 Loading activities data from ${activitiesPath}...`);
     const activitiesData = await loadActivitiesData(activitiesPath);
@@ -148,7 +144,7 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
     for (let offsetWeek = 1; offsetWeek <= FITNESS_LOOKBACK_WEEKS; offsetWeek++) {
       const priorMonday = addDays(monday, -DAYS_PER_WEEK * offsetWeek);
       const priorMondayStr = formatDate(priorMonday);
-      const priorActivitiesPath = join(dataDir, `${priorMondayStr}_activities.json`);
+      const priorActivitiesPath = getWeekDataPaths(priorMondayStr, options.output).activities;
 
       if (existsSync(priorActivitiesPath)) {
         try {
@@ -171,14 +167,12 @@ async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis 
     }
 
     // Load events data (planned workouts)
-    const eventsPath = join(dataDir, `${mondayStr}_events.json`);
     let eventsData: EventData[] = [];
     let hasPlanData = false;
 
     if (existsSync(eventsPath)) {
       console.log(`📥 Loading planned workouts from ${eventsPath}...`);
-      const eventsFile = JSON.parse(readFileSync(eventsPath, 'utf-8')) as { events?: EventData[] };
-      eventsData = eventsFile.events || [];
+      eventsData = await loadEventsData(eventsPath);
       hasPlanData = true;
       console.log(`✓ Loaded ${eventsData.length} planned workouts\n`);
     } else {

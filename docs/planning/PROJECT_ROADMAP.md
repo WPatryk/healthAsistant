@@ -1,5 +1,8 @@
 # Health Assistant - Project Roadmap & Analysis
 
+Storage maintenance note (2026-10-18): the activity/wellness repository implementations and their 39 tests described below are historical. Group10 now exercises the production weekly storage module through actual disk and fetch-to-analysis tests; see [current storage and testing guidance](../WEEKLY_STORAGE.md). Earlier coverage tables/counts remain dated snapshots, not new measurements. Independent review and merged delivery of Group10 remain pending.
+
+
 **Date**: February 2026
 **Branch**: feature/hybrid-iteration-1
 **Last Review**: February 2, 2026

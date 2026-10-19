@@ -311,12 +311,3 @@ export function analyzeTraining(
     hard_days,
   };
 }
-
-/**
- * Load activities data from file
- */
-export async function loadActivitiesData(filePath: string): Promise<ActivityData[]> {
-  const { readFileSync } = await import('fs');
-  const data = JSON.parse(readFileSync(filePath, 'utf-8')) as { activities?: ActivityData[] };
-  return data.activities || [];
-}
