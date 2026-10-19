@@ -5,6 +5,12 @@
 
 ---
 
+## Report-test lint maintenance — 2026-10-19
+
+Local ticket 18 / Group14 is implemented and locally verified on `t3/group14-report-test-lint`, based on integrated `d1b7dbf92f635d807bd448ed5e56c9c0344daa72`. The two report tests use typed Vitest filesystem mocks and explicitly narrow captured Markdown writes to text. Existing report-content assertions are preserved. Repository lint now passes with zero errors and zero warnings (measured baseline: 113 errors, 51 warnings); source types, focused lint/format and all 72 report tests pass. Actual lint rejects a temporarily restored unsafe mock access, and passes again with the exact delivered test bytes restored. See [Group14 evidence](../../.planning/feature-hybrid-iteration-1/group-14/SUMMARY.md) and [real tool runs](../../.planning/feature-hybrid-iteration-1/group-14/real-run.md).
+
+The broad test-inclusive check remains unsuccessful with 77 pre-existing fixture diagnostics (baseline 78; the unused import was removed); Group15 / ticket19 owns fixture repair and the test type gate. Fresh independent review, normal-hook full-suite verification, commit, publication and merge remain with the coordinator. This note records authorized Group14 progress after the earlier stopped-batch records; those records and historical lint counts remain dated history. No product milestone is marked complete.
+
 ## Multi-model orchestration tooling — 2026-10-19
 
 Added a role-based dispatcher (`scripts/ai/dispatch.ps1`, `scripts/ai/routes.json`, `scripts/ai/result.schema.json`, `scripts/ai/test-dispatch.ps1`) and the [.agents/skills/model-router/SKILL.md](../../.agents/skills/model-router/SKILL.md) skill. It sends prompts to the local Claude personal, OpenAI Codex (`gpt-6.1-sol`) and Antigravity CLIs, falls back on provider usage-limit failures with cooldowns in `.planning/quota-ledger.json`, rejects same-family reviewers via `-AuthorFamily`, stops write tasks that changed the tree before failing, and runs an explicit `-DualAudit` as two sequential read-only audits from different families. Verified by the offline test suite with stub CLIs and by dry-run command lines; see [router evidence](../../.planning/multi-model-router/EVIDENCE.md) for which provider calls were exercised live and which were not. Independent review is pending.

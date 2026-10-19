@@ -9,7 +9,6 @@ import {
 } from '../../../src/intervals/save-ai-insights.js';
 import type { AIInsights } from '../../../src/types/ai-insights-types.js';
 import * as fs from 'fs';
-import * as path from 'path';
 
 // Mock filesystem
 vi.mock('fs', () => ({
@@ -140,12 +139,7 @@ describe('save-ai-insights', () => {
       const insights = createMockAIInsights();
       const markdownContent = '# Test Markdown';
 
-      const result = saveAIInsights(
-        insights,
-        markdownContent,
-        'custom/data',
-        'custom/reports'
-      );
+      const result = saveAIInsights(insights, markdownContent, 'custom/data', 'custom/reports');
 
       expect(fs.mkdirSync).toHaveBeenCalledWith('custom/data', { recursive: true });
       expect(fs.mkdirSync).toHaveBeenCalledWith('custom/reports', { recursive: true });
@@ -170,12 +164,14 @@ describe('save-ai-insights', () => {
   describe('loadAIInsights', () => {
     it('loads AI insights from JSON file', () => {
       const insights = createMockAIInsights();
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(JSON.stringify(insights));
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(insights));
 
       const result = loadAIInsights('2025-01-06');
 
-      expect(fs.existsSync).toHaveBeenCalledWith('data/training/analysis/2025-01-06_ai-insights.json');
+      expect(fs.existsSync).toHaveBeenCalledWith(
+        'data/training/analysis/2025-01-06_ai-insights.json'
+      );
       expect(fs.readFileSync).toHaveBeenCalledWith(
         'data/training/analysis/2025-01-06_ai-insights.json',
         'utf-8'
@@ -184,7 +180,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns null when file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadAIInsights('2025-01-06');
 
@@ -194,8 +190,8 @@ describe('save-ai-insights', () => {
 
     it('returns null when JSON parsing fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue('invalid json{');
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue('invalid json{');
 
       const result = loadAIInsights('2025-01-06');
 
@@ -206,8 +202,8 @@ describe('save-ai-insights', () => {
 
     it('loads AI insights from custom directory', () => {
       const insights = createMockAIInsights();
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(JSON.stringify(insights));
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(insights));
 
       loadAIInsights('2025-01-06', 'custom/data');
 
@@ -224,8 +220,8 @@ describe('save-ai-insights', () => {
       const week3 = createMockAIInsights();
       week3.week_start = '2024-12-23';
 
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any)
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync)
         .mockReturnValueOnce(JSON.stringify(week1))
         .mockReturnValueOnce(JSON.stringify(week2))
         .mockReturnValueOnce(JSON.stringify(week3));
@@ -242,11 +238,11 @@ describe('save-ai-insights', () => {
       const week1 = createMockAIInsights();
       week1.week_start = '2025-01-06';
 
-      (fs.existsSync as any)
+      vi.mocked(fs.existsSync)
         .mockReturnValueOnce(true)
         .mockReturnValueOnce(false)
         .mockReturnValueOnce(true);
-      (fs.readFileSync as any)
+      vi.mocked(fs.readFileSync)
         .mockReturnValueOnce(JSON.stringify(week1))
         .mockReturnValueOnce(JSON.stringify(week1));
 
@@ -256,7 +252,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns empty array when no insights are found', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadHistoricalInsights(['2025-01-06', '2024-12-30']);
 
@@ -264,7 +260,7 @@ describe('save-ai-insights', () => {
     });
 
     it('loads from custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       loadHistoricalInsights(['2025-01-06'], 'custom/data');
 
@@ -275,8 +271,8 @@ describe('save-ai-insights', () => {
   describe('loadMarkdownReport', () => {
     it('loads markdown report from file', () => {
       const markdownContent = '# Weekly Report\nTest content';
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(markdownContent);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(markdownContent);
 
       const result = loadMarkdownReport('2025-01-06');
 
@@ -289,7 +285,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns null when file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadMarkdownReport('2025-01-06');
 
@@ -299,8 +295,8 @@ describe('save-ai-insights', () => {
 
     it('returns null when reading fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockImplementation(() => {
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockImplementation(() => {
         throw new Error('Read error');
       });
 
@@ -312,7 +308,7 @@ describe('save-ai-insights', () => {
     });
 
     it('loads from custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       loadMarkdownReport('2025-01-06', 'custom/reports');
 
@@ -322,16 +318,18 @@ describe('save-ai-insights', () => {
 
   describe('hasAIInsights', () => {
     it('returns true when insights file exists', () => {
-      (fs.existsSync as any).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
 
       const result = hasAIInsights('2025-01-06');
 
       expect(result).toBe(true);
-      expect(fs.existsSync).toHaveBeenCalledWith('data/training/analysis/2025-01-06_ai-insights.json');
+      expect(fs.existsSync).toHaveBeenCalledWith(
+        'data/training/analysis/2025-01-06_ai-insights.json'
+      );
     });
 
     it('returns false when insights file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = hasAIInsights('2025-01-06');
 
@@ -339,7 +337,7 @@ describe('save-ai-insights', () => {
     });
 
     it('checks custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
 
       hasAIInsights('2025-01-06', 'custom/data');
 
@@ -375,10 +373,7 @@ describe('save-ai-insights', () => {
 
     it('includes red flags when present in wellness assessment', () => {
       const insights = createMockAIInsights();
-      insights.wellness_assessment.red_flags = [
-        'HRV dropped significantly',
-        'Sleep quality poor',
-      ];
+      insights.wellness_assessment.red_flags = ['HRV dropped significantly', 'Sleep quality poor'];
 
       const markdown = generateMarkdownReport(insights);
 
