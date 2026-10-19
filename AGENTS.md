@@ -22,10 +22,11 @@ When a request matches a trigger below, read and follow its prompt. Resolve proj
 
 ## Multi-Model Routing & Orchestration
 
-For implementation, code review, planning, and debugging tasks, consult [.agents/skills/model-router/SKILL.md](.agents/skills/model-router/SKILL.md) and dispatch sub-tasks using [`scripts/ai/dispatch.ps1`](scripts/ai/dispatch.ps1).
-- **Default implementers**: Antigravity Claude Sonnet 5.5 Medium or OpenAI Codex (`gpt-6.1-sol` Medium).
-- **Cross-family review**: Claude-authored code is independently reviewed by Codex; GPT-authored code is reviewed by Claude Opus.
-- **Dual-Audit**: Run simultaneously only when explicitly requested via `-DualAudit`.
+For implementation, code review, planning, and debugging tasks, consult [.agents/skills/model-router/SKILL.md](.agents/skills/model-router/SKILL.md) and dispatch sub-tasks using [`scripts/ai/dispatch.ps1`](scripts/ai/dispatch.ps1); inside T3 Code, prefer `delegate_task` for providers T3 exposes (see the skill's "Inside T3 Code" section).
+- **Default implementer**: the `implement` route in [`scripts/ai/routes.json`](scripts/ai/routes.json): Claude Sonnet 5.5 medium (Claude personal), then OpenAI Codex `gpt-6.1-sol` medium, then Antigravity Claude Sonnet 5.5 medium, then Gemini 3.8 Flash.
+- **Cross-family review**: Claude-authored code is reviewed by Codex; GPT-authored code is reviewed by Claude Opus; Gemini-authored code is reviewed by GPT or Claude. Pass `-AuthorFamily` so the dispatcher rejects same-family reviewers.
+- **Dual-Audit**: only when explicitly requested via `-DualAudit`; two read-only audits from two families other than the author's, run one after the other.
+- **Verification**: offline tests and dry-run evidence are in [.planning/multi-model-router/EVIDENCE.md](.planning/multi-model-router/EVIDENCE.md).
 
 ## Documentation
 

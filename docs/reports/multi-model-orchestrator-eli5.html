@@ -138,7 +138,7 @@
   <div class="hero">
     <span class="badge">ELI5 Setup Report</span>
     <h1>Your Multi-Model AI Dream Team</h1>
-    <p>Think of it like running a workshop with 3 distinct shifts. You want to use your flat-rate subscription models first (because that quota expires if unused), conserve your Antigravity team quota as high-powered backup, and rely on Gemini as the lightning-fast safety net!</p>
+    <p>Think of it like running a workshop with 3 distinct shifts. You want to use your flat-rate subscription models first (because that quota expires if unused), conserve your Antigravity team quota as high-powered backup, and use Gemini as the fast last resort.</p>
   </div>
 
   <h2>1. The 3-Tier Priority Strategy</h2>
@@ -151,12 +151,12 @@
     <div class="tier-card t2">
       <div class="tier-label">2nd Choice &bull; Heavy Reinforcements</div>
       <div class="tier-title">Antigravity Claude</div>
-      <div class="tier-desc"><strong>Claude Opus &amp; Sonnet 5.5 (AGY)</strong><br>Conserved workspace/team quota. Kicks in automatically when your personal subscriptions hit a temporary session cooldown.</div>
+      <div class="tier-desc"><strong>Claude Opus &amp; Sonnet 5.5 (AGY)</strong><br>Conserved workspace/team quota. Used when your personal subscriptions report a usage limit.</div>
     </div>
     <div class="tier-card t3">
-      <div class="tier-label">3rd Choice &bull; Unbreakable Safety Net</div>
+      <div class="tier-label">3rd Choice &bull; Last Resort</div>
       <div class="tier-title">Gemini Family &amp; OSS</div>
-      <div class="tier-desc"><strong>Gemini 3.8 Flash, Argon (Reserve), GPT-OSS</strong><br>Massive throughput, 1M context, and high speed. Ensures no workflow ever fails if all limits are exhausted.</div>
+      <div class="tier-desc"><strong>Gemini 3.8 Flash, Argon (Reserve), GPT-OSS</strong><br>Fast and cheap. Used when the higher tiers are cooling down. If every route is cooling down, the dispatcher stops and says so.</div>
     </div>
   </div>
 
@@ -175,17 +175,17 @@
     <div class="step-box">
       <div class="step-num">Step 3</div>
       <div class="step-title">💤 Auto-Nap</div>
-      <p>If a model hits a 429 rate limit, it rests for 1 hour while the dispatcher auto-switches to the next best helper!</p>
+      <p>If a run fails with that provider's usage-limit message, the model rests for 1 hour (Argon: 3 days) and the dispatcher tries the next helper. A write task that already changed files stops instead of switching.</p>
     </div>
     <div class="step-box">
       <div class="step-num">Step 4</div>
       <div class="step-title">🛡️ Cross-Audit</div>
-      <p>Claude never reviews Claude's homework. OpenAI audits Claude, and Claude audits OpenAI!</p>
+      <p>Claude never reviews Claude's homework. Tell the dispatcher who wrote the code with <code>-AuthorFamily</code> and it drops that family's reviewers.</p>
     </div>
   </div>
 
   <div class="callout">
-    <strong>💡 The Golden Rule:</strong> Never grade your own homework. When Claude builds a feature, OpenAI Codex audits the code. When GPT writes code, Claude Opus reviews it.
+    <strong>💡 The Golden Rule:</strong> Never grade your own homework. When Claude builds a feature, OpenAI Codex audits the code. When GPT writes code, Claude Opus reviews it. When Gemini writes code, GPT or Claude reviews it.
   </div>
 
   <h2>3. Role Mapping Matrix (Updated Priority)</h2>
@@ -249,13 +249,13 @@
 <span class="comment"># 1. Implement code (Claude Personal -> Codex -> Antigravity Claude -> Gemini Flash):</span>
 <span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> implement <span class="kw">-PromptFile</span> .\task.txt <span class="kw">-Access</span> write
 
-<span class="comment"># 2. Independent Code Review (Cross-family audit via Codex):</span>
-<span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> review <span class="kw">-PromptFile</span> .\review.txt
+<span class="comment"># 2. Independent Code Review of Claude-authored work (Codex reviews):</span>
+<span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> review <span class="kw">-AuthorFamily</span> anthropic <span class="kw">-PromptFile</span> .\review.txt
 
-<span class="comment"># 3. Dual-Audit (Runs 2 different AI families simultaneously side-by-side):</span>
-<span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> review <span class="kw">-PromptFile</span> .\review.txt <span class="kw">-DualAudit</span>
+<span class="comment"># 3. Dual-Audit (2 different AI families, neither the author's, one after the other):</span>
+<span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> review <span class="kw">-AuthorFamily</span> anthropic <span class="kw">-PromptFile</span> .\review.txt <span class="kw">-DualAudit</span>
 
-<span class="comment"># 4. Super-Fast tasks (Instant response using Gemini 3.8 Flash free pool):</span>
+<span class="comment"># 4. Super-Fast tasks (Quick answers from Gemini 3.8 Flash):</span>
 <span class="prompt">PS&gt;</span> .\scripts\ai\dispatch.ps1 <span class="kw">-Role</span> fast <span class="kw">-PromptFile</span> .\quick.txt
   </pre>
 </div>

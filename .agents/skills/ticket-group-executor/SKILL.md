@@ -25,15 +25,19 @@ Whenever starting a turn, resuming after context compaction, or taking over from
 4. **Never rewrite, redo, or discard work already marked `[x]`** unless a direct contradiction is discovered.
 
 ### C. Standard Model Roles & Quota Resilience
-To protect quotas while maintaining maximum engineering rigor, adhere to the standard pairing:
-- **Implementation Worker**: `antigravity:gemini-3.8-flash-high` (or `gemini-4-argon-medium`).
-  - Fast, high-throughput code editing, reproduction testing, and lint/type checks.
-  - Zero burn on your Codex quota.
+To protect quotas while maintaining maximum engineering rigor, adhere to the standard pairing (routing details: [model-router](../model-router/SKILL.md)):
+- **Implementation Worker**: Claude Sonnet 5.5 medium (`claudeAgent_claude_personal` via T3) or GPT-6.1-sol medium (`codex` via T3).
   - *Note*: Heavy frontier models like `gpt-6-astra` are excluded from routine implementation to prevent quota exhaustion and speculative refactors.
-- **Independent Reviewer**: `codex:gpt-6.1-sol` (`reasoningEffort=medium`, `serviceTier=default`).
+- **Independent Reviewer**: always a different family from the actual implementer.
+  - Claude-implemented work -> `codex:gpt-6.1-sol` (`reasoningEffort=medium`, `serviceTier=default`).
+  - GPT-implemented work -> Claude Opus 5.5.
   - Adversarial gatekeeper invoked strictly at Phase F to inspect uncommitted diffs, tests, and real-run logs.
-- **Quota Fallback**:
-  - If Codex quota is exhausted or unavailable, delegate review to `antigravity:gemini-4-argon-high` or continue with the active thread model. Do not stall or abort.
+- **Quota Fallback** (in order; do not stall or abort):
+  1. Same tier, other subscription (Claude personal <-> Codex), keeping the reviewer in a different family from the implementer.
+  2. Antigravity Claude via `scripts/ai/dispatch.ps1` (T3 cannot list Antigravity Claude models).
+  3. Gemini 3.8 Flash via the T3 `antigravity` provider.
+  - Gemini 4 Argon only as a reserve.
+- **Batch Ledger**: record the actual implementer family (`anthropic`, `openai` or `google`) for each ticket so the reviewer choice can be checked.
 
 ### D. Strict Verification Gates (Red-Green-Verify)
 - **Offline / Non-interactive**: Always run commands non-interactively using `--no-install` (e.g., `npx --no-install vitest run <file>`, `npx --no-install tsc --noEmit`).
@@ -72,10 +76,10 @@ Code changes and commit diffs describe *how* a system changed, but stakeholders 
 [Phase A: Setup & Baseline]
         │
         ▼
-[Phase B: Ticket 1 (Test -> Fix -> Verify)]   <-- Worker: gemini-3.8-flash-high
+[Phase B: Ticket 1 (Test -> Fix -> Verify)]   <-- Worker: implementation worker (section C)
         │
         ▼
-[Phase C: Ticket 2 (Test -> Fix -> Verify)]   <-- Worker: gemini-3.8-flash-high
+[Phase C: Ticket 2 (Test -> Fix -> Verify)]   <-- Worker: implementation worker (section C)
         │
         ▼
 [Phase D: Real-Run Subprocess Verification (Temp Dir)]
@@ -84,10 +88,10 @@ Code changes and commit diffs describe *how* a system changed, but stakeholders 
 [Phase E: Quality Gates (Lint + Types) & Docs Impact]
         │
         ▼
-[Phase F: Independent Review -> Commit -> PR]        <-- Reviewer: codex:gpt-6.1-sol
+[Phase F: Independent Review -> Commit -> PR]        <-- Reviewer: cross-family reviewer (section C)
         │
         ▼
-[Phase G: ELI5 HTML Summary Report & Handoff]        <-- Worker: gemini-3.8-flash-high / $eli5
+[Phase G: ELI5 HTML Summary Report & Handoff]        <-- Worker: implementation worker (section C) / $eli5
 ```
 
 ---
@@ -115,7 +119,7 @@ Follow this procedure:
 
 4. **Review & PR**:
    - Check uncommitted diff (`git diff`).
-   - Delegate code review to `codex:gpt-6.1-sol` (fallback `gemini-4-argon-high`), supplying diff, ticket specs, and real-run logs. Address substantive findings until CLEAR.
+   - Delegate code review to the cross-family reviewer from section C, supplying diff, ticket specs, and real-run logs. Address substantive findings until CLEAR.
    - Commit cleanly using repository commit hooks (do not bypass hooks).
    - Push and open a PR with Summary + Test Plan.
    - Register PR URL using the environment's PR linking tool (e.g. `link_pull_request`).

@@ -7,7 +7,7 @@
 
 ## Multi-model orchestration tooling — 2026-10-19
 
-Added unified project-level multi-model dispatching and orchestration tooling (`scripts/ai/dispatch.ps1`, `scripts/ai/routes.json`, `scripts/ai/result.schema.json`, `scripts/ai/test-dispatch.ps1`) and the [.agents/skills/model-router/SKILL.md](../../.agents/skills/model-router/SKILL.md) skill. It enables automated delegation across Antigravity (Claude Sonnet/Opus/Flash/GPT-OSS), Claude Personal, and OpenAI Codex (`gpt-6.1-sol`). Supports dynamic quota arbitrage, automatic cooldown ledger (`.planning/quota-ledger.json`), cross-family independent code reviews, and explicit `-DualAudit` parallel execution. Verified via automated test suite and live multi-model execution.
+Added a role-based dispatcher (`scripts/ai/dispatch.ps1`, `scripts/ai/routes.json`, `scripts/ai/result.schema.json`, `scripts/ai/test-dispatch.ps1`) and the [.agents/skills/model-router/SKILL.md](../../.agents/skills/model-router/SKILL.md) skill. It sends prompts to the local Claude personal, OpenAI Codex (`gpt-6.1-sol`) and Antigravity CLIs, falls back on provider usage-limit failures with cooldowns in `.planning/quota-ledger.json`, rejects same-family reviewers via `-AuthorFamily`, stops write tasks that changed the tree before failing, and runs an explicit `-DualAudit` as two sequential read-only audits from different families. Verified by the offline test suite with stub CLIs and by dry-run command lines; see [router evidence](../../.planning/multi-model-router/EVIDENCE.md) for which provider calls were exercised live and which were not. Independent review is pending.
 
 ## Plan-versus-actual sports maintenance — 2026-10-19
 

@@ -1,23 +1,33 @@
 <#
 .SYNOPSIS
-    Multi-Model AI Task Dispatcher for T3 Code & HealthAssistant project.
+    Role-based dispatcher that sends a prompt to local Claude personal, OpenAI Codex or Antigravity CLIs.
 .DESCRIPTION
-    Dispatches tasks across Antigravity (Claude/Gemini/GPT-OSS), Claude Personal, and OpenAI Codex,
-    enforcing quota arbitrage, cross-family reviews, automated cooldown tracking, and optional dual-audit.
+    Tries the routes listed for -Role in routes.json in order, records usage-limit cooldowns in a quota
+    ledger, rejects reviewers from the author's model family and, with -DualAudit, runs two read-only
+    audits from two different families one after the other. Prints one JSON result matching
+    result.schema.json on stdout; progress goes to stderr.
 #>
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'File')]
 param(
     [Parameter(Mandatory = $true)]
     [string]$Role,
 
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $true, ParameterSetName = 'Inline')]
+    [string]$Prompt,
+
+    [Parameter(Mandatory = $true, ParameterSetName = 'File')]
     [string]$PromptFile,
 
-    [string]$Cwd = (Get-Location).Path,
+    [string]$WorkDir,
 
     [ValidateSet('read', 'write')]
     [string]$Access = 'read',
+
+    [ValidateSet('anthropic', 'openai', 'google')]
+    [string]$AuthorFamily,
+
+    [string]$LedgerPath,
 
     [switch]$Reserve,
 
@@ -25,272 +35,346 @@ param(
 
     [string]$ForceRoute,
 
-    [switch]$SimulateLimit
+    [switch]$SimulateLimit,
+
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$repoRoot = (Resolve-Path "$scriptDir\..\..").Path
-$routesPath = Join-Path $scriptDir "routes.json"
-$schemaPath = Join-Path $scriptDir "result.schema.json"
-$planningDir = Join-Path $repoRoot ".planning"
-$ledgerPath = Join-Path $planningDir "quota-ledger.json"
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$routesPath = Join-Path $PSScriptRoot 'routes.json'
+$schemaPath = Join-Path $PSScriptRoot 'result.schema.json'
+if (-not $WorkDir) { $WorkDir = $repoRoot }
+if (-not $LedgerPath) { $LedgerPath = Join-Path $repoRoot '.planning\quota-ledger.json' }
+$WorkDir = (Resolve-Path $WorkDir).Path
 
-if (-not (Test-Path $planningDir)) {
-    New-Item -ItemType Directory -Path $planningDir -Force | Out-Null
+$reviewRoles = @('review', 'review-of-gpt')
+$reserveSuffix = '!reserve'
+$defaultEffort = 'medium'
+$defaultCooldown = [timespan]::FromHours(1)
+$weeklyCapCooldown = [timespan]::FromDays(3)
+$maxAgyPromptChars = 24000
+$maxErrorExcerptChars = 2000
+$auditSlotCount = 2
+$exitOk = 0
+$exitRoutesExhausted = 2
+$exitWriteStopped = 3
+$exitAuditIncomplete = 4
+$claudePersonalConfigDir = Join-Path $HOME '.claude_personal'
+$agyExe = if ($env:DISPATCH_AGY_EXE) { $env:DISPATCH_AGY_EXE } else { Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe' }
+$claudeExe = if ($env:DISPATCH_CLAUDE_EXE) { $env:DISPATCH_CLAUDE_EXE } else { 'claude' }
+$codexExe = if ($env:DISPATCH_CODEX_EXE) { $env:DISPATCH_CODEX_EXE } else { 'codex' }
+$limitPatternByProvider = @{
+    'agy'             = 'RESOURCE_EXHAUSTED|\b429\b|quota (?:exceeded|exhausted)|rate limit(?:ed| exceeded)'
+    'claude-personal' = 'usage limit reached|rate_limit_error|\b429\b|hit your (?:usage )?limit|limit will reset'
+    'codex'           = 'usage limit|rate limit (?:reached|exceeded)|\b429\b|Too Many Requests'
 }
 
-if (-not (Test-Path $routesPath)) {
-    throw "Routes file not found at: $routesPath"
-}
-if (-not (Test-Path $PromptFile)) {
-    throw "Prompt file not found at: $PromptFile"
+function Write-DispatchLog {
+    param([string]$Message)
+    [Console]::Error.WriteLine("[dispatch] $Message")
 }
 
-$routesJson = Get-Content $routesPath -Raw | ConvertFrom-Json
-$promptText = Get-Content $PromptFile -Raw
+if ($PSCmdlet.ParameterSetName -eq 'File') {
+    if (-not (Test-Path $PromptFile)) { throw "Prompt file not found at: $PromptFile" }
+    $Prompt = Get-Content $PromptFile -Raw
+}
+if ([string]::IsNullOrWhiteSpace($Prompt)) { throw 'Prompt is empty.' }
 
-# Load or initialize Quota Ledger
+$isReviewTask = $DualAudit -or ($reviewRoles -contains $Role)
+if ($isReviewTask -and $Access -eq 'write') {
+    throw "Role '$Role' is a review task and must run with -Access read."
+}
+if ($isReviewTask -and -not $AuthorFamily) {
+    throw "Role '$Role' is a review task and requires -AuthorFamily (anthropic|openai|google)."
+}
+
 $ledger = @{}
-if (Test-Path $ledgerPath) {
+if (Test-Path $LedgerPath) {
     try {
-        $raw = Get-Content $ledgerPath -Raw | ConvertFrom-Json -AsHashtable
-        if ($raw) { $ledger = $raw }
+        $storedLedger = Get-Content $LedgerPath -Raw | ConvertFrom-Json -AsHashtable
+        if ($storedLedger) { $ledger = $storedLedger }
     } catch {
-        Write-Warning "Could not parse existing quota ledger, initializing clean ledger."
-        $ledger = @{}
+        Write-DispatchLog "Could not parse quota ledger at $LedgerPath; starting with an empty ledger."
     }
 }
 
-function Save-Ledger {
-    param([hashtable]$CurrentLedger)
-    $CurrentLedger | ConvertTo-Json -Depth 5 | Set-Content -Path $ledgerPath -Encoding utf8
+function Set-Cooldown {
+    param([string]$Pool, [string]$Reason)
+    $duration = if ($Pool -eq 'argon') { $weeklyCapCooldown } else { $defaultCooldown }
+    $until = (Get-Date).Add($duration)
+    $ledger[$Pool] = @{ cooldown_until = $until.ToString('o'); last_error = $Reason }
+    $ledgerDir = Split-Path -Parent $LedgerPath
+    if (-not (Test-Path $ledgerDir)) { New-Item -ItemType Directory -Path $ledgerDir -Force | Out-Null }
+    $ledger | ConvertTo-Json -Depth 5 | Set-Content -Path $LedgerPath -Encoding utf8
+    Write-DispatchLog "Pool '$Pool' hit a usage limit; cooling down until $($until.ToString('o'))."
 }
 
-function Get-PoolName {
-    param([string]$Provider, [string]$Model)
-    if ($Provider -eq 'agy') {
-        if ($Model -like 'claude-*') { return 'agy-claude' }
-        if ($Model -like '*argon*') { return 'argon' }
-        return 'agy-free'
+function Find-CooldownUntil {
+    param([string]$Pool)
+    $entry = $ledger[$Pool]
+    if (-not $entry -or -not $entry.cooldown_until) { return $null }
+    $until = [datetime]$entry.cooldown_until
+    if ($until -gt (Get-Date)) { return $until }
+    return $null
+}
+
+function Get-RouteInfo {
+    param([string]$RouteItem)
+    $isReserve = $RouteItem.EndsWith($reserveSuffix)
+    $route = if ($isReserve) { $RouteItem.Substring(0, $RouteItem.Length - $reserveSuffix.Length) } else { $RouteItem }
+    $provider, $model, $effort = $route -split ':'
+    if (-not $effort) { $effort = $defaultEffort }
+    $family, $pool = switch ($provider) {
+        'claude-personal' { 'anthropic', 'claude-personal' }
+        'codex' { 'openai', 'codex' }
+        'agy' {
+            if ($model -like 'claude-*') { 'anthropic', 'agy-claude' }
+            elseif ($model -like 'gemini-*argon*') { 'google', 'argon' }
+            elseif ($model -like 'gemini-*') { 'google', 'agy-free' }
+            elseif ($model -like 'gpt-oss-*') { 'openai', 'agy-free' }
+            else { throw "Unknown Antigravity model family in route '$RouteItem'." }
+        }
+        default { throw "Unknown provider '$provider' in route '$RouteItem'." }
     }
-    if ($Provider -eq 'claude-personal') { return 'claude-personal' }
-    if ($Provider -eq 'codex') { return 'codex' }
-    return $Provider
+    @{ Route = $route; Provider = $provider; Model = $model; Effort = $effort; IsReserve = $isReserve; Family = $family; Pool = $pool }
 }
 
-function Invoke-SingleRoute {
-    param(
-        [string]$RouteSpec,
-        [string]$Prompt,
-        [string]$TargetDir,
-        [string]$AccessMode
-    )
-
-    $provider, $model, $effort = $RouteSpec -split ':'
-    if (-not $effort) { $effort = 'medium' }
-    $pool = Get-PoolName -Provider $provider -Model $model
-
-    # Check cooldown
-    if ($ledger.ContainsKey($pool) -and $ledger[$pool].cooldown_until) {
-        $cooldownDate = [datetime]$ledger[$pool].cooldown_until
-        if ($cooldownDate -gt (Get-Date)) {
-            Write-Verbose "Skipping route $RouteSpec - pool $pool is cooling down until $cooldownDate"
-            return @{ Success = $false; Cooldown = $true; Pool = $pool; Error = "Pool in cooldown" }
+function Get-RouteCommand {
+    param([hashtable]$Info, [string]$AccessMode)
+    $isRead = $AccessMode -eq 'read'
+    switch ($Info.Provider) {
+        'agy' {
+            $modeArguments = if ($isRead) { @('--mode', 'plan', '--sandbox') } else { @('--mode', 'accept-edits') }
+            return @{
+                Exe             = $agyExe
+                Arguments       = @('--model', $Info.Model) + $modeArguments + @('--add-dir', $WorkDir)
+                IsPromptOnStdin = $false
+            }
+        }
+        'claude-personal' {
+            $permissionMode = if ($isRead) { 'plan' } else { 'acceptEdits' }
+            return @{
+                Exe             = $claudeExe
+                Arguments       = @('--print', '--model', $Info.Model, '--effort', $Info.Effort, '--permission-mode', $permissionMode, '--permission-prompts', 'none', '--add-dir', $WorkDir)
+                IsPromptOnStdin = $true
+            }
+        }
+        'codex' {
+            $sandbox = if ($isRead) { 'read-only' } else { 'workspace-write' }
+            return @{
+                Exe             = $codexExe
+                Arguments       = @('exec', '--model', $Info.Model, '--sandbox', $sandbox, '--cd', $WorkDir, '--config', "model_reasoning_effort=$($Info.Effort)", '-')
+                IsPromptOnStdin = $true
+            }
         }
     }
+}
 
-    if ($SimulateLimit) {
-        Write-Verbose "SimulateLimit switch active for $pool"
-        return @{ Success = $false; Cooldown = $false; RateLimited = $true; Pool = $pool; Output = "Simulated 429 rate limit error" }
-    }
+function Format-CommandLine {
+    param([hashtable]$Command)
+    $parts = @($Command.Exe) + $Command.Arguments | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }
+    $promptPart = if ($Command.IsPromptOnStdin) { '< <prompt on stdin>' } else { '--print <prompt>' }
+    "$($parts -join ' ') $promptPart"
+}
 
-    $agyPath = "$env:LOCALAPPDATA\agy\bin\agy.exe"
-    $limitRegex = 'rate.?limit|quota|429|usage limit|session limit|exceeded|overloaded|unavailable'
-    $output = ""
-    $exitCode = 0
-
-    Push-Location $TargetDir
+function Find-WorkTreeFingerprint {
+    $scratchIndex = Join-Path ([System.IO.Path]::GetTempPath()) "dispatch-index-$([guid]::NewGuid())"
+    $previousIndex = $env:GIT_INDEX_FILE
+    $env:GIT_INDEX_FILE = $scratchIndex
     try {
-        switch ($provider) {
-            'agy' {
-                if (-not (Test-Path $agyPath)) {
-                    throw "Antigravity CLI not found at $agyPath"
-                }
-                $agyMode = if ($AccessMode -eq 'read') { 'plan' } else { 'accept-edits' }
-                $tempPromptFile = [System.IO.Path]::GetTempFileName()
-                Set-Content -Path $tempPromptFile -Value $Prompt -Encoding utf8
-                try {
-                    $output = & $agyPath --model $model --mode $agyMode --dangerously-skip-permissions -p "$(Get-Content $tempPromptFile -Raw)" 2>&1 | Out-String
-                    $exitCode = $LASTEXITCODE
-                } finally {
-                    Remove-Item $tempPromptFile -Force -ErrorAction SilentlyContinue
-                }
-            }
+        & git -C $WorkDir add --all 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        $tree = & git -C $WorkDir write-tree 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        return $tree
+    } finally {
+        if ($null -ne $previousIndex) { $env:GIT_INDEX_FILE = $previousIndex } else { Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue }
+        Remove-Item $scratchIndex -Force -ErrorAction SilentlyContinue
+    }
+}
 
-            'claude-personal' {
-                $oldConfig = $env:CLAUDE_CONFIG_DIR
-                $env:CLAUDE_CONFIG_DIR = "$HOME\.claude_personal"
-                $claudePerm = if ($AccessMode -eq 'read') { 'plan' } else { 'acceptEdits' }
-                $tempPromptFile = [System.IO.Path]::GetTempFileName()
-                Set-Content -Path $tempPromptFile -Value $Prompt -Encoding utf8
-                try {
-                    $output = & cmd /c "claude.cmd -p - --permission-mode $claudePerm < `"$tempPromptFile`"" 2>&1 | Out-String
-                    $exitCode = $LASTEXITCODE
-                } finally {
-                    Remove-Item $tempPromptFile -Force -ErrorAction SilentlyContinue
-                    if ($null -ne $oldConfig) { $env:CLAUDE_CONFIG_DIR = $oldConfig } else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
-                }
-            }
+function New-Attempt {
+    param([hashtable]$Info, [string]$Outcome, $ExitCode = $null, $ErrorText = $null)
+    [ordered]@{ route = $Info.Route; family = $Info.Family; pool = $Info.Pool; outcome = $Outcome; exit_code = $ExitCode; error = $ErrorText }
+}
 
-            'codex' {
-                $sandbox = if ($AccessMode -eq 'read') { 'read-only' } else { 'workspace-write' }
-                $tempPromptFile = [System.IO.Path]::GetTempFileName()
-                Set-Content -Path $tempPromptFile -Value $Prompt -Encoding utf8
-                try {
-                    $output = & cmd /c "codex.cmd exec - -m $model -s $sandbox -C `"$TargetDir`" -c `"model_reasoning_effort=\`"$effort\`"`" < `"$tempPromptFile`"" 2>&1 | Out-String
-                    $exitCode = $LASTEXITCODE
-                } finally {
-                    Remove-Item $tempPromptFile -Force -ErrorAction SilentlyContinue
-                }
-            }
+function Get-Excerpt {
+    param([string]$Text)
+    if ($Text.Length -le $maxErrorExcerptChars) { return $Text }
+    $Text.Substring($Text.Length - $maxErrorExcerptChars)
+}
 
-            default {
-                throw "Unknown provider: $provider in route $RouteSpec"
-            }
+function Invoke-Route {
+    param([hashtable]$Info, [string]$AccessMode)
+    if ($SimulateLimit) {
+        return @{ Attempt = (New-Attempt $Info 'rate_limited' $null 'Simulated usage limit') }
+    }
+    $command = Get-RouteCommand -Info $Info -AccessMode $AccessMode
+    if (-not $command.IsPromptOnStdin -and $Prompt.Length -gt $maxAgyPromptChars) {
+        $message = "Prompt has $($Prompt.Length) characters; Antigravity takes the prompt on the command line and the limit is $maxAgyPromptChars."
+        return @{ Attempt = (New-Attempt $Info 'prompt_too_long' $null $message) }
+    }
+
+    $stderrPath = (New-TemporaryFile).FullName
+    $previousConfigDir = $env:CLAUDE_CONFIG_DIR
+    if ($Info.Provider -eq 'claude-personal') { $env:CLAUDE_CONFIG_DIR = $claudePersonalConfigDir }
+    $exitCode = $null
+    $invokeError = ''
+    $stdout = $null
+    Push-Location $WorkDir
+    try {
+        $exe = $command.Exe
+        $arguments = $command.Arguments
+        if ($command.IsPromptOnStdin) {
+            $stdout = $Prompt | & $exe @arguments 2> $stderrPath
+        } else {
+            $stdout = & $exe @arguments --print $Prompt 2> $stderrPath
         }
+        $exitCode = $LASTEXITCODE
+    } catch {
+        $invokeError = $_.Exception.Message
     } finally {
         Pop-Location
+        if ($null -ne $previousConfigDir) { $env:CLAUDE_CONFIG_DIR = $previousConfigDir } else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
     }
+    $stdoutText = ($stdout | Out-String).Trim()
+    $stderrText = (Get-Content $stderrPath -Raw) ?? ''
+    Remove-Item $stderrPath -Force -ErrorAction SilentlyContinue
 
-    $isRateLimited = ($output -match $limitRegex)
-    if ($isRateLimited) {
-        return @{
-            Success = $false
-            Cooldown = $false
-            RateLimited = $true
-            Pool = $pool
-            Route = $RouteSpec
-            Output = $output
-            ExitCode = $exitCode
-        }
+    $hasFailed = ($exitCode -ne 0) -or [string]::IsNullOrWhiteSpace($stdoutText)
+    if (-not $hasFailed) {
+        return @{ Attempt = (New-Attempt $Info 'ok' $exitCode); Output = $stdoutText }
     }
-
-    if ($exitCode -ne 0) {
-        return @{
-            Success = $false
-            Cooldown = $false
-            RateLimited = $false
-            Pool = $pool
-            Route = $RouteSpec
-            Output = $output
-            ExitCode = $exitCode
-        }
-    }
-
-    return @{
-        Success = $true
-        Pool = $pool
-        Route = $RouteSpec
-        Output = $output
-        ExitCode = 0
-    }
+    $errorText = (@($invokeError, $stderrText, $stdoutText) -join "`n").Trim()
+    $outcome = if ($errorText -match $limitPatternByProvider[$Info.Provider]) { 'rate_limited' }
+    elseif ($exitCode -eq 0) { 'empty_output' }
+    else { 'failed' }
+    @{ Attempt = (New-Attempt $Info $outcome $exitCode (Get-Excerpt $errorText)) }
 }
 
-# Resolve candidate routes
-$candidateRoutes = @()
-if ($ForceRoute) {
-    $candidateRoutes = @($ForceRoute)
+function Invoke-RouteChain {
+    param([hashtable[]]$Infos, [string]$AccessMode)
+    foreach ($info in $Infos) {
+        $cooldownUntil = Find-CooldownUntil -Pool $info.Pool
+        if ($cooldownUntil) {
+            $attempts.Add((New-Attempt $info 'cooldown' $null "Pool '$($info.Pool)' cooling down until $($cooldownUntil.ToString('o'))"))
+            continue
+        }
+        $fingerprintBefore = if ($AccessMode -eq 'write') { Find-WorkTreeFingerprint } else { $null }
+        Write-DispatchLog "Trying $($info.Route) ($AccessMode)."
+        $run = Invoke-Route -Info $info -AccessMode $AccessMode
+        $attempts.Add($run.Attempt)
+        if ($run.Attempt.outcome -eq 'ok') {
+            return @{ IsSuccess = $true; Result = [ordered]@{ route = $info.Route; family = $info.Family; pool = $info.Pool; output = $run.Output } }
+        }
+        Write-DispatchLog "Route $($info.Route) ended with '$($run.Attempt.outcome)': $($run.Attempt.error)"
+        if ($run.Attempt.outcome -eq 'rate_limited') {
+            Set-Cooldown -Pool $info.Pool -Reason "Usage limit on $($info.Route)"
+        }
+        if ($AccessMode -eq 'write') {
+            $fingerprintAfter = Find-WorkTreeFingerprint
+            if ($null -eq $fingerprintBefore -or $fingerprintBefore -ne $fingerprintAfter) {
+                return @{ IsWriteStopped = $true; Message = "Route $($info.Route) failed after the working tree in $WorkDir changed (or could not be checked); not re-running the write task on another model. Inspect the tree before retrying." }
+            }
+        }
+    }
+    @{ IsSuccess = $false }
+}
+
+function Write-Result {
+    param([string]$Status, [object[]]$Results, [string]$Message, [int]$ExitCode)
+    $payload = [ordered]@{
+        status        = $Status
+        mode          = if ($DualAudit) { 'dual-audit' } else { 'single' }
+        role          = $Role
+        access        = $Access
+        author_family = if ($AuthorFamily) { $AuthorFamily } else { $null }
+        results       = @($Results)
+        attempts      = @($attempts)
+        message       = if ($Message) { $Message } else { $null }
+        timestamp     = (Get-Date).ToString('o')
+    }
+    $json = $payload | ConvertTo-Json -Depth 6
+    if (-not (Test-Json -Json $json -SchemaFile $schemaPath -ErrorAction SilentlyContinue)) {
+        throw "Dispatcher result does not match $schemaPath."
+    }
+    $json
+    exit $ExitCode
+}
+
+$routeItems = if ($ForceRoute) {
+    @($ForceRoute)
 } else {
+    $routesJson = Get-Content $routesPath -Raw | ConvertFrom-Json
     if (-not $routesJson.PSObject.Properties[$Role]) {
         throw "Role '$Role' is not defined in routes.json. Available: $($routesJson.PSObject.Properties.Name -join ', ')"
     }
-    $candidateRoutes = @($routesJson.$Role)
+    @($routesJson.$Role)
+}
+
+$attempts = [System.Collections.Generic.List[object]]::new()
+$eligible = foreach ($routeItem in $routeItems) {
+    $info = Get-RouteInfo -RouteItem $routeItem
+    if ($info.IsReserve -and -not $Reserve) {
+        $attempts.Add((New-Attempt $info 'skipped_reserve' $null 'Reserve route; pass -Reserve to use it'))
+        continue
+    }
+    if ($AuthorFamily -and $info.Family -eq $AuthorFamily) {
+        $attempts.Add((New-Attempt $info 'rejected_same_family' $null "Same family as author ($AuthorFamily)"))
+        continue
+    }
+    $info
+}
+$eligible = @($eligible)
+
+$slots = [System.Collections.Generic.List[object]]::new()
+if ($DualAudit) {
+    $families = @($eligible | ForEach-Object { $_.Family } | Select-Object -Unique)
+    if ($families.Count -lt $auditSlotCount) {
+        Write-Result -Status 'failed' -Results @() -ExitCode $exitAuditIncomplete -Message "Dual audit needs routes from $auditSlotCount families other than '$AuthorFamily'; found: $($families -join ', ')."
+    }
+    foreach ($family in $families | Select-Object -First $auditSlotCount) {
+        $slots.Add(@($eligible | Where-Object { $_.Family -eq $family }))
+    }
+} else {
+    $slots.Add($eligible)
+}
+
+if ($DryRun) {
+    if ($eligible.Count -eq 0) {
+        '[DryRun] no eligible routes'
+        exit $exitRoutesExhausted
+    }
+    $slotNumber = 0
+    foreach ($slot in $slots) {
+        $slotNumber++
+        foreach ($info in $slot) {
+            "[DryRun] slot=$slotNumber family=$($info.Family) route=$($info.Route) access=$Access cwd=$WorkDir"
+            "  $(Format-CommandLine (Get-RouteCommand -Info $info -AccessMode $Access))"
+        }
+    }
+    exit $exitOk
 }
 
 if ($DualAudit) {
-    Write-Host "[Dispatcher] Dual-Audit requested for role '$Role'. Gathering two distinct routes..." -ForegroundColor Cyan
-    $validRoutes = @()
-    foreach ($r in $candidateRoutes) {
-        $cleanRoute = $r -replace '!reserve$', ''
-        $prov, $mod, $eff = $cleanRoute -split ':'
-        $p = Get-PoolName -Provider $prov -Model $mod
-        if ($ledger.ContainsKey($p) -and $ledger[$p].cooldown_until) {
-            if ([datetime]$ledger[$p].cooldown_until -gt (Get-Date)) { continue }
-        }
-        $validRoutes += $cleanRoute
-        if ($validRoutes.Count -ge 2) { break }
-    }
-
-    if ($validRoutes.Count -lt 2) {
-        Write-Warning "Could not find 2 available routes for DualAudit. Running with available route."
-    }
-
     $results = @()
-    foreach ($vr in $validRoutes) {
-        Write-Host "[Dispatcher] Running audit stream: $vr" -ForegroundColor DarkCyan
-        $res = Invoke-SingleRoute -RouteSpec $vr -Prompt $promptText -TargetDir $Cwd -AccessMode 'read'
-        $results += @{ Route = $vr; Result = $res }
+    foreach ($slot in $slots) {
+        Write-DispatchLog "Audit slot for family '$($slot[0].Family)'."
+        $chain = Invoke-RouteChain -Infos $slot -AccessMode 'read'
+        if ($chain.IsSuccess) { $results += $chain.Result }
     }
-
-    $combined = @{
-        mode = "dual-audit"
-        role = $Role
-        audits = $results
-        timestamp = (Get-Date).ToString("o")
+    if ($results.Count -lt $auditSlotCount) {
+        Write-Result -Status 'failed' -Results $results -ExitCode $exitAuditIncomplete -Message "Only $($results.Count) of $auditSlotCount audits succeeded; see attempts."
     }
-
-    $combined | ConvertTo-Json -Depth 6
-    exit 0
+    Write-Result -Status 'ok' -Results $results -ExitCode $exitOk
 }
 
-# Standard single execution with fallback
-foreach ($routeItem in $candidateRoutes) {
-    $needsReserve = $routeItem.EndsWith('!reserve')
-    $cleanRoute = $routeItem -replace '!reserve$', ''
-
-    if ($needsReserve -and -not $Reserve) {
-        Write-Verbose "Skipping $routeItem - requires -Reserve switch"
-        continue
-    }
-
-    Write-Host "[Dispatcher] Attempting route: $cleanRoute ($Role)" -ForegroundColor DarkGray
-    $runResult = Invoke-SingleRoute -RouteSpec $cleanRoute -Prompt $promptText -TargetDir $Cwd -AccessMode $Access
-
-    if ($runResult.Cooldown) {
-        continue
-    }
-
-    if ($runResult.RateLimited) {
-        $pool = $runResult.Pool
-        $until = if ($pool -eq 'argon') { (Get-Date).AddDays(3) } else { (Get-Date).AddHours(1) }
-        $ledger[$pool] = @{
-            cooldown_until = $until.ToString('o')
-            last_error = "Rate limit / quota hit"
-        }
-        Save-Ledger -CurrentLedger $ledger
-        Write-Warning "[Dispatcher] Pool '$pool' rate-limited. Cooldown set until $($until.ToString('HH:mm:ss')). Falling back to next route..."
-        continue
-    }
-
-    if (-not $runResult.Success) {
-        Write-Warning "[Dispatcher] Route '$cleanRoute' failed with exit code $($runResult.ExitCode). Output: $($runResult.Output). Falling back..."
-        continue
-    }
-
-    # Success
-    $responsePayload = @{
-        status = "ok"
-        role = $Role
-        route = $cleanRoute
-        pool = $runResult.Pool
-        output = $runResult.Output
-        timestamp = (Get-Date).ToString("o")
-    }
-
-    $responsePayload | ConvertTo-Json -Depth 6
-    exit 0
+$chain = Invoke-RouteChain -Infos $eligible -AccessMode $Access
+if ($chain.IsWriteStopped) {
+    Write-Result -Status 'write_stopped' -Results @() -ExitCode $exitWriteStopped -Message $chain.Message
 }
-
-Write-Error "[Dispatcher] All candidate routes for role '$Role' were exhausted or in cooldown."
-exit 2
+if (-not $chain.IsSuccess) {
+    Write-Result -Status 'failed' -Results @() -ExitCode $exitRoutesExhausted -Message "All routes for role '$Role' were exhausted, cooling down or rejected; see attempts."
+}
+Write-Result -Status 'ok' -Results @($chain.Result) -ExitCode $exitOk
