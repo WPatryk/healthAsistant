@@ -35,6 +35,52 @@ import {
 } from '../../../src/utils/date-helpers.js';
 
 describe('parseDate', () => {
+  it.each(['2026-02-30', '2025-02-29', '2026-04-31', '2026-00-10', '2026-13-01', '2026-01-00'])(
+    'rejects impossible calendar date %s',
+    (date) => {
+      expect(() => parseDate(date)).toThrow(/Invalid calendar date/);
+    }
+  );
+
+  it.each(['2026-02-30T00:00:00', '2026-02-30T10:00:00Z', '2025-02-29T12:00:00+01:00'])(
+    'rejects impossible calendar day in timestamp %s',
+    (timestamp) => {
+      expect(() => parseDate(timestamp)).toThrow(/Invalid calendar date/);
+    }
+  );
+
+  it.each(['Tue Feb 30 2026', 'Tue Mar 03 2026', 'Tomorrow', '2026-03-02T25:00:00'])(
+    'rejects non-ISO or out-of-range timestamp text %s',
+    (text) => {
+      expect(() => parseDate(text)).toThrow();
+    }
+  );
+
+  it.each([
+    ['2025-11-20T10:30:00.123Z', '2025-11-20T10:30:00.123Z'],
+    ['2025-11-20T10:30:00+02:00', '2025-11-20T08:30:00.000Z'],
+    ['2025-11-20T10:30Z', '2025-11-20T10:30:00.000Z'],
+  ])('keeps the instant of valid timestamp %s', (input, expectedIso) => {
+    expect(parseDate(input).toISOString()).toBe(expectedIso);
+  });
+
+  it('accepts the proleptic leap day in year 0 in timestamp form like the date-only form', () => {
+    expect(parseDate('0000-02-29T12:00:00Z').toISOString()).toBe('0000-02-29T12:00:00.000Z');
+    expect(() => parseDate('0001-02-29T12:00:00Z')).toThrow(/Invalid calendar date/);
+  });
+
+  it('keeps zone-less timestamps on the local leap day', () => {
+    const parsed = parseDate('2024-02-29T23:30:00');
+    expect([parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), parsed.getHours()]).toEqual([
+      2024, 1, 29, 23,
+    ]);
+  });
+
+  it('preserves leap days and years below one hundred', () => {
+    expect(formatDate(parseDate('2024-02-29'))).toBe('2024-02-29');
+    expect(parseDate('0099-01-05').getFullYear()).toBe(99);
+    expect(formatDate(parseDate('0099-01-05'))).toBe('0099-01-05');
+  });
   it('should parse YYYY-MM-DD format', () => {
     const date = parseDate('2025-11-20');
     expect(date.getFullYear()).toBe(2025);

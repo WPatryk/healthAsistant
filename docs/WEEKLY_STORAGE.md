@@ -11,7 +11,25 @@ npm run intervals:fetch -- --date 2026-01-12
 npm run intervals:analyze -- --date 2026-01-12
 ```
 
-Dates select the containing Monday–Sunday week. Existing `--week` selectors and fetch `--from` / `--to` ranges are unchanged. Fetch `--force` refreshes existing weekly data. Without it, fetch skips only a complete published week or an unmarked legacy week with all three valid collection envelopes. Corrupt or incomplete weeks are fetched again. Single-week and range modes use the same rule.
+Dates select the containing Monday–Sunday week. Fetch `--force` refreshes existing weekly data. Without it, fetch skips only a complete published week or an unmarked legacy week with all three valid collection envelopes. Corrupt or incomplete weeks are fetched again. Single-week and range modes use the same rule.
+
+### Calendar dates and week selectors
+
+Fetch, analysis, nutrition import, calendar sync and combined import/sync share one date parser and week selector. `--date YYYY-MM-DD` means a real date in the process's local calendar, at local midnight; Monday stays in its own week in both Europe/Budapest and America/New_York. Fetch `--from` and `--to` use that same convention and include every containing week. Daylight-saving changes do not change the selected Monday, Sunday or remote query dates. Impossible dates such as `2026-02-30` fail before saving. Timestamp input must be strict ISO 8601 (`YYYY-MM-DDTHH:mm[:ss[.fff]]` with optional `Z` or offset) with a real calendar day, so `2026-02-30T00:00:00` and free text such as `Tue Feb 30 2026` fail. Valid ISO timestamps still represent their original instant; their local day depends on the timezone.
+
+`--week current` and `--week 0` select this week's Monday, `--week last` and `--week 1` select the previous Monday, and `--week N` accepts a nonnegative whole decimal count of weeks ago. Values such as `2garbage`, `1.9`, `2.0`, negative counts, empty values and counts beyond the supported date range fail. Analysis `--compare N` requires a whole decimal count of at least 2. If both `--date` and `--week` are supplied, the date retains precedence. Without either selector, fetch/analysis/sync select the current week; nutrition imports every represented CSV week.
+
+Relative selectors use the actual current local date. The process timezone defaults to the operating system; set `TZ` in the child process environment when running with another timezone. Use the same timezone for related commands. Numeric selectors count calendar weeks rather than fixed 168-hour intervals. This selection behavior does not change saved generation timestamps. Weekly CTL/ATL/TSB is the exception for activities: the 42-day window now compares each activity's local calendar day with local-midnight window edges, so activities on the Sunday of the target week (east of UTC, e.g. Europe/Budapest) and on the first day of the window (west of UTC, e.g. America/New_York) that were previously dropped are now included. Weeks re-analysed after this change can therefore differ from older saved reports. Analysis validates only the date portion of an activity's `start_date_local` (the text before `T`): a value such as `not-a-date` now stops the whole analysis with a clear error instead of being skipped, while an invalid time portion such as `2026-10-18T25:00:00` is still accepted. Fetch only checks that the field is a string and saves such activities unchanged.
+
+```sh
+npm run intervals:fetch -- --date 2026-10-12
+npm run intervals:fetch -- --from 2026-03-29 --to 2026-03-30
+npm run intervals:analyze -- --week 2
+npm run intervals:analyze -- --compare 2 --date 2026-10-19
+npm run fitatu:import -- --file export.csv --week 0
+```
+
+The first command queries 2026-10-12 through 2026-10-18. The range includes the weeks beginning 2026-03-23 and 2026-03-30. Offline child-process tests cover Mondays, leap day and both zones' spring/autumn clock changes. Group 13's retained real-run evidence exercises the actual nutrition, analysis and loopback fetch commands with isolated synthetic files; live calendar writes are not part of that verification.
 
 | Content | Default path |
 | --- | --- |
