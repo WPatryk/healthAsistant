@@ -20,6 +20,13 @@ When a request matches a trigger below, read and follow its prompt. Resolve proj
 | log-meal | Record meals and nutrition adherence. | [agents/tools/log-meal.md](agents/tools/log-meal.md) | log meal; record food intake |
 | log-workout | Record a completed workout. | [agents/tools/log-workout.md](agents/tools/log-workout.md) | log workout; record completed training |
 
+## Multi-Model Routing & Orchestration
+
+For implementation, code review, planning, and debugging tasks, consult [.agents/skills/model-router/SKILL.md](.agents/skills/model-router/SKILL.md) and dispatch sub-tasks using [`scripts/ai/dispatch.ps1`](scripts/ai/dispatch.ps1).
+- **Default implementers**: Antigravity Claude Sonnet 5.5 Medium or OpenAI Codex (`gpt-6.1-sol` Medium).
+- **Cross-family review**: Claude-authored code is independently reviewed by Codex; GPT-authored code is reviewed by Claude Opus.
+- **Dual-Audit**: Run simultaneously only when explicitly requested via `-DualAudit`.
+
 ## Documentation
 
 - Product docs live in `docs/`.

@@ -1,0 +1,46 @@
+{
+  "implement": [
+    "agy:claude-sonnet-5-5-medium",
+    "codex:gpt-6.1-sol:medium",
+    "claude-personal:sonnet",
+    "agy:gemini-3.8-flash-high"
+  ],
+  "architect": [
+    "agy:gemini-4-argon-high!reserve",
+    "agy:claude-opus-5-5-high",
+    "codex:gpt-6.1-sol:high"
+  ],
+  "plan": [
+    "agy:claude-opus-5-5-medium",
+    "codex:gpt-6.1-sol:medium",
+    "agy:gemini-3.8-flash-high"
+  ],
+  "refactor": [
+    "agy:claude-sonnet-5-5-high",
+    "codex:gpt-6.1-sol:high",
+    "claude-personal:sonnet"
+  ],
+  "review": [
+    "codex:gpt-6.1-sol:medium",
+    "agy:gemini-4-argon-high!reserve",
+    "agy:gemini-3.8-flash-high"
+  ],
+  "review-of-gpt": [
+    "agy:claude-opus-5-5-medium",
+    "claude-personal:opus",
+    "agy:gemini-3.8-flash-high"
+  ],
+  "debug": [
+    "codex:gpt-6.1-sol:high",
+    "agy:claude-opus-5-5-high",
+    "agy:gemini-4-argon-high!reserve"
+  ],
+  "fast": [
+    "agy:gemini-3.8-flash-medium",
+    "agy:gpt-oss-120b-medium"
+  ],
+  "filler": [
+    "agy:gpt-oss-120b-medium",
+    "agy:gemini-3.8-flash-low"
+  ]
+}

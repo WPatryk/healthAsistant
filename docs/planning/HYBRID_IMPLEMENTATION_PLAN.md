@@ -6,7 +6,9 @@
 
 ---
 
+## Multi-model orchestration tooling — 2026-10-19
 
+Added unified project-level multi-model dispatching and orchestration tooling (`scripts/ai/dispatch.ps1`, `scripts/ai/routes.json`, `scripts/ai/result.schema.json`, `scripts/ai/test-dispatch.ps1`) and the [.agents/skills/model-router/SKILL.md](../../.agents/skills/model-router/SKILL.md) skill. It enables automated delegation across Antigravity (Claude Sonnet/Opus/Flash/GPT-OSS), Claude Personal, and OpenAI Codex (`gpt-6.1-sol`). Supports dynamic quota arbitrage, automatic cooldown ledger (`.planning/quota-ledger.json`), cross-family independent code reviews, and explicit `-DualAudit` parallel execution. Verified via automated test suite and live multi-model execution.
 ## Development coordination — 2026-10-18
 
 Shared guides and group templates now defer model selection and quota fallbacks to [ticket-group-executor](../../.agents/skills/ticket-group-executor/SKILL.md) from Group 04 onward. Every review still requires a fresh independent context. The user confirmed Group 03 is ongoing; its explicit model policy and prompt remain unchanged. This guidance update starts no implementation group and changes no ticket completion state. Validation and independent review status are recorded in [policy-update evidence](../../.planning/feature-hybrid-iteration-1/model-policy-update/documentation-impact.md).
