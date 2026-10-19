@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DispatchResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "mode",
+    "role",
+    "access",
+    "author_family",
+    "results",
+    "attempts",
+    "message",
+    "timestamp"
+  ],
+  "definitions": {
+    "family": {
+      "type": "string",
+      "enum": ["anthropic", "openai", "google"]
+    }
+  },
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "failed", "write_stopped"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["single", "dual-audit"]
+    },
+    "role": {
+      "type": "string"
+    },
+    "access": {
+      "type": "string",
+      "enum": ["read", "write"]
+    },
+    "author_family": {
+      "oneOf": [{ "$ref": "#/definitions/family" }, { "type": "null" }]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["route", "family", "pool", "output"],
+        "properties": {
+          "route": { "type": "string" },
+          "family": { "$ref": "#/definitions/family" },
+          "pool": { "type": "string" },
+          "output": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["route", "family", "pool", "outcome", "exit_code", "error"],
+        "properties": {
+          "route": { "type": "string" },
+          "family": { "$ref": "#/definitions/family" },
+          "pool": { "type": "string" },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "cooldown",
+              "rate_limited",
+              "failed",
+              "empty_output",
+              "prompt_too_long",
+              "skipped_reserve",
+              "rejected_same_family"
+            ]
+          },
+          "exit_code": { "type": ["integer", "null"] },
+          "error": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "message": {
+      "type": ["string", "null"]
+    },
+    "timestamp": {
+      "type": "string"
+    }
+  }
+}
