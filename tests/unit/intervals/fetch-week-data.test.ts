@@ -355,14 +355,14 @@ describe('fetch-week-data', () => {
   describe('saveEventsData', () => {
     const mockEvents: EventData[] = [
       {
-        id: 123,
+        id: '123',
         athlete_id: 'test-athlete-123',
         start_date_local: '2025-11-17',
         category: 'WORKOUT',
         name: 'Morning Run',
       },
       {
-        id: 124,
+        id: '124',
         athlete_id: 'test-athlete-123',
         start_date_local: '2025-11-18',
         category: 'WORKOUT',
@@ -595,12 +595,14 @@ describe('fetch-week-data', () => {
 
     it('fetches and saves week data successfully', async () => {
       const wellnessData: WellnessData[] = [
-        { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
+        { id: '1', athlete_id: 'test', date: '2025-01-06', hrvRMSSD: 65 },
       ];
       const activitiesData: ActivityData[] = [
-        { id: 101, start_date_local: '2025-01-06' } as ActivityData,
+        { id: '101', start_date_local: '2025-01-06', type: 'Run' },
       ];
-      const eventsData: EventData[] = [{ id: 201, start_date_local: '2025-01-06' } as EventData];
+      const eventsData: EventData[] = [
+        { id: '201', athlete_id: 'test', start_date_local: '2025-01-06', category: 'WORKOUT' },
+      ];
 
       (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
         wellness: wellnessData,
@@ -642,7 +644,7 @@ describe('fetch-week-data', () => {
       );
 
       const wellnessData: WellnessData[] = [
-        { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
+        { id: '1', athlete_id: 'test', date: '2025-01-06', hrvRMSSD: 65 },
       ];
       const activitiesData: ActivityData[] = [];
       const eventsData: EventData[] = [];
@@ -714,15 +716,17 @@ describe('fetch-week-data', () => {
 
     it('returns correct counts for multiple records', async () => {
       const wellnessData: WellnessData[] = [
-        { id: 1, icu_athlete_id: 'test', date: '2025-01-06' } as WellnessData,
-        { id: 2, icu_athlete_id: 'test', date: '2025-01-07' } as WellnessData,
+        { id: '1', athlete_id: 'test', date: '2025-01-06' },
+        { id: '2', athlete_id: 'test', date: '2025-01-07' },
       ];
       const activitiesData: ActivityData[] = [
-        { id: 101, start_date_local: '2025-01-06' } as ActivityData,
-        { id: 102, start_date_local: '2025-01-07' } as ActivityData,
-        { id: 103, start_date_local: '2025-01-08' } as ActivityData,
+        { id: '101', start_date_local: '2025-01-06', type: 'Run' },
+        { id: '102', start_date_local: '2025-01-07', type: 'Run' },
+        { id: '103', start_date_local: '2025-01-08', type: 'Run' },
       ];
-      const eventsData: EventData[] = [{ id: 201, start_date_local: '2025-01-06' } as EventData];
+      const eventsData: EventData[] = [
+        { id: '201', athlete_id: 'test', start_date_local: '2025-01-06', category: 'WORKOUT' },
+      ];
 
       (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
         wellness: wellnessData,
@@ -760,9 +764,13 @@ describe('fetch-week-data', () => {
     });
 
     it('fetches data for a single week range', async () => {
-      const wellnessData: WellnessData[] = [{ id: 1 } as WellnessData];
-      const activitiesData: ActivityData[] = [{ id: 101 } as ActivityData];
-      const eventsData: EventData[] = [{ id: 201 } as EventData];
+      const wellnessData: WellnessData[] = [{ id: '1' }];
+      const activitiesData: ActivityData[] = [
+        { id: '101', start_date_local: '2025-01-06', type: 'Run' },
+      ];
+      const eventsData: EventData[] = [
+        { id: '201', athlete_id: 'test', start_date_local: '2025-01-06', category: 'WORKOUT' },
+      ];
 
       (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockResolvedValue({
         wellness: wellnessData,

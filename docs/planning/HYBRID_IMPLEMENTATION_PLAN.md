@@ -6,6 +6,14 @@
 
 ---
 
+## Test-contract quality gate — 2026-10-19
+
+Local ticket 19 / Group15 is implemented and locally verified on `t3/group15-ticket19-test-checklist`, based on integrated `a792310e4d5a537e9f8531f3c126d51cb3e36dcf` (including Group14 PR #38). The normal `npm run type-check` now runs source-only and test-inclusive checks; the latter reuses strict `tsconfig.eslint.json` with no emission and includes every source/test TypeScript file. All 77 baseline diagnostics are repaired across nine test files without production edits, relaxed checks or excluded tests. Existing report mocks and assertions remain; expected report text uses valid contract values captured from actual output.
+
+Both type checks, focused lint/format and 327 affected tests pass, including all 72 report tests. Actual normal-command runs reject an invalid fixture and a missing import, then pass after exact restoration. Production build configuration/output and all existing hook steps are preserved. See [Group15 evidence](../../.planning/feature-hybrid-iteration-1/group-15/SUMMARY.md), [real tool runs](../../.planning/feature-hybrid-iteration-1/group-15/group15real-run.md) and [developer commands](../../README.md#for-developers).
+
+This current note resolves the test-fixture caveats in earlier dated maintenance records below; those records retain their historical counts and status. Fresh uninvolved-family review, normal-hook full-suite verification, commit, publication and merge remain with the coordinator. Phase F is pending; no product milestone is marked complete.
+
 ## Report-test lint maintenance — 2026-10-19
 
 Local ticket 18 / Group14 is implemented and locally verified on `t3/group14-report-test-lint`, based on integrated `d1b7dbf92f635d807bd448ed5e56c9c0344daa72`. The two report tests use typed Vitest filesystem mocks and explicitly narrow captured Markdown writes to text. Existing report-content assertions are preserved. Repository lint now passes with zero errors and zero warnings (measured baseline: 113 errors, 51 warnings); source types, focused lint/format and all 72 report tests pass. Actual lint rejects a temporarily restored unsafe mock access, and passes again with the exact delivered test bytes restored. See [Group14 evidence](../../.planning/feature-hybrid-iteration-1/group-14/SUMMARY.md) and [real tool runs](../../.planning/feature-hybrid-iteration-1/group-14/real-run.md).

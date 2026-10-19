@@ -852,9 +852,9 @@ describe('IntervalsApiClient', () => {
 
       const result = await client.getActivities('2025-11-20', '2025-11-21');
       expect(result).toHaveLength(1);
-      expect((result[0] as Record<string, unknown>).custom_extra_field).toBe('retained');
-      expect((result[0] as Record<string, unknown>).calories).toBe(650);
-      expect((result[0] as Record<string, unknown>).trainer).toBe(true);
+      expect(result[0]).toHaveProperty('custom_extra_field', 'retained');
+      expect(result[0]).toHaveProperty('calories', 650);
+      expect(result[0]).toHaveProperty('trainer', true);
     });
   });
 });

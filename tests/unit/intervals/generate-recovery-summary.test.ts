@@ -42,7 +42,7 @@ describe('generate-recovery-summary', () => {
   });
 
   const createMockRecoveryAnalysis = (
-    overallStatus: string = 'well_recovered'
+    overallStatus: RecoveryAnalysis['overall_status'] = 'well_recovered'
   ): RecoveryAnalysis => ({
     overall_status: overallStatus,
     hrv_status: 'good',
@@ -61,6 +61,8 @@ describe('generate-recovery-summary', () => {
   });
 
   const createMockWellnessSummary = (): WellnessSummary => ({
+    days_with_data: 7,
+    missing_days: [],
     avg_hrv_rmssd: 65.5,
     hrv_trend: 'increasing',
     avg_sleep_hours: 7.8,
@@ -78,12 +80,22 @@ describe('generate-recovery-summary', () => {
     total_hours: 8.5,
     total_hours_formatted: '8h 30m',
     activities_count: 6,
-    activities_by_type: {
-      Run: 3,
-      Bike: 2,
-      Swim: 1,
+    by_discipline: {
+      Run: { count: 3, hours: 4, load_tss: 200 },
+      Ride: { count: 2, hours: 3, load_tss: 180 },
+      Swim: { count: 1, hours: 1.5, load_tss: 70 },
     },
-    avg_intensity: 0.68,
+    intensity_distribution: {
+      low_intensity_hours: 6.8,
+      moderate_intensity_hours: 1.275,
+      high_intensity_hours: 0.425,
+      low_intensity_percent: 80,
+      moderate_intensity_percent: 15,
+      high_intensity_percent: 5,
+    },
+    rest_days: 1,
+    easy_days: 4,
+    hard_days: 2,
   });
 
   describe('generateRecoverySummary', () => {
@@ -202,6 +214,8 @@ describe('generate-recovery-summary', () => {
     it('includes wellness metrics with N/A for missing values', () => {
       const recovery = createMockRecoveryAnalysis();
       const wellness: WellnessSummary = {
+        days_with_data: 7,
+        missing_days: [],
         avg_hrv_rmssd: undefined,
         hrv_trend: undefined,
         avg_sleep_hours: 7.8,
@@ -511,7 +525,9 @@ describe('generate-recovery-summary', () => {
     });
 
     it('handles unknown status with default emoji', () => {
-      const recovery = createMockRecoveryAnalysis('unknown_status');
+      const recovery = createMockRecoveryAnalysis();
+      // Simulate an untyped legacy record to exercise the defensive display fallback.
+      Object.defineProperty(recovery, 'overall_status', { value: 'unknown_status' });
       const wellness = createMockWellnessSummary();
       const training = createMockTrainingSummary();
 
