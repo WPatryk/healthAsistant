@@ -7,14 +7,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   calculateMondayFromOptions,
-  saveWellnessData,
-  saveActivitiesData,
-  saveEventsData,
-  dataFilesExist,
   rateLimitDelay,
   fetchSingleWeek,
   fetchDateRange,
 } from '../../../src/intervals/fetch-week-data.js';
+import {
+  saveWellnessData,
+  saveActivitiesData,
+  saveEventsData,
+  hasWeekData,
+} from '../../../src/repositories/weekly-storage.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
 import type { WellnessData, ActivityData, EventData } from '../../../src/types/intervals-types.js';
 import { IntervalsApiError } from '../../../src/clients/api-error.js';
@@ -24,6 +26,7 @@ import { join } from 'path';
 
 // Mock fs module
 vi.mock('fs', () => ({
+  readFileSync: vi.fn(),
   writeFileSync: vi.fn(),
   mkdirSync: vi.fn(),
   existsSync: vi.fn(),
@@ -425,11 +428,11 @@ describe('fetch-week-data', () => {
     });
   });
 
-  describe('dataFilesExist', () => {
+  describe('hasWeekData', () => {
     it('returns true when all files exist', () => {
       vi.mocked(fs.existsSync).mockReturnValue(true);
 
-      const result = dataFilesExist('2025-11-17');
+      const result = hasWeekData('2025-11-17');
 
       expect(result).toBe(true);
       expect(fs.existsSync).toHaveBeenCalledTimes(3);
@@ -441,7 +444,7 @@ describe('fetch-week-data', () => {
         .mockReturnValueOnce(true) // activities
         .mockReturnValueOnce(true); // events
 
-      const result = dataFilesExist('2025-11-17');
+      const result = hasWeekData('2025-11-17');
 
       expect(result).toBe(false);
     });
@@ -452,7 +455,7 @@ describe('fetch-week-data', () => {
         .mockReturnValueOnce(false) // activities
         .mockReturnValueOnce(true); // events
 
-      const result = dataFilesExist('2025-11-17');
+      const result = hasWeekData('2025-11-17');
 
       expect(result).toBe(false);
     });
@@ -463,7 +466,7 @@ describe('fetch-week-data', () => {
         .mockReturnValueOnce(true) // activities
         .mockReturnValueOnce(false); // events
 
-      const result = dataFilesExist('2025-11-17');
+      const result = hasWeekData('2025-11-17');
 
       expect(result).toBe(false);
     });
@@ -472,7 +475,7 @@ describe('fetch-week-data', () => {
       vi.mocked(fs.existsSync).mockReturnValue(true);
       const customDir = 'custom/data';
 
-      dataFilesExist('2025-11-17', customDir);
+      hasWeekData('2025-11-17', customDir);
 
       // All 3 files should use the custom directory
       expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_wellness.json'));
@@ -674,7 +677,12 @@ describe('fetch-week-data', () => {
     it('skips fetching when data already exists and skipExisting is true', async () => {
       (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, true);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        {},
+        { shouldSkipExisting: true }
+      );
 
       expect(result).toBeNull();
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -698,7 +706,12 @@ describe('fetch-week-data', () => {
       });
       (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', { force: true }, true);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        { force: true },
+        { shouldSkipExisting: true }
+      );
 
       expect(result).toEqual({ wellness: 1, activities: 0, events: 0 });
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -718,7 +731,12 @@ describe('fetch-week-data', () => {
       });
       (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, false);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        {},
+        { shouldSkipExisting: false }
+      );
 
       expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
       // eslint-disable-next-line @typescript-eslint/unbound-method

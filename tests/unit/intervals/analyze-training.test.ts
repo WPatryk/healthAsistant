@@ -4,8 +4,8 @@
  * Tests training data analysis including load calculation, intensity distribution,
  * and discipline-specific metrics.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { analyzeTraining, loadActivitiesData } from '../../../src/intervals/analyze-training.js';
+import { describe, it, expect } from 'vitest';
+import { analyzeTraining } from '../../../src/intervals/analyze-training.js';
 import type { ActivityData } from '../../../src/types/intervals-types.js';
 
 /**
@@ -770,70 +770,6 @@ describe('analyze-training', () => {
 
         expect(Number.isInteger(result.total_load_tss)).toBe(true);
       });
-    });
-  });
-
-  describe('loadActivitiesData', () => {
-    beforeEach(() => {
-      vi.resetModules();
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it('should load activities from file', async () => {
-      const mockData = {
-        activities: [
-          {
-            id: 'activity-1',
-            start_date_local: '2025-01-06T10:00:00',
-            type: 'Run',
-            icu_training_load: 50,
-          },
-          {
-            id: 'activity-2',
-            start_date_local: '2025-01-07T10:00:00',
-            type: 'Ride',
-            icu_training_load: 80,
-          },
-        ],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toHaveLength(2);
-      expect(result[0].id).toBe('activity-1');
-    });
-
-    it('should return empty array when activities property is missing', async () => {
-      const mockData = {};
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toEqual([]);
-    });
-
-    it('should handle empty activities array', async () => {
-      const mockData = {
-        activities: [],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toEqual([]);
     });
   });
 });
