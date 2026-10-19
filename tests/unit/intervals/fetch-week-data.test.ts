@@ -97,7 +97,7 @@ describe('fetch-week-data', () => {
 
     it('should throw error for invalid date format', () => {
       expect(() => calculateMondayFromOptions({ date: 'invalid-date' })).toThrow(
-        'Invalid date format'
+        'Could not parse date'
       );
     });
 

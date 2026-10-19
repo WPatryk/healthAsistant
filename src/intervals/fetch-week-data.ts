@@ -19,7 +19,14 @@ import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
-import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
+import {
+  formatDate,
+  getWeekRange,
+  addDays,
+  getMondayOfWeek,
+  parseDate,
+} from '../utils/date-helpers.js';
+import { TIME } from '../utils/constants.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
 import { getWeekDataPaths, hasWeekData, publishWeekData } from '../repositories/weekly-storage.js';
 
@@ -123,7 +130,14 @@ async function fetchDateRange(
 
   // Calculate total weeks
   const totalWeeks =
-    Math.ceil((endMonday.getTime() - startMonday.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+    Math.round(
+      (endMonday.getTime() - startMonday.getTime()) /
+        (TIME.DAYS_IN_WEEK *
+          TIME.HOURS_PER_DAY *
+          TIME.MINUTES_PER_HOUR *
+          TIME.SECONDS_PER_MINUTE *
+          TIME.MS_PER_SECOND)
+    ) + 1;
 
   console.log(
     `\n📅 Fetching ${totalWeeks} weeks from ${formatDate(startMonday)} to ${formatDate(endMonday)}\n`
@@ -204,28 +218,18 @@ async function fetchWeekData(): Promise<void> {
   // Parse CLI arguments
   const options = parseCliArgs();
 
-  // Validate date range options
-  if (options.from && options.to) {
-    const from = new Date(options.from);
-    const to = new Date(options.to);
-
-    if (isNaN(from.getTime())) {
-      console.error(`❌ Invalid --from date: ${options.from}. Use YYYY-MM-DD format.\n`);
-      process.exit(1);
-    }
-
-    if (isNaN(to.getTime())) {
-      console.error(`❌ Invalid --to date: ${options.to}. Use YYYY-MM-DD format.\n`);
-      process.exit(1);
-    }
-
-    if (from > to) {
-      console.error(`❌ --from date must be before --to date.\n`);
-      process.exit(1);
-    }
-  }
-
   try {
+    const fromDate = options.from !== undefined ? parseDate(options.from) : undefined;
+    const toDate = options.to !== undefined ? parseDate(options.to) : new Date();
+    const monday = calculateMondayFromOptions(options);
+    if (fromDate && fromDate > toDate) {
+      throw new Error(
+        options.to !== undefined
+          ? '--from date must be before --to date.'
+          : `--from date must not be after today (${formatDate(toDate)}) when --to is omitted.`
+      );
+    }
+
     // Load configuration and create client
     const configPath = join(process.cwd(), 'config', 'intervals.json');
     console.log('🔑 Loading intervals.icu configuration...');
@@ -240,14 +244,10 @@ async function fetchWeekData(): Promise<void> {
     await rateLimitDelay();
 
     // Handle date range fetching
-    if (options.from) {
-      const fromDate = new Date(options.from);
-      const toDate = options.to ? new Date(options.to) : new Date();
-
+    if (fromDate) {
       await fetchDateRange(client, fromDate, toDate, options);
     } else {
       // Single week fetching
-      const monday = calculateMondayFromOptions(options);
       const mondayStr = formatDate(monday);
       const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
 

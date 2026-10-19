@@ -80,9 +80,12 @@ Usage:
 
 Options:
   -f, --file <path>         Path to Fitatu CSV export file (required)
-  -d, --date <YYYY-MM-DD>   Specific date (will find Monday of that week)
-  -w, --week <last|current> Relative week (default: imports every represented week)
+  -d, --date <YYYY-MM-DD>   Real local calendar date (selects its Monday–Sunday week)
+  -w, --week <last|current|N> Nonnegative whole weeks ago (0 = current)
   -h, --help                Show this help
+
+Dates and relative weeks use the process local timezone (TZ).
+Without a selector, imports every represented week.
 
 Examples:
   # Import from CSV file (imports every represented week)
@@ -188,7 +191,7 @@ function main(): void {
       process.exit(1);
     }
 
-    const hasExplicitWeekSelection = Boolean(options.date || options.week);
+    const hasExplicitWeekSelection = options.date !== undefined || options.week !== undefined;
     const repository = new FileSystemNutritionRepository();
 
     if (hasExplicitWeekSelection) {

@@ -26,7 +26,7 @@ import {
   CreateEventRequestSchema,
   UpdateEventRequestSchema,
 } from '../types/intervals-schemas.js';
-import { formatDate } from '../utils/date-helpers.js';
+import { formatDate, parseDate } from '../utils/date-helpers.js';
 import { IntervalsApiError, ValidationError } from './api-error.js';
 import { createLogger } from '../utils/logger.js';
 import { RETRY, REQUEST, CACHE, TIME } from '../utils/constants.js';
@@ -696,7 +696,7 @@ export class IntervalsApiClient {
     mondayDate: string
   ): Promise<{ wellness: WellnessData[]; activities: ActivityData[] }> {
     // Calculate week range (Monday to Sunday)
-    const monday = new Date(mondayDate);
+    const monday = parseDate(mondayDate);
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + TIME.SUNDAY_OFFSET);
 
