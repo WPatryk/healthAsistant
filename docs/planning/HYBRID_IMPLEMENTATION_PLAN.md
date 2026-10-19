@@ -6,6 +6,15 @@
 
 ---
 
+## Workflow prompt and provenance maintenance — 2026-10-19
+
+Local tickets 20 and 22 / Group 16 are implemented and locally verified on `t3/231fb5af`, based on integrated `66132bcd36ec54e66e5ccb2baf688ea3e351407e` (origin/master).
+Executable prompt instructions in `agents/tools/import-trainer-plan.md` and `agents/roles/training-analyst.md` (Ticket 20) now execute from the repository root, removing machine-specific hardcoded paths (`/home/user/healthAsistant`) and dead script paths (`scripts/scrapers/pages/` -> `src/scrapers/pages/`). Scraper execution is updated to `npm run scrape -- <week_start_date>`. The training analyst prompt documents that `src/intervals/save-ai-insights.ts` exports helper functions rather than a CLI and provides a temporary root runner script pattern (`save-insights.local.ts`) for persisting structured analysis JSON and weekly markdown reports. Adapters `.claude/commands/tools/import-trainer-plan.md` and `.claude/commands/agents/training-analyst.md` forward cleanly to these neutral targets.
+
+In `agents/tools/import-trainer-plan.md`, `agents/roles/nutritionist.md`, and `agents/tools/log-meal.md` (Ticket 22), shipped coach sync workflows (`npm run intervals:sync` and `npm run tp:import-and-sync`) and bulk food import (`npm run fitatu:import`) are documented with their full CLI options. Data provenance rules explicitly distinguish bulk imported weekly intake (`data/nutrition/logs/<week_start>_nutrition.json`, `WeeklyNutrition` schema) from manual monthly meal entries (`data/nutrition/logs/YYYY-MM.json`), establishing distinct analytical roles without inventing merged formats or double-counting, while maintaining human coach plan priority.
+
+Real-run offline verifications confirm successful Fitatu CSV import and date-mismatch rejection, `save-insights.local.ts` persistence and missing-arg failure handling, and safe offline `--skip-scrape --dry-run` checks. Full source and test type checking (`npm run type-check`), focused Prettier formatting, and 133 unit tests pass. Fresh independent review, normal-hook full-suite verification, commit, publication, and merge remain with the coordinator. Phase F is pending; no product milestone is marked complete.
+
 ## Test-contract quality gate — 2026-10-19
 
 Local ticket 19 / Group15 is implemented and locally verified on `t3/group15-ticket19-test-checklist`, based on integrated `a792310e4d5a537e9f8531f3c126d51cb3e36dcf` (including Group14 PR #38). The normal `npm run type-check` now runs source-only and test-inclusive checks; the latter reuses strict `tsconfig.eslint.json` with no emission and includes every source/test TypeScript file. All 77 baseline diagnostics are repaired across nine test files without production edits, relaxed checks or excluded tests. Existing report mocks and assertions remain; expected report text uses valid contract values captured from actual output.
@@ -39,7 +48,6 @@ Local ticket 10 / Group11 is implemented locally on `t3/publish-complete-weekly-
 ## Shared weekly storage maintenance — 2026-10-18
 
 Local ticket 09 / Group10 is implemented and locally verified on `t3/weekly-storage-contract`, based on integrated `c66b71d91c9b5ae9c26ea6514b91c580e87a0636` (including merged Group09 PR #30). All fetch paths and raw analysis readers now use one weekly storage module, preserving filenames, envelopes, commands, history calculations and backfill summaries. Missing/corrupt required inputs reject explicitly; absent optional plan data still skips comparison. Unused activity/wellness repositories and their mock-only tests are retired in favor of actual disk and fetch-to-analysis coverage. See [the current storage contract and test commands](../WEEKLY_STORAGE.md) and [Group10 evidence](../../.planning/feature-hybrid-iteration-1/group-10/SUMMARY.md). Focused checks and isolated actual CLI runs pass; fresh independent review, normal-hook commit, publication and merge remain with the coordinator. This is not a completed product milestone. Group11 / local ticket 10 remains blocked until the verified merged Group10 revision is available; sequential publication and filename-only skip checks remain unchanged. Earlier delivery notes and historical test counts are preserved.
-
 
 ## Client response validation maintenance — 2026-10-18
 
@@ -1026,21 +1034,17 @@ cd dashboard && npm install recharts react-router-dom tailwindcss
 _Document created: January 26, 2026_
 _Next review: After each iteration completion_
 
-
 ## Group07 retry maintenance — 2026-10-18
 
 Ticket 07 changes are implemented locally: the API client owns the retry budget, fetch callers invoke it once, and exhausted rate limits retain the final structured error. Focused checks and actual fetch CLI verification are recorded in the Group07 handoff. Independent review, commit, publication and merge remain pending; this is not a completed roadmap milestone.
-
 
 ## Group08 deadline maintenance — 2026-10-18
 
 Ticket 08 is implemented locally: GET, create, update and delete attempts share a fixed 30-second deadline covering headers and response bodies. Timeout errors retain their TimeoutError cause, use the existing single retry budget and release their timers; empty HTTP204 deletes remain supported. Source types, changed-file lint/format, 131 focused tests and 19 child-process loopback HTTP scenarios pass, including actual fetch CLI persistence and unchanged seeded output hashes after rejected reads. [Group08 evidence](../../.planning/feature-hybrid-iteration-1/group-08/SUMMARY.md) records the source snapshot and command logs. Fresh independent review, normal-hook commit, publication and merge are pending with the coordinator; this is not a completed product milestone. The Group07 baseline is integrated through merged [PR #28](https://github.com/WPatryk/healthAsistant/pull/28); its earlier pending-delivery note above is retained as dated history.
 
-
 ## Group09 backfill reporting maintenance — 2026-10-18
 
 Local ticket 11 is implemented and locally verified: historical fetches count fetched, skipped and failed weeks separately, list failed Monday dates, and exit unsuccessfully if any requested week fails. Successfully saved weeks remain reusable on the next run; an empty fetched week counts as fetched. Source types, a scoped type check for the new command tests, changed-file lint/format, 106 focused tests and six actual fetch-command scenarios pass. The existing broad test-fixture type failures remain assigned to Group15. [Group09 evidence](../../.planning/feature-hybrid-iteration-1/group-09/SUMMARY.md) records baseline reproduction, loopback HTTP runs, saved output and preservation hashes. Fresh independent review, normal-hook commit, publication and merge remain with the coordinator; this is not a completed product milestone. This work starts at integrated revision `003b62bbb1056f16218a975c1a103c8104c0a0b7`, which includes merged Group08 PR #29 and Group07 PR #28. Earlier delivery notes above remain dated history.
-
 
 ## Group13 local-calendar maintenance — 2026-10-19
 

@@ -3,9 +3,11 @@
 Quickly log meals to track nutrition adherence.
 
 ## Usage
+
 `log-meal [description]` or just `log-meal` for guided entry
 
 ## What This Does
+
 - Records meal details
 - Estimates macros (or you provide exact)
 - Tracks adherence to nutrition plan
@@ -32,11 +34,7 @@ Saves to `data/nutrition/logs/YYYY-MM.json`:
   "date": "2025-11-16",
   "time": "07:30",
   "meal_type": "Breakfast",
-  "foods": [
-    "Oatmeal with berries",
-    "2 eggs scrambled",
-    "Coffee with oat milk"
-  ],
+  "foods": ["Oatmeal with berries", "2 eggs scrambled", "Coffee with oat milk"],
   "from_meal_plan": true,
   "recipe": "High-Protein Breakfast Bowl",
   "estimated_macros": {
@@ -54,6 +52,7 @@ Saves to `data/nutrition/logs/YYYY-MM.json`:
 ## Quick Format
 
 For fast logging:
+
 ```
 log-meal Breakfast - oats, eggs, coffee. From meal plan, felt great
 ```
@@ -61,23 +60,35 @@ log-meal Breakfast - oats, eggs, coffee. From meal plan, felt great
 ## Tracking Features
 
 ### Meal Plan Adherence
+
 Tracks which meals followed the Nutritionist's plan vs. improvised.
 
 ### Satisfaction Levels
+
 Monitors if you're feeling well-fed or constantly hungry (energy availability concern).
 
 ### Meal Timing
+
 Checks if pre/post-workout nutrition is happening at right times.
 
 ### Common Patterns
+
 Identifies:
+
 - Meals you repeatedly choose (favorites)
 - Meals you skip or replace (don't like or impractical)
 - Times you tend to go off-plan
 
+### Provenance & Relationship to Fitatu Imports
+
+- **Manual Meal Logs (`data/nutrition/logs/YYYY-MM.json`)**: Grouped by month, these entries capture interactive meal logging, meal timing, and qualitative context (hunger, energy, satisfaction).
+- **Imported Weekly Intake (`data/nutrition/logs/<week_start>_nutrition.json`)**: Bulk food intake imported from Fitatu via `npm run fitatu:import -- -f <path>` provides objective daily and weekly macro totals (`WeeklyNutrition` schema).
+- **No Merged Storage / No Double-Counting**: Manual entries and imported Fitatu logs are stored in separate files with distinct schemas. Do NOT sum or merge them together. The Nutritionist reads imported logs for macro volume compliance and manual logs for meal timing and subjective adherence.
+
 ## Integration
 
 This data is used by:
+
 - **Nutritionist**: Reviews adherence, adjusts plans
 - **Cook**: Sees which recipes work, which don't
 - **Triathlon/Strength Coaches**: Confirms adequate fueling
@@ -86,6 +97,7 @@ This data is used by:
 ## Examples
 
 **Example 1: Detailed logging**
+
 ```
 User: log-meal
 
@@ -111,6 +123,7 @@ Any notes?
 ```
 
 **Example 2: Quick entry**
+
 ```
 User: log-meal Snack - banana and protein shake, post-workout
 Bot: ✅ Logged post-workout snack:
@@ -120,6 +133,7 @@ Good recovery nutrition! 💪
 ```
 
 **Example 3: Off-plan meal**
+
 ```
 User: log-meal Dinner - pizza and salad, went out with friends
 Bot: ✅ Logged:
@@ -162,6 +176,7 @@ Great week overall! Room to prep more dinners next week.
 The command can:
 
 **Remind about meals**:
+
 ```
 User: log-meal remind
 Bot: Based on typical schedule:
@@ -171,6 +186,7 @@ Bot: Based on typical schedule:
 ```
 
 **Suggest from meal plan**:
+
 ```
 User: log-meal what should I eat
 Bot: [Checks Nutritionist's plan for today]
@@ -195,12 +211,14 @@ Want me to pull up the recipe?
 ## Red Flags
 
 If logging reveals concerning patterns:
+
 - Frequently skipping meals
 - Always hungry/low energy
 - Very low calories despite high training
 - Obsessive tracking behavior
 
 The command may gently suggest:
+
 - Talking to Nutritionist about plan adjustment
 - Checking in with energy levels
 - Remembering food is fuel, not just numbers
