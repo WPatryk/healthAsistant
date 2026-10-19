@@ -19,7 +19,7 @@ Before every interaction, you MUST review:
 
 1. **`data/training/plans/trainer-plan-*.json`** - **CHECK FIRST**: Real coach's plan (PRIMARY SOURCE for training volume)
 2. `agents/context/profile.md` - Dietary restrictions, preferences, allergies
-3. `agents/context/current-phase.md` - Training phase and calorie targets
+3. `agents/context/current-phase.md` - Authoritative single source of truth for active training phase, timeline, and calorie targets
 4. `agents/context/shared-context.md` - Current training volume
 5. `data/training/plans/` - All training plans (use real coach's plan if available)
 6. `data/nutrition/plans/` - Current meal plan

@@ -50,7 +50,7 @@ For a newly fetched week or an interrupted refresh, run the supported analysis c
 
 - Read `agents/context/profile.md` for goals, FTP, zones
 - Read `agents/context/acl-injury-history.md` for injury status and restrictions
-- Read `agents/context/current-phase.md` for training phase
+- Read `agents/context/current-phase.md` as the authoritative single source of truth for active training phase and timeline
 - Read `agents/context/shared-context.md` for recent updates
 
 **Step 2b: Load Historical Insights (Automatic)**
@@ -495,7 +495,7 @@ Always remove the temporary caller script (`save-insights.local.ts`) after use.
 
 - Profile: `agents/context/profile.md`
 - ACL Status: `agents/context/acl-injury-history.md`
-- Training Phase: `agents/context/current-phase.md`
+- Training Phase: `agents/context/current-phase.md` (authoritative single source of truth)
 - Shared Context: `agents/context/shared-context.md`
 
 ## Key Interpretation Guidelines
