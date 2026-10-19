@@ -88,6 +88,7 @@ describe('scraped plan calendar safety', () => {
     vi.spyOn(client, 'getEvents').mockResolvedValue([]);
     const create = vi.spyOn(client, 'createEvent').mockResolvedValue({
       id: 'bike-1',
+      athlete_id: 'offline',
       start_date_local: '2026-10-19T00:00:00',
       category: 'WORKOUT',
       name: 'Easy Bike',

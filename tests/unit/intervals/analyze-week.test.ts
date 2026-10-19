@@ -11,8 +11,8 @@ import type {
   WeeklyAnalysis,
   WellnessSummary,
   TrainingSummary,
+  RecoveryAnalysis,
 } from '../../../src/types/intervals-types.js';
-import type { RecoveryAnalysis } from '../../../src/types/ai-insights-types.js';
 import type { AnalyzeOptions } from '../../../src/intervals/analyze-week.js';
 
 // Mock fs module
@@ -50,27 +50,23 @@ type AnalyzeWeekFn = (cliOptions?: AnalyzeOptions) => Promise<WeeklyAnalysis | v
 // Create test fixtures
 function createMockWellnessSummary(overrides: Partial<WellnessSummary> = {}): WellnessSummary {
   return {
-    week_start_date: '2025-01-06',
-    athlete_id: 'athlete-123',
     days_with_data: 7,
+    missing_days: [],
     avg_hrv_rmssd: 50,
     avg_resting_hr: 60,
     avg_sleep_hours: 7.5,
-    avg_sleep_quality: 8,
     avg_sleep_score: 75,
     avg_fatigue: 4,
     avg_soreness: 3,
     avg_mood: 8,
     avg_stress: 3,
     hrv_trend: 'stable',
-    sleep_debt_hours: 0,
     ...overrides,
   };
 }
 
 function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): TrainingSummary {
   return {
-    week_start_date: '2025-01-06',
     activities_count: 5,
     total_load_tss: 350,
     total_hours: 8.5,
@@ -86,9 +82,9 @@ function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): Tr
       moderate_intensity_percent: 18,
       high_intensity_percent: 6,
     },
-    discipline_breakdown: {
-      Run: { count: 3, hours: 4.5, distance_km: 50, tss: 200 },
-      Ride: { count: 2, hours: 4, distance_km: 35, tss: 150 },
+    by_discipline: {
+      Run: { count: 3, hours: 4.5, distance_km: 50, load_tss: 200 },
+      Ride: { count: 2, hours: 4, distance_km: 35, load_tss: 150 },
     },
     ctl: 45,
     atl: 40,
@@ -99,10 +95,10 @@ function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): Tr
 
 function createMockRecoveryAnalysis(overrides: Partial<RecoveryAnalysis> = {}): RecoveryAnalysis {
   return {
-    overall_status: 'recovered',
-    hrv_status: 'normal',
+    overall_status: 'well_recovered',
+    hrv_status: 'good',
     sleep_status: 'good',
-    load_status: 'moderate',
+    readiness_status: 'moderate',
     red_flags: [],
     insights: {
       hrv_insight: 'HRV is stable',
@@ -116,7 +112,6 @@ function createMockRecoveryAnalysis(overrides: Partial<RecoveryAnalysis> = {}): 
 }
 
 function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): WeeklyAnalysis {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const recovery = createMockRecoveryAnalysis();
   return {
     source: 'intervals.icu',
@@ -128,9 +123,7 @@ function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): Week
     training_summary: createMockTrainingSummary(),
     daily_wellness: [],
     activities: [],
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     recovery_analysis: recovery,
-    plan_comparison: null,
     tags: ['week-2025-01-06'],
     ...overrides,
   };
@@ -212,9 +205,8 @@ describe('analyze-week', () => {
 
   describe('extractComparisonData', () => {
     it('extracts all comparison data from weekly analysis', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const recoveryAnalysis = createMockRecoveryAnalysis({
-        overall_status: 'recovered',
+        overall_status: 'well_recovered',
       });
       const analysis = createMockWeeklyAnalysis({
         week_start_date: '2025-01-06',
@@ -233,7 +225,6 @@ describe('analyze-week', () => {
           atl: 45,
           tsb: 5,
         }),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         recovery_analysis: recoveryAnalysis,
       });
 
@@ -252,18 +243,19 @@ describe('analyze-week', () => {
         avg_sleep_hours: 7.8,
         avg_resting_hr: 58,
         rest_days: 1,
-        recovery_status: 'recovered',
+        recovery_status: 'well_recovered',
       });
     });
 
     it('handles null wellness metrics', () => {
-      const analysis = createMockWeeklyAnalysis({
-        wellness_summary: createMockWellnessSummary({
-          avg_hrv_rmssd: null,
-          avg_sleep_hours: null,
-          avg_resting_hr: null,
-        }),
+      const wellness = createMockWellnessSummary();
+      // Legacy JSON can contain null even though new summaries omit missing metrics.
+      Object.defineProperties(wellness, {
+        avg_hrv_rmssd: { value: null },
+        avg_sleep_hours: { value: null },
+        avg_resting_hr: { value: null },
       });
+      const analysis = createMockWeeklyAnalysis({ wellness_summary: wellness });
 
       const result = extractComparisonData(analysis);
 
@@ -559,9 +551,9 @@ describe('analyze-week', () => {
       consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       // Mock process.exit to prevent test from exiting
-      processExitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
+      processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
         throw new Error('process.exit called');
-      }) as unknown as (code?: number) => never);
+      });
 
       // Mock file system
       vi.mocked(mkdirSync).mockReturnValue(undefined);
@@ -734,9 +726,9 @@ describe('analyze-week', () => {
     beforeEach(() => {
       consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      processExitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
+      processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
         throw new Error('process.exit called');
-      }) as unknown as (code?: number) => never);
+      });
       vi.mocked(mkdirSync).mockReturnValue(undefined);
       vi.mocked(writeFileSync).mockReturnValue(undefined);
     });

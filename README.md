@@ -31,8 +31,12 @@ npm run test:coverage
 # Build TypeScript
 npm run build
 
-# Type checking
+# Type checking (source plus test contracts; no files emitted)
 npm run type-check
+
+# Individual checks
+npm run type-check:source
+npm run type-check:tests
 
 # Lint code
 npm run lint
@@ -40,6 +44,12 @@ npm run lint
 # Format code
 npm run format
 ```
+
+The normal pre-commit hook runs staged lint/format, both type checks, then the
+test suite. The test check reuses the strict, no-emit configuration in
+`tsconfig.eslint.json`, including every TypeScript file under `src/` and
+`tests/`. Production builds still use `tsconfig.json` and emit source files
+only to `dist/`.
 
 ## Project Structure
 

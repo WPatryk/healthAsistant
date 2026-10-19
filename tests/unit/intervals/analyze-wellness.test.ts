@@ -401,7 +401,7 @@ describe('analyze-wellness', () => {
         const result = analyzeWellness(wellnessData, '2025-01-06');
 
         expect(result.hrv_trend).toBe('increasing');
-        expect(result.wellness_trends.hrv).toBe('improving');
+        expect(result.wellness_trends?.hrv).toBe('improving');
       });
 
       it('should detect decreasing HRV trend', () => {
@@ -416,7 +416,7 @@ describe('analyze-wellness', () => {
         const result = analyzeWellness(wellnessData, '2025-01-06');
 
         expect(result.hrv_trend).toBe('decreasing');
-        expect(result.wellness_trends.hrv).toBe('declining');
+        expect(result.wellness_trends?.hrv).toBe('declining');
       });
 
       it('should detect stable HRV trend', () => {
@@ -431,7 +431,7 @@ describe('analyze-wellness', () => {
         const result = analyzeWellness(wellnessData, '2025-01-06');
 
         expect(result.hrv_trend).toBe('stable');
-        expect(result.wellness_trends.hrv).toBe('stable');
+        expect(result.wellness_trends?.hrv).toBe('stable');
       });
 
       it('should detect decreasing resting HR as improving (lower is better)', () => {
@@ -446,7 +446,7 @@ describe('analyze-wellness', () => {
         const result = analyzeWellness(wellnessData, '2025-01-06');
 
         expect(result.resting_hr_trend).toBe('decreasing');
-        expect(result.wellness_trends.resting_hr).toBe('improving');
+        expect(result.wellness_trends?.resting_hr).toBe('improving');
       });
 
       it('should detect increasing resting HR as declining (higher is worse)', () => {
@@ -461,7 +461,7 @@ describe('analyze-wellness', () => {
         const result = analyzeWellness(wellnessData, '2025-01-06');
 
         expect(result.resting_hr_trend).toBe('increasing');
-        expect(result.wellness_trends.resting_hr).toBe('declining');
+        expect(result.wellness_trends?.resting_hr).toBe('declining');
       });
 
       it('should return stable trend with less than 3 data points', () => {
@@ -538,6 +538,7 @@ describe('analyze-wellness', () => {
 
         // Average: (50.123 + 51.456 + 49.789) / 3 = 50.456
         expect(result.avg_hrv_rmssd).toBe(50.5);
+        if (result.avg_hrv_rmssd === undefined) throw new Error('Expected average HRV');
         expect(Number.isInteger(result.avg_hrv_rmssd * 10)).toBe(true);
       });
 
