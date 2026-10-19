@@ -6,6 +6,15 @@
 
 ---
 
+## Documentation and planning guidance alignment — 2026-10-19
+
+Local tickets 23, 24, and 25 / Group 17 are implemented and locally verified on `t3/0d91cf1b`, based on integrated `661705d` (PR #40 / Group 16).
+In `README.md` (Ticket 23), the TrainingPeaks sync documentation is corrected: the unsupported `--auto-update` flag example on `npm run tp:import-and-sync` is replaced with the supported sequential workflow (`npm run scrape -- <week_start_date>` followed by `npm run intervals:sync -- --date <week_start_date> --auto-update` or `-y`), explicitly clarifying that `npm run tp:import-and-sync` executes the combined scrape-and-sync flow with interactive conflict resolution prompts.
+In `docs/README.md` (Ticket 24), weekly nutrition file naming was audited against `src/nutrition/nutrition-repository.ts:51`, confirming that `data/nutrition/logs/YYYY-MM-DD_nutrition.json` (where the date is the Monday of each week) is already accurately documented without cosmetic diffs.
+In `docs/planning/PROJECT_PLAN.md` and `docs/planning/PROJECT_ROADMAP.md` (Ticket 25), prominent superseded notices were added directing developers to authoritative planning artifacts (`docs/planning/HYBRID_IMPLEMENTATION_PLAN.md` and `docs/planning/TASK_TRACKER.md`), while preserving historical planning content and keeping Section 6 (Future Priorities backlog) intact.
+
+Real-run child subprocess verification confirms CLI argument parsing rejection of unsupported options (`--auto-update` on `tp:import-and-sync`, `--bad-flag` on `intervals:sync`), acceptance of supported options, synthetic Fitatu CSV import matching `<week_start>_nutrition.json`, and all relative Markdown links resolving on disk. Type checking (`npm run type-check`) and Prettier formatting pass with 0 issues. Fresh independent review, normal-hook full-suite verification, commit, publication, and merge remain with the coordinator. Phase F is pending; no product milestone is marked complete.
+
 ## Workflow prompt and provenance maintenance — 2026-10-19
 
 Local tickets 20 and 22 / Group 16 are implemented and locally verified on `t3/231fb5af`, based on integrated `66132bcd36ec54e66e5ccb2baf688ea3e351407e` (origin/master).

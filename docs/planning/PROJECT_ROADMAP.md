@@ -1,7 +1,15 @@
 # Health Assistant - Project Roadmap & Analysis
 
-Storage maintenance note (2026-10-18): the activity/wellness repository implementations and their 39 tests described below are historical. Group10 now exercises the production weekly storage module through actual disk and fetch-to-analysis tests; see [current storage and testing guidance](../WEEKLY_STORAGE.md). Earlier coverage tables/counts remain dated snapshots, not new measurements. Independent review and merged delivery of Group10 remain pending.
+> [!IMPORTANT]
+> **SUPERSEDED / HISTORICAL PLANNING DOCUMENT**
+> This document is retained for historical context and architecture analysis. Active planning, implementation phases, and current delivery state are authoritatively tracked in:
+>
+> - [Hybrid Implementation Plan](HYBRID_IMPLEMENTATION_PLAN.md) — Current delivery strategy and iterative progress
+> - [Task Tracker](TASK_TRACKER.md) — Master implementation task tracker and dated maintenance log
+>
+> Forward-looking backlog items and architectural aspirational features remain preserved in [Section 6: Future Priorities (Backlog)](#6-future-priorities-backlog).
 
+Storage maintenance note (2026-10-18): the activity/wellness repository implementations and their 39 tests described below are historical. Group10 now exercises the production weekly storage module through actual disk and fetch-to-analysis tests; see [current storage and testing guidance](../WEEKLY_STORAGE.md). Earlier coverage tables/counts remain dated snapshots, not new measurements. Independent review and merged delivery of Group10 remain pending.
 
 **Date**: February 2026
 **Branch**: feature/hybrid-iteration-1
@@ -19,14 +27,14 @@ This document provides a comprehensive analysis of the current project state and
 
 ### 1.1 Documentation Audit
 
-| Document | Last Updated | Status | Notes |
-|----------|--------------|--------|-------|
-| `SYSTEM_OVERVIEW.md` | Dec 2025 | ✅ Current | Accurate command reference |
-| `README.md` | Nov 2025 | ✅ Current | Comprehensive, well-structured |
-| `PROJECT_ANALYSIS.md` | Dec 2025 | ⚠️ Minor updates needed | References "6 agents" (now 7) |
-| `GETTING-STARTED.md` | Nov 2025 | ✅ Current | Good onboarding guide |
-| `AGENT-COMMUNICATION.md` | Nov 2025 | ⚠️ Minor updates needed | References "6 agents" (now 7) |
-| `CLAUDE.md` | Nov 2025 | ✅ Current | Architecture documentation |
+| Document                 | Last Updated | Status                  | Notes                          |
+| ------------------------ | ------------ | ----------------------- | ------------------------------ |
+| `SYSTEM_OVERVIEW.md`     | Dec 2025     | ✅ Current              | Accurate command reference     |
+| `README.md`              | Nov 2025     | ✅ Current              | Comprehensive, well-structured |
+| `PROJECT_ANALYSIS.md`    | Dec 2025     | ⚠️ Minor updates needed | References "6 agents" (now 7)  |
+| `GETTING-STARTED.md`     | Nov 2025     | ✅ Current              | Good onboarding guide          |
+| `AGENT-COMMUNICATION.md` | Nov 2025     | ⚠️ Minor updates needed | References "6 agents" (now 7)  |
+| `CLAUDE.md`              | Nov 2025     | ✅ Current              | Architecture documentation     |
 
 **Action Required**: Update agent count references from 6 to 7 (Training Analyst added).
 
@@ -66,21 +74,21 @@ src/
 
 ### 1.3 Test Coverage Analysis
 
-| Module | Coverage | Status | Priority |
-|--------|----------|--------|----------|
-| `src/clients/` | 92% | ✅ Excellent | - |
-| `src/intervals/plan-comparison/` | 94% | ✅ Excellent | - |
-| `src/intervals/sync/` | ~95% | ✅ Excellent | - |
-| `src/intervals/analyze-training.ts` | 100% | ✅ Excellent | - |
-| `src/intervals/analyze-wellness.ts` | 100% | ✅ Excellent | - |
-| `src/intervals/calculate-fitness.ts` | 100% | ✅ Excellent | - |
-| `src/intervals/analyze-recovery.ts` | 100% | ✅ Excellent | - |
-| `src/utils/date-helpers.ts` | 100% | ✅ Excellent | - |
-| `src/utils/config.ts` | 100% | ✅ Excellent | - |
-| `src/utils/credentials.ts` | 100% | ✅ Excellent | - |
-| `src/intervals/` (other) | 0-22% | ⚠️ Needs work | Medium |
-| `src/scrapers/` | 0% | ❌ None | Medium |
-| `src/repositories/` | 0% | ❌ None | Low |
+| Module                               | Coverage | Status        | Priority |
+| ------------------------------------ | -------- | ------------- | -------- |
+| `src/clients/`                       | 92%      | ✅ Excellent  | -        |
+| `src/intervals/plan-comparison/`     | 94%      | ✅ Excellent  | -        |
+| `src/intervals/sync/`                | ~95%     | ✅ Excellent  | -        |
+| `src/intervals/analyze-training.ts`  | 100%     | ✅ Excellent  | -        |
+| `src/intervals/analyze-wellness.ts`  | 100%     | ✅ Excellent  | -        |
+| `src/intervals/calculate-fitness.ts` | 100%     | ✅ Excellent  | -        |
+| `src/intervals/analyze-recovery.ts`  | 100%     | ✅ Excellent  | -        |
+| `src/utils/date-helpers.ts`          | 100%     | ✅ Excellent  | -        |
+| `src/utils/config.ts`                | 100%     | ✅ Excellent  | -        |
+| `src/utils/credentials.ts`           | 100%     | ✅ Excellent  | -        |
+| `src/intervals/` (other)             | 0-22%    | ⚠️ Needs work | Medium   |
+| `src/scrapers/`                      | 0%       | ❌ None       | Medium   |
+| `src/repositories/`                  | 0%       | ❌ None       | Low      |
 
 **Overall Coverage**: ~70% (Function Coverage: ~84%)
 **Test Count**: 843 tests across 27 test files (Updated Feb 2026) ✅
@@ -88,6 +96,7 @@ src/
 ### 1.4 Key Capabilities - ✅ ACHIEVED
 
 **Current Flow (Full Sync - IMPLEMENTED)**:
+
 ```
 TrainingPeaks ──[scrape]──> JSON file ──[sync]──> intervals.icu
                                                         │
@@ -99,6 +108,7 @@ TrainingPeaks ──[scrape]──> JSON file ──[sync]──> intervals.icu
 ```
 
 **Commands Available**:
+
 - `npm run scrape -- --date YYYY-MM-DD` - Scrape TrainingPeaks
 - `npm run intervals:sync -- --date YYYY-MM-DD` - Sync to intervals.icu
 - `npm run tp:import-and-sync -- --date YYYY-MM-DD` - Combined workflow
@@ -115,6 +125,7 @@ TrainingPeaks ──[scrape]──> JSON file ──[sync]──> intervals.icu
 **Status**: ✅ Feature Complete + Enhanced (January 8, 2026)
 
 Automatic synchronization of training plans from TrainingPeaks to intervals.icu is fully implemented and enhanced beyond MVP requirements, making intervals.icu the single source of truth for:
+
 - Planned workouts (from real coach)
 - Completed activities (from device sync)
 - Wellness data (from wearables)
@@ -125,6 +136,7 @@ Automatic synchronization of training plans from TrainingPeaks to intervals.icu 
 ### 2.1.1 Features Implemented
 
 **Core Features** (MVP):
+
 - **Sync Command**: `npm run intervals:sync` - Sync TrainingPeaks plans to intervals.icu
 - **Combined Workflow**: `npm run tp:import-and-sync` - Scrape + Sync in one command
 - **Dry Run Mode**: Preview changes without syncing (`--dry-run`)
@@ -132,6 +144,7 @@ Automatic synchronization of training plans from TrainingPeaks to intervals.icu 
 - **Idempotent**: Safe to re-run without creating duplicates
 
 **Enhancements** (Beyond MVP):
+
 - **Auto-Update Mode**: Non-interactive sync (`--auto-update` / `-y`) for automated workflows
 - **Smart Workout Names**: Extract meaningful names from descriptions when title is "Untitled Workout"
 - **Discipline Inference**: Smart detection of workout type from Polish/English content
@@ -215,11 +228,13 @@ npm run intervals:sync -- --dry-run
 #### 2.2.4 Conflict Resolution
 
 Handle scenarios where:
+
 - Event already exists (update vs skip)
 - Event was modified in intervals.icu (preserve user changes?)
 - Event was deleted in intervals.icu (re-create?)
 
 **Strategy**: Use event metadata/tags to track source:
+
 ```json
 {
   "name": "Easy Run",
@@ -231,23 +246,24 @@ Handle scenarios where:
 
 ### 2.3 Implementation Tasks
 
-| Task | Effort | Dependencies |
-|------|--------|--------------|
-| Research intervals.icu Events API | 2h | None |
-| Add POST/PUT/DELETE event methods to client | 4h | Research |
-| Add Zod schemas for event creation | 1h | API methods |
-| Create TrainingPeaks → intervals.icu mapper | 3h | Schemas |
-| Implement sync CLI command | 3h | Mapper |
-| Add conflict detection & resolution | 2h | Sync CLI |
-| Write unit tests (80% coverage) | 4h | All above |
-| Integration testing | 2h | Unit tests |
-| Update documentation | 1h | All above |
+| Task                                        | Effort | Dependencies |
+| ------------------------------------------- | ------ | ------------ |
+| Research intervals.icu Events API           | 2h     | None         |
+| Add POST/PUT/DELETE event methods to client | 4h     | Research     |
+| Add Zod schemas for event creation          | 1h     | API methods  |
+| Create TrainingPeaks → intervals.icu mapper | 3h     | Schemas      |
+| Implement sync CLI command                  | 3h     | Mapper       |
+| Add conflict detection & resolution         | 2h     | Sync CLI     |
+| Write unit tests (80% coverage)             | 4h     | All above    |
+| Integration testing                         | 2h     | Unit tests   |
+| Update documentation                        | 1h     | All above    |
 
 **Total Estimated Effort**: 22 hours
 
 ### 2.4 Success Criteria
 
 **MVP Requirements**:
+
 - [x] Can sync a week's plan from TrainingPeaks to intervals.icu
 - [x] Events appear correctly in intervals.icu calendar
 - [x] Plan comparison uses synced events as source
@@ -257,6 +273,7 @@ Handle scenarios where:
 - [x] Documentation updated
 
 **Enhancements Delivered**:
+
 - [x] Auto-update mode (`-y` flag) for non-interactive workflows
 - [x] Smart workout name extraction
 - [x] Type comparison in conflict detection
@@ -275,26 +292,27 @@ Target Coverage: 80% (Deferred - core coverage achieved)
 ```
 
 **Major Progress**: Test coverage significantly improved from ~35% to 63.15%
+
 - **Phase 1**: Added 24 tests for recovery summaries and AI insights (+5.97%)
 - **Phase 2**: Added 19 tests for data fetching and analysis (+3.57%)
 - **Core modules**: intervals/ at 73.9%, excellent coverage of business logic
 
 ### 3.2 Priority Test Areas
 
-| File/Module | Original | Current | Target | Status |
-|-------------|----------|---------|--------|--------|
-| `intervals/analyze-training.ts` | 0% | 100% | 80% | ✅ Complete |
-| `intervals/analyze-wellness.ts` | 0% | 100% | 80% | ✅ Complete |
-| `intervals/calculate-fitness.ts` | 0% | 100% | 80% | ✅ Complete |
-| `intervals/analyze-recovery.ts` | 65% | 100% | 80% | ✅ Complete |
-| `intervals/sync/*.ts` | 0% | ~95% | 80% | ✅ Complete |
-| `utils/date-helpers.ts` | 61% | 100% | 80% | ✅ Complete |
-| `utils/config.ts` | 0% | 100% | 80% | ✅ Complete |
-| `utils/credentials.ts` | 0% | 100% | 80% | ✅ Complete |
-| `intervals/analyze-week.ts` | 0% | ~20% | 80% | ⚠️ In Progress |
-| `intervals/fetch-week-data.ts` | 9% | ~20% | 80% | ⚠️ In Progress |
-| `scrapers/trainingpeaks-scraper.ts` | 0% | 0% | 60% | ❌ Not Started |
-| `repositories/*.ts` | 0% | 0% | 80% | ❌ Not Started |
+| File/Module                         | Original | Current | Target | Status         |
+| ----------------------------------- | -------- | ------- | ------ | -------------- |
+| `intervals/analyze-training.ts`     | 0%       | 100%    | 80%    | ✅ Complete    |
+| `intervals/analyze-wellness.ts`     | 0%       | 100%    | 80%    | ✅ Complete    |
+| `intervals/calculate-fitness.ts`    | 0%       | 100%    | 80%    | ✅ Complete    |
+| `intervals/analyze-recovery.ts`     | 65%      | 100%    | 80%    | ✅ Complete    |
+| `intervals/sync/*.ts`               | 0%       | ~95%    | 80%    | ✅ Complete    |
+| `utils/date-helpers.ts`             | 61%      | 100%    | 80%    | ✅ Complete    |
+| `utils/config.ts`                   | 0%       | 100%    | 80%    | ✅ Complete    |
+| `utils/credentials.ts`              | 0%       | 100%    | 80%    | ✅ Complete    |
+| `intervals/analyze-week.ts`         | 0%       | ~20%    | 80%    | ⚠️ In Progress |
+| `intervals/fetch-week-data.ts`      | 9%       | ~20%    | 80%    | ⚠️ In Progress |
+| `scrapers/trainingpeaks-scraper.ts` | 0%       | 0%      | 60%    | ❌ Not Started |
+| `repositories/*.ts`                 | 0%       | 0%      | 80%    | ❌ Not Started |
 
 **Effort Remaining**: ~8-10 hours to reach 80% target
 
@@ -329,12 +347,12 @@ Target Coverage: 80% (Deferred - core coverage achieved)
 
 ### 4.2 Remaining Items
 
-| Issue | Location | Effort | Priority |
-|-------|----------|--------|----------|
-| Standardize logging | Multiple files | 2h | Medium |
-| Add checkpoint/resume to scraper | trainingpeaks-scraper.ts | 3h | Low |
-| Add data validation layer | New module | 2h | Medium |
-| Error tracking/monitoring | New module | 2h | Low |
+| Issue                            | Location                 | Effort | Priority |
+| -------------------------------- | ------------------------ | ------ | -------- |
+| Standardize logging              | Multiple files           | 2h     | Medium   |
+| Add checkpoint/resume to scraper | trainingpeaks-scraper.ts | 3h     | Low      |
+| Add data validation layer        | New module               | 2h     | Medium   |
+| Error tracking/monitoring        | New module               | 2h     | Low      |
 
 **Total Estimated Effort**: 9 hours
 
@@ -352,12 +370,12 @@ Target Coverage: 80% (Deferred - core coverage achieved)
 
 ### 5.2 Remaining Updates
 
-| Document | Change | Effort | Priority |
-|----------|--------|--------|----------|
-| PROJECT_ANALYSIS.md | Update agent count (6→7) | 15m | Medium |
-| AGENT-COMMUNICATION.md | Update agent count (6→7) | 15m | Medium |
-| README.md | Add sync command documentation | 30m | High |
-| New: SYNC_GUIDE.md | TrainingPeaks → intervals.icu guide | 1h | Low |
+| Document               | Change                              | Effort | Priority |
+| ---------------------- | ----------------------------------- | ------ | -------- |
+| PROJECT_ANALYSIS.md    | Update agent count (6→7)            | 15m    | Medium   |
+| AGENT-COMMUNICATION.md | Update agent count (6→7)            | 15m    | Medium   |
+| README.md              | Add sync command documentation      | 30m    | High     |
+| New: SYNC_GUIDE.md     | TrainingPeaks → intervals.icu guide | 1h     | Low      |
 
 **Total Estimated Effort**: 2 hours
 
@@ -367,30 +385,30 @@ Target Coverage: 80% (Deferred - core coverage achieved)
 
 ### 6.1 Short Term (1-3 months)
 
-| Feature | Description | Effort |
-|---------|-------------|--------|
-| Multi-week sync | Sync entire training block | 4h |
-| Garmin Connect integration | Direct wellness sync | 8h |
-| Strava integration | Activity import | 6h |
-| Auto-sync scheduler | Cron-based sync | 2h |
+| Feature                    | Description                | Effort |
+| -------------------------- | -------------------------- | ------ |
+| Multi-week sync            | Sync entire training block | 4h     |
+| Garmin Connect integration | Direct wellness sync       | 8h     |
+| Strava integration         | Activity import            | 6h     |
+| Auto-sync scheduler        | Cron-based sync            | 2h     |
 
 ### 6.2 Medium Term (3-6 months)
 
-| Feature | Description | Effort |
-|---------|-------------|--------|
-| Web dashboard | Visualize training data | 20h |
-| Mobile app | Quick logging | 40h |
-| ML workout classification | Auto-categorize activities | 16h |
-| Predictive analytics | Injury risk, fatigue prediction | 24h |
+| Feature                   | Description                     | Effort |
+| ------------------------- | ------------------------------- | ------ |
+| Web dashboard             | Visualize training data         | 20h    |
+| Mobile app                | Quick logging                   | 40h    |
+| ML workout classification | Auto-categorize activities      | 16h    |
+| Predictive analytics      | Injury risk, fatigue prediction | 24h    |
 
 ### 6.3 Long Term (6-12 months)
 
-| Feature | Description | Effort |
-|---------|-------------|--------|
-| Real-time sync | WebSocket-based updates | 12h |
-| Coach collaboration | Share plans with coach | 16h |
-| Multi-athlete support | Family/team accounts | 20h |
-| API for third-party apps | REST API | 24h |
+| Feature                  | Description             | Effort |
+| ------------------------ | ----------------------- | ------ |
+| Real-time sync           | WebSocket-based updates | 12h    |
+| Coach collaboration      | Share plans with coach  | 16h    |
+| Multi-athlete support    | Family/team accounts    | 20h    |
+| API for third-party apps | REST API                | 24h    |
 
 ---
 
@@ -399,6 +417,7 @@ Target Coverage: 80% (Deferred - core coverage achieved)
 ### 7.1 Code Quality Gates
 
 Before merging any PR:
+
 - [ ] TypeScript strict mode passes (`npm run type-check`)
 - [ ] ESLint passes with 0 errors (`npm run lint`)
 - [ ] Prettier formatting applied (`npm run format`)
@@ -435,11 +454,13 @@ main (production)
 ### Iteration 1: TrainingPeaks → intervals.icu Sync (2 weeks)
 
 **Week 1**:
+
 - Research intervals.icu Events API
 - Implement POST/PUT/DELETE methods
 - Create data transformation layer
 
 **Week 2**:
+
 - Implement sync CLI command
 - Add conflict resolution
 - Write tests (80% coverage)
@@ -447,7 +468,7 @@ main (production)
 
 ### Iteration 2: Test Coverage (1 week)
 
-- Add tests for analyze-*.ts modules
+- Add tests for analyze-\*.ts modules
 - Add tests for fetch-week-data.ts
 - Add tests for credentials.ts
 - Target: 70%+ overall coverage
@@ -470,23 +491,23 @@ main (production)
 
 ## 9. Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| intervals.icu API changes | High | Pin API version, monitor changelog |
-| TrainingPeaks UI changes | Medium | Selector-based tests, quick fixes |
-| Rate limiting | Medium | Implement backoff, caching |
-| Data loss during sync | High | Dry-run mode, backup before sync |
+| Risk                      | Impact | Mitigation                         |
+| ------------------------- | ------ | ---------------------------------- |
+| intervals.icu API changes | High   | Pin API version, monitor changelog |
+| TrainingPeaks UI changes  | Medium | Selector-based tests, quick fixes  |
+| Rate limiting             | Medium | Implement backoff, caching         |
+| Data loss during sync     | High   | Dry-run mode, backup before sync   |
 
 ---
 
 ## 10. Success Metrics
 
-| Metric | Current | Target | Timeline |
-|--------|---------|--------|----------|
-| Test Coverage | 35% | 80% | 4 weeks |
-| Sync Success Rate | N/A | 99% | 2 weeks |
-| Documentation Completeness | 85% | 100% | 2 weeks |
-| ESLint Errors | 0 | 0 | Maintain |
+| Metric                     | Current | Target | Timeline |
+| -------------------------- | ------- | ------ | -------- |
+| Test Coverage              | 35%     | 80%    | 4 weeks  |
+| Sync Success Rate          | N/A     | 99%    | 2 weeks  |
+| Documentation Completeness | 85%     | 100%   | 2 weeks  |
+| ESLint Errors              | 0       | 0      | Maintain |
 
 ---
 
@@ -497,6 +518,7 @@ main (production)
 **Endpoint**: `POST /api/v1/athlete/{athleteId}/events`
 
 **Request Body** (preliminary):
+
 ```json
 {
   "start_date_local": "2026-01-06",
@@ -517,6 +539,7 @@ main (production)
 ## Appendix B: TrainingPeaks Workout Schema
 
 **Current scraped format**:
+
 ```json
 {
   "day": "Monday",
@@ -532,5 +555,5 @@ main (production)
 
 ---
 
-*Document maintained by: Claude Code*
-*Next review: After Iteration 1 completion*
+_Document maintained by: Claude Code_
+_Next review: After Iteration 1 completion_

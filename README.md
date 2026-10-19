@@ -89,15 +89,18 @@ health-assistant/
 ### Scripts
 
 **Training Data:**
+
 - `npm run intervals:fetch` - Fetch data from intervals.icu
 - `npm run intervals:analyze` - Analyze weekly training data
 - `npm run scrape` - Scrape TrainingPeaks data
 
 **TrainingPeaks → intervals.icu Sync:**
+
 - `npm run intervals:sync` - Sync TrainingPeaks workouts to intervals.icu
 - `npm run tp:import-and-sync` - Combined scrape + sync workflow
 
 **Testing:**
+
 - `npm test` - Run test suite
 - `npm run test:coverage` - Generate coverage report
 
@@ -107,7 +110,7 @@ Dates and relative week selectors use the process's local calendar. Impossible d
 
 The scraper verifies the requested week and each day's content before saving. Confirmed rest days add no workouts. Missing or unreadable days abort the import, preserve the existing plan and stop the combined workflow before calendar sync. Durations such as `1h 30min` retain the full 90 minutes. A fully empty week saves an empty workout list; standalone sync rejects it without calendar writes.
 
-Sync your coach's training plan from TrainingPeaks to intervals.icu with full automation and conflict resolution:
+Sync your coach's training plan from TrainingPeaks to intervals.icu with full automation and conflict resolution. The combined workflow `npm run tp:import-and-sync` runs both scraping and upload with interactive conflict resolution prompts. For non-interactive automated workflows, run the scraper and then run standalone sync with `--auto-update` (or shorthand `-y`):
 
 ```bash
 # Preview changes (dry run)
@@ -116,8 +119,9 @@ npm run tp:import-and-sync -- --date 2026-01-13 --dry-run
 # Execute sync with interactive prompts (scrape + upload)
 npm run tp:import-and-sync -- --date 2026-01-13
 
-# Auto-update mode (no prompts, auto-resolve conflicts)
-npm run tp:import-and-sync -- --date 2026-01-13 --auto-update
+# Automated non-interactive workflow (scrape first, then sync with auto-update)
+npm run scrape -- 2026-01-13
+npm run intervals:sync -- --date 2026-01-13 --auto-update
 
 # Sync only (skip scraping if already done)
 npm run intervals:sync -- --date 2026-01-13
@@ -127,6 +131,7 @@ npm run intervals:sync -- --date 2026-01-13 -y
 ```
 
 **Core Features:**
+
 - **Safe calendar matching** - External ID first, then the same date and name; unrelated events are preserved in interactive, automatic and dry-run sync.
 - **Coach instruction refresh** - Description, coach notes, zones and managed-tag changes use conflict resolution. Unchanged mapped content is skipped; personal tags and unrelated calendar metadata are preserved.
 - ✅ **Idempotent sync** - Safe to re-run, no duplicates created
@@ -136,6 +141,7 @@ npm run intervals:sync -- --date 2026-01-13 -y
 - ✅ **Tracks sync state** - Uses external_id for reliable matching
 
 **Enhancements:**
+
 - ✅ **Auto-update mode** (`-y` / `--auto-update`) - Non-interactive sync for automation
 - ✅ **Smart workout names** - Extracts meaningful names from descriptions
 - ✅ **Type comparison** - Detects when workout type changes (Run → Bike)
@@ -158,12 +164,14 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 ## Technology Stack
 
 ### Core
+
 - **TypeScript 5.7** - Strict type safety with full type checking
 - **Node.js** - ESM modules
 - **Zod** - Runtime validation schemas
 - **dotenv** - Environment variable management
 
 ### Testing & Quality
+
 - **Vitest** - Fast unit testing with 605 passing tests (17 test files)
 - **ESLint** - Code linting with TypeScript rules
 - **Prettier** - Code formatting
@@ -171,11 +179,13 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 - **63.15% Test Coverage** - Comprehensive coverage of core modules (77.51% function coverage)
 
 ### Integrations
+
 - **Playwright** - Web scraping automation
 - **Intervals.icu API** - Training data with retry logic and caching
 - **TrainingPeaks** - Coach plan import
 
 ### AI System
+
 - **Claude Code** - AI agent orchestration
 - **7 Specialized Agents** - Domain experts for health management
 
