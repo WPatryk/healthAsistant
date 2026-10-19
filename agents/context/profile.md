@@ -1,6 +1,7 @@
 # User Health Profile
 
 ## Personal Information
+
 - **Name**: Patryk
 - **Age**: 34
 - **Gender**: Male
@@ -8,40 +9,48 @@
 - **Current Weight**: 82 kg (181 lbs)
 
 ## Health Status
+
 - **Overall Health**: Excellent
 - **Known Conditions**: History of ACL injuries (left knee) - fully rehabilitated
 - **Allergies**: None reported
 - **Current Medications**: None
 
 ## Fitness Background
+
 - **Experience Level**: Advanced
 - **Years Training**: 14+ years (since first ACL reconstruction in 2010)
-- **Current Fitness Level**: Elite triathlete with 5-8 race starts per season
+- **Current Fitness Level**: Elite triathlete
 - **Daily Activity**: Average 15,000 steps/day (2024 annual average)
 
 ## Dietary Information
+
 - **Dietary Restrictions**: None
 - **Food Allergies**: None reported
 - **Food Preferences**: Not specified
-- **Typical Daily Calories**: ~2,900 kcal/day
-- **Current Nutrition Goal**: Fat loss while maintaining performance
+- **Typical Daily Calories**: ~2,900 kcal/day (refer to `current-phase.md` for periodized targets)
+- **Current Nutrition Goal**: Maintenance during detraining; fat loss / performance fueling during structured phases (refer to `current-phase.md`)
 
 ## Training History
+
 - **Sports Background**: Triathlon (primary sport)
-- **Triathlon Experience**: Advanced - 5-8 race starts per season
+- **Triathlon Experience**: Advanced - historical average 5-8 race starts per season
 - **Strength Training Experience**: Advanced - regular strength training 1-2 sessions/week
 
 ## Goals
-- **Primary Goal**: Fat loss while maintaining triathlon performance
+
+> **Authoritative Phase & Roadmap**: Active training phase, dates, and season endpoints are owned solely by [`agents/context/current-phase.md`](./current-phase.md).
+
+- **Primary Goal**: Full Ironman on 2027-07-11 (see [`agents/context/current-phase.md`](./current-phase.md))
 - **Secondary Goals**:
-  - Maintain 6-7 triathlon training sessions per week
+  - Structured training progression upon 2026-11-09 resumption
   - Continue 1-2 strength training sessions per week
-  - 5-8 race starts during competition season
-- **Target Event/Date**: Season with 5-8 races
-- **Performance Goals**: Optimize body composition for improved power-to-weight ratio
+  - Import and execute coach-scheduled races from TrainingPeaks
+- **Target Event/Date**: Full Ironman on 2027-07-11 (see [`agents/context/current-phase.md`](./current-phase.md))
+- **Performance Goals**: Optimize body composition and endurance capacity for Full Ironman
 
 ## Preferences
-- **Training Time Availability**: 7-9 sessions per week (6-7 triathlon + 1-2 strength)
+
+- **Training Time Availability**: 7-9 sessions per week during structured training (unstructured during detraining)
 - **Preferred Training Times**: Not specified
 - **Equipment Access**:
   - Full triathlon equipment (bikes, pool access, running gear)
@@ -51,6 +60,7 @@
 ## Equipment
 
 ### Running Shoes
+
 - **Training**: Hoka Mach 6
 - **Racing 1**: Nike Vaporfly 3
 - **Racing 2**: Kirun KD900X.2
@@ -58,6 +68,7 @@
 ### Bikes
 
 **Time Trial Bike**: Cervélo P5 Ultegra Di2
+
 - Frame: Cervélo P5 Carbon, Purple Sunset, aerodynamic TT/triathlon specific
 - Fork: Cervélo All-Carbon, tapered P5
 - Groupset: Shimano Ultegra Di2 8150 (12-speed)
@@ -79,6 +90,7 @@
 ## Supplementation
 
 ### Daily Supplements
+
 - **Creatine Monohydrate**: 3-5g daily
 - **Omega-3**: 2g EPA+DHA combined
 - **Vitamin D**: 8,000 IU every 2-3 days
@@ -87,16 +99,18 @@
 - **B-Complex**: Every 2-3 days
 
 ### Around Training
+
 - **Collagen**: Kolagen FLEX D (Flexit) from testosterone.pl
 - **Pre-workout**: OMA (One Man Army Preworkout x FITMAKER) from testosterone.pl
 - **Electrolytes**: Electrolytes from testosterone.pl
 - **Isotonic**: Powerbar ISO Fuel
 
 ### Occasional/Periodized
+
 - **Tart Cherry**: Around intensive efforts/races
 - **Rhodiola Rosea**: Occasional periods
 
 ---
 
-**Last Updated**: 2025-11-17
+**Last Updated**: 2026-10-19
 **Update Frequency**: Review monthly or when major changes occur

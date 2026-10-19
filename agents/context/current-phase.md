@@ -1,133 +1,85 @@
 # Current Training & Health Phase
 
-## Current Period
-
-- **Phase Name**: Off-Season / Starting first training phase after ending the season and off-training break (7 weeks)
-- **Start Date**: 2025-11-17
-- **End Date off pre-season**: 18.04.2026
-- **First race of the next season**: 19.04.2026
-- **Week in Phase**: TBD
-
-## Phase Objectives
-
-1. **Maintain Performance**: Sustain high-level triathlon performance for 5-8 race starts
-2. **Body Composition Optimization**: Reduce body fat while preserving/building lean muscle mass
-3. **Injury Prevention**: Maintain knee health with 7-9 training sessions per week
-4. **Consistency**: Execute 6-7 triathlon sessions + 1-2 strength sessions weekly
-
-## Training Volume
-
-- **Target Hours/Week**: Estimated 8-12 hours (based on 7-9 sessions/week)
-  - Triathlon sessions: 6-7 per week
-  - Strength sessions: 1-2 per week
-- **Intensity Distribution**:
-  - Easy/Low: 60-70% (aerobic base maintenance)
-  - Moderate: 20-25% (tempo, threshold work)
-  - Hard/High: 10-15% (race-specific intensity, intervals)
-
-## Nutrition Focus
-
-- **Daily Calorie Target**: ~2,900 kcal/day
-- **Nutrition Goal**: Fat loss while maintaining performance
-- **Macro Split**: To be optimized by Nutritionist (likely high protein for fat loss, adequate carbs for performance)
-- **Hydration Goal**: To be calculated based on training volume and sweat rate
-- **Supplements**:
-
-### Daily
-
-- Creatine Monohydrate: 3-5g
-- Omega-3: 2g EPA+DHA
-- Vitamin D: 8,000 IU every 2-3 days
-- Chol-IN: 350mg choline + 250mg myo-inositol
-- Magnesium Bisglycinate: 625mg (125mg elemental) before bed
-- B-Complex: Every 2-3 days
-
-### Training-Specific
-
-- Collagen (Kolagen FLEX D)
-- Pre-workout (OMA Preworkout)
-- Electrolytes (testosterone.pl)
-- Isotonic (Powerbar ISO Fuel)
-
-### Periodized
-
-- Tart Cherry (around races/intensive efforts)
-- Rhodiola Rosea (occasional)
-
-## Health Priorities
-
-- **ACL Status**: Fully rehabilitated - NO restrictions
-- **Knee Maintenance**: Continue preventive strength work despite full recovery
-- **Recovery Emphasis**: Critical with 7-9 sessions/week
-  - Adequate sleep (aim for 7-9 hours)
-  - Rest days as needed
-  - Recovery modalities (stretching, foam rolling, massage)
-- **Upcoming Exams**: None scheduled - recommend annual physical and blood work
-
-## Key Metrics to Track
-
-- [x] Training volume (hours and sessions per week)
-- [x] Training intensity distribution
-- [x] Body weight (tracking for fat loss goal)
-- [x] Subjective energy levels
-- [x] Sleep quality and duration
-- [x] Knee status (preventive monitoring - should be 100% healthy)
-- [x] Nutrition adherence (especially with calorie deficit goal)
-- [x] Recovery quality
-- [ ] Daily steps (currently averaging 15k/day)
-- [ ] Body composition (if measuring body fat %)
-- [ ] Race performance metrics
-
-## Upcoming Events/Milestones
-
-- **Season Goal**: 5-8 race starts
-- **Specific Races**: To be added as scheduled
-- **Body Composition Target**: current: 82kg, goal weight: 72kg
-
-## Current Strengths
-
-- ✅ Elite-level fitness and experience
-- ✅ High training volume tolerance (7-9 sessions/week)
-- ✅ Fully rehabilitated from ACL surgery
-- ✅ Comprehensive supplementation protocol
-- ✅ High daily activity (15k steps/day)
-- ✅ Professional-level equipment (Cervélo P5, quality running shoes)
-
-## Current Challenges
-
-- ⚠️ Fat loss while maintaining high training volume (risk of under-fueling)
-- ⚠️ High training load (7-9 sessions/week) requires careful recovery management
-- ⚠️ Balancing calorie deficit with performance demands
-- ⚠️ Preventive care for knee despite full recovery (don't get complacent)
-
-## Adjustments This Week
-
-- Initial week - establishing baseline with all agents
-- Nutritionist to calculate optimal deficit for fat loss without performance compromise
-- Triathlon Coach to understand current training structure
-- Strength Coach to design maintenance program for injury prevention
-
-## Training Session Breakdown (Typical Week)
-
-**Triathlon Sessions** (6-7/week):
-
-- Swimming: 2 sessions
-- Cycling: 2-3 sessions
-- Running: 2-3 sessions
-- Brick: 1 session (later in the off season)
-
-**Strength Training** (1-2/week):
-
-- Injury prevention focus
-- Maintain/build lean muscle mass
-- Knee-specific preventive work
-- 2 session in the offseason (usually in pair with swimming training day)
-- 1 session during the season to keep the strength
-
-**Total**: 7-9 sessions/week (possibly more)
+> **Authoritative Single Source of Truth**: This document is the authoritative record owning the athlete's current training phase, effective timeline, season goals, and health status. All agents and workflows MUST reference this document for active phase determination rather than relying on decentralized or competing assertions.
 
 ---
 
-**Last Updated**: 2025-11-17
-**Review Frequency**: Weekly on Sundays/Mondays
-**Next Major Review**: End of the off-season
+## Active Phase (Confirmed — 2026-10-19)
+
+### Current Period
+
+- **Phase Name**: 6-week post-season detraining (without start date)
+- **Status**: Active Detraining / Transition
+- **Effective Resume Date**: `2026-11-09` (concludes the 6-week detraining period and starts the goal period)
+- **Primary Goal Endpoint**: Full Ironman on `2027-07-11`
+- **Other Races**: Unspecified in TrainingPeaks; to be imported from coach plan as scheduled
+- **Week in Phase**: Concluding detraining through 2026-11-08
+
+### Confirmed Medical & Health Status
+
+- **ACL Status**: \u2705 **FULLY CLEARED \u2014 NO RESTRICTIONS**
+  - Left knee: 2+ years post second reconstruction (2023)
+  - Equal bilateral strength (100%)
+  - No pain, swelling, or instability
+  - No new medical restrictions
+- **Medical Priorities**:
+  - Preventive care: Continue baseline mobility and knee maintenance exercises
+  - General wellness: Restorative sleep (7\u20139 hours/night) and mental recharge prior to formal training resumption
+
+### Active Phase Objectives (Detraining Period)
+
+1. **Systemic Recovery**: Complete physical and psychological decompression following the competitive season.
+2. **Unstructured Activity**: Low-intensity, voluntary movement without rigid volume or power targets.
+3. **Knee & Joint Preservation**: Maintain baseline functional mobility and bilateral balance without high impact stress.
+4. **Transition Preparation**: Prepare body and logistical routines for structured training resumption on `2026-11-09`.
+
+### Volume & Intensity Priorities (Current Detraining)
+
+- **Triathlon Volume**: Unstructured / optional low-intensity movement (Zone 1\u20132). No mandatory session counts.
+- **Strength Volume**: 1\u20132 optional mobility/core sessions per week; functional maintenance.
+- **Resumption Outlook (`2026-11-09` onward)**: Transition into structured base period building toward the Full Ironman on `2027-07-11`. Volume and workouts will be anchored strictly by the real human coach's plan imported via TrainingPeaks (`trainer-plan-*.json`).
+
+### Nutrition Focus (Detraining Period)
+
+- **Daily Target**: Baseline maintenance energy (~2,400\u20132,600 kcal/day adjusted for unstructured activity).
+- **Goal**: Health maintenance and restorative nutrition; avoid aggressive deficits or excessive surpluses during low activity.
+- **Hydration & Micronutrients**: Maintain daily hydration and baseline supplementation protocol.
+
+---
+
+## Historical Training Phases (Dated Context)
+
+### Historical Phase: Off-Season Baseline (2025-11-17 to 2026-04-18)
+
+_Recorded 2025-11-17; superseded by current 2026 post-season detraining and 2027 Ironman roadmap._
+
+- **Phase Name**: Off-Season / Starting first training phase after ending the season and off-training break (7 weeks)
+- **Start Date**: 2025-11-17
+- **End Date off pre-season**: 2026-04-18
+- **First race of the next season**: 2026-04-19
+- **Season Goal**: 5-8 race starts
+
+#### Historical Phase Objectives
+
+1. **Maintain Performance**: Sustain high-level triathlon performance for 5-8 race starts
+2. **Body Composition Optimization**: Reduce body fat while preserving/building lean muscle mass (current: 82kg, goal: 72kg)
+3. **Injury Prevention**: Maintain knee health with 7-9 training sessions per week
+4. **Consistency**: Execute 6-7 triathlon sessions + 1-2 strength sessions weekly
+
+#### Historical Training Volume & Breakdown
+
+- **Target Hours/Week**: Estimated 8-12 hours (based on 7-9 sessions/week)
+  - Triathlon sessions: 6-7 per week (Swim 2, Bike 2-3, Run 2-3, Brick 1)
+  - Strength sessions: 1-2 per week (2 in off-season, 1 in season)
+- **Intensity Distribution**: Easy/Low 60-70%, Moderate 20-25%, Hard/High 10-15%
+
+#### Historical Nutrition Focus
+
+- **Daily Calorie Target**: ~2,900 kcal/day (fat loss deficit target)
+- **Supplements**: Daily (Creatine 3-5g, Omega-3 2g, Vit D 8,000 IU / 2-3 days, Chol-IN, Mg Bisglycinate 625mg, B-Complex); Training-specific (Collagen, OMA Preworkout, Electrolytes, Powerbar ISO Fuel); Periodized (Tart Cherry, Rhodiola Rosea).
+
+---
+
+**Authoritative Status**: Active single source of truth for training phase and goals.
+**Last Updated**: 2026-10-19
+**Next Major Milestone**: Formal training resumption on 2026-11-09 toward Full Ironman on 2027-07-11.

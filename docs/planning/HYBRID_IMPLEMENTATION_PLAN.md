@@ -6,6 +6,16 @@
 
 ---
 
+## Training phase confirmation and role alignment — 2026-10-19
+
+Local ticket 21 / Group 18 is implemented and locally verified on `t3/88e377da`, based on integrated `26ca744` (PR #41 / Group 17).
+In `agents/context/current-phase.md` (Ticket 21), the confirmed athlete training phase is established as the authoritative single source of truth: 6-week post-season detraining without start date, effective resume date `2026-11-09` (concluding detraining and commencing the goal period), goal endpoint Full Ironman on `2027-07-11`, with other races in TrainingPeaks unspecified (imported from coach plan as scheduled), and ACL status fully cleared with no restrictions (left knee 2+ years post second reconstruction). Historical 2025/2026 baseline records are preserved under a dated section.
+In `agents/context/shared-context.md`, competing present-tense "Phase: In-Season / Competition Phase" declarations (lines 9–15) were eliminated in favor of an explicit pointer designating `current-phase.md` as the sole authority for active phase, dates, and season priorities, with an inter-agent decision note logged for 2026-10-19.
+In `agents/context/profile.md`, goals and target event references were aligned to cite `current-phase.md` as authoritative.
+Planning agent roles and workflows (`agents/roles/nutritionist.md`, `agents/roles/training-analyst.md`, `agents/roles/triathlon-coach.md`, `agents/roles/strength-coach.md`, and `agents/workflows/plan-week.md`) were audited and updated to consistently cite `current-phase.md` as the authoritative single source of truth for phase, timeline, and volume priorities without competing phase assumptions.
+
+Real-run child subprocess verification (`verify-phase-consistency.ts`) executed 17 positive consistency checks passing cleanly (exit code 0), and an automated failure-injection negative test proved that competing active phase assertions in `shared-context.md` are immediately rejected with exit code 1. Exactly 0 edits were made to `src/` or `package.json`. Full source and test type checking (`npm run type-check`) and focused Prettier formatting pass with 0 issues. Fresh independent review, normal-hook full-suite verification, commit, publication, and merge remain with the coordinator. Phase F is pending; no product milestone is marked complete.
+
 ## Documentation and planning guidance alignment — 2026-10-19
 
 Local tickets 23, 24, and 25 / Group 17 are implemented and locally verified on `t3/0d91cf1b`, based on integrated `661705d` (PR #40 / Group 16).
