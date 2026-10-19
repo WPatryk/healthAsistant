@@ -1,24 +1,28 @@
 {
   "implement": [
-    "agy:claude-sonnet-5-5-medium",
-    "codex:gpt-6.1-sol:medium",
     "claude-personal:sonnet",
+    "codex:gpt-6.1-sol:medium",
+    "agy:claude-sonnet-5-5-medium",
     "agy:gemini-3.8-flash-high"
   ],
   "architect": [
-    "agy:gemini-4-argon-high!reserve",
+    "codex:gpt-6.1-sol:high",
+    "claude-personal:opus",
     "agy:claude-opus-5-5-high",
-    "codex:gpt-6.1-sol:high"
+    "agy:gemini-4-argon-high!reserve",
+    "agy:gemini-3.8-flash-high"
   ],
   "plan": [
-    "agy:claude-opus-5-5-medium",
+    "claude-personal:opus",
     "codex:gpt-6.1-sol:medium",
+    "agy:claude-opus-5-5-medium",
     "agy:gemini-3.8-flash-high"
   ],
   "refactor": [
-    "agy:claude-sonnet-5-5-high",
+    "claude-personal:sonnet",
     "codex:gpt-6.1-sol:high",
-    "claude-personal:sonnet"
+    "agy:claude-sonnet-5-5-high",
+    "agy:gemini-3.8-flash-high"
   ],
   "review": [
     "codex:gpt-6.1-sol:medium",
@@ -26,14 +30,16 @@
     "agy:gemini-3.8-flash-high"
   ],
   "review-of-gpt": [
-    "agy:claude-opus-5-5-medium",
     "claude-personal:opus",
+    "agy:claude-opus-5-5-medium",
     "agy:gemini-3.8-flash-high"
   ],
   "debug": [
     "codex:gpt-6.1-sol:high",
+    "claude-personal:opus",
     "agy:claude-opus-5-5-high",
-    "agy:gemini-4-argon-high!reserve"
+    "agy:gemini-4-argon-high!reserve",
+    "agy:gemini-3.8-flash-high"
   ],
   "fast": [
     "agy:gemini-3.8-flash-medium",
