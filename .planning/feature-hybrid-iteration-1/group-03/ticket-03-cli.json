@@ -1,0 +1,194 @@
+{
+  "phase": "ticket-03",
+  "root": "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing",
+  "temporaryRoot": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+  "revision": "d375d443af1aeb3466430880aec57f1fb04b4810",
+  "implementation": {
+    "src/scrapers/pages/CalendarPage.ts": "048e239fb2d9947a21d3c40289324e72bf8f6f475bf4b368b3a0ee536f36a85b",
+    "src/scrapers/trainingpeaks-scraper.ts": "31a04af5831bfd967021a564db24488a90575646a19c5e8314a666471c4aa7a9",
+    "src/utils/date-helpers.ts": "8fd254cb0e7c1435b1529d2de737bc09be6b4b4edadbe2f82fbb57dd4f695c6f",
+    "src/intervals/sync/import-and-sync.ts": "3317466e5ac1a42d160c53b3da5eab0c180f9ef7a9beff5a3360ba97e17985c0"
+  },
+  "cases": [
+    {
+      "name": "valid",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts",
+        "2026-10-19"
+      ],
+      "fixtureSha256": "9927720b7b099bdd1870cff8476efa7291e9386380709c913c058917373b7c5a",
+      "expected": "exit 0; exactly one Bike workout; 90 minutes after ticket 16",
+      "status": 0,
+      "stdout": "Scraping TrainingPeaks for week containing: 2026-10-19\nHeadless mode: true\nUsing Page Object Model for maintainable scraping\n15:24:23 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mStarting TrainingPeaks scrape\u001b[39m {\"weekStart\":\"2026-10-19\",\"weekEnd\":\"2026-10-25\"}\r\n\nScraping training week: 2026-10-19 to 2026-10-25\n(Week containing the date: 2026-10-19)\n\nLaunching browser...\nNavigating to http://127.0.0.1:61457...\nAlready logged in\nNavigating to calendar...\nWaiting for calendar to appear...\nCalendar loaded successfully\n✓ Calendar loaded\nNavigating to week containing 2026-10-19...\n✓ Week loaded successfully (2026-10-19 is visible)\n\nFinding workouts for week starting 2026-10-19...\n  Checking Monday (2026-10-19)...\n    Found: Bike - Long Bike\n  Checking Tuesday (2026-10-20)...\n  Checking Wednesday (2026-10-21)...\n  Checking Thursday (2026-10-22)...\n  Checking Friday (2026-10-23)...\n  Checking Saturday (2026-10-24)...\n  Checking Sunday (2026-10-25)...\nScreenshot saved to: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\screenshots\\trainingpeaks-2026-10-19.png\n\n============================================================\nNOTE: Scraping complete with current selectors\n============================================================\n\nIf workouts are missing or incomplete:\n1. Review screenshot: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\screenshots\\trainingpeaks-2026-10-19.png\n2. Run: npm run inspect\n3. Update selectors in scripts/scrapers/pages/CalendarPage.ts\n============================================================\n\n15:24:28 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mWorkout data saved\u001b[39m {\"filename\":\"C:\\\\Users\\\\wiecz\\\\AppData\\\\Local\\\\Temp\\\\coach-group-03-krroN4\\\\data\\\\training\\\\plans\\\\trainer-plan-2026-10-19.json\",\"workoutCount\":1}\r\n\nWorkout data saved to: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\training\\plans\\trainer-plan-2026-10-19.json\n\n✓ Done!\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "after": "{\n  \"source\": \"Real Coach via TrainingPeaks\",\n  \"week_start_date\": \"2026-10-19\",\n  \"week_end_date\": \"2026-10-25\",\n  \"workouts\": [\n    {\n      \"day\": \"Monday\",\n      \"date\": \"2026-10-19\",\n      \"description\": \"Long Bike\\nKeep it easy\",\n      \"duration_minutes\": 30,\n      \"discipline\": \"Bike\",\n      \"trainer_notes\": \"Steady cadence\"\n    }\n  ],\n  \"note\": \"Scraped using Page Object Model - update selectors in CalendarPage.ts if needed\"\n}",
+      "beforeSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "afterSha256": "116168e59e00ab1e4a9ee212a3f155d281177c1fb20255f853b36ced6487ee03",
+      "isPreserved": false
+    },
+    {
+      "name": "rest",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts",
+        "2026-10-19"
+      ],
+      "fixtureSha256": "c36444cd01fc24e17da7925b555da0501cf833fa20cdd11eb67d503b09ee4ec0",
+      "expected": "exit 0; zero workouts",
+      "status": 0,
+      "stdout": "Scraping TrainingPeaks for week containing: 2026-10-19\nHeadless mode: true\nUsing Page Object Model for maintainable scraping\n15:24:29 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mStarting TrainingPeaks scrape\u001b[39m {\"weekStart\":\"2026-10-19\",\"weekEnd\":\"2026-10-25\"}\r\n\nScraping training week: 2026-10-19 to 2026-10-25\n(Week containing the date: 2026-10-19)\n\nLaunching browser...\nNavigating to http://127.0.0.1:61457...\nAlready logged in\nNavigating to calendar...\nWaiting for calendar to appear...\nCalendar loaded successfully\n✓ Calendar loaded\nNavigating to week containing 2026-10-19...\n✓ Week loaded successfully (2026-10-19 is visible)\n\nFinding workouts for week starting 2026-10-19...\n  Checking Monday (2026-10-19)...\n  Checking Tuesday (2026-10-20)...\n  Checking Wednesday (2026-10-21)...\n  Checking Thursday (2026-10-22)...\n  Checking Friday (2026-10-23)...\n  Checking Saturday (2026-10-24)...\n  Checking Sunday (2026-10-25)...\nScreenshot saved to: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\screenshots\\trainingpeaks-2026-10-19.png\n\n============================================================\nNOTE: Scraping complete with current selectors\n============================================================\n\nIf workouts are missing or incomplete:\n1. Review screenshot: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\screenshots\\trainingpeaks-2026-10-19.png\n2. Run: npm run inspect\n3. Update selectors in scripts/scrapers/pages/CalendarPage.ts\n============================================================\n\n15:24:34 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mWorkout data saved\u001b[39m {\"filename\":\"C:\\\\Users\\\\wiecz\\\\AppData\\\\Local\\\\Temp\\\\coach-group-03-krroN4\\\\data\\\\training\\\\plans\\\\trainer-plan-2026-10-19.json\",\"workoutCount\":0}\r\n\nWorkout data saved to: C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\data\\training\\plans\\trainer-plan-2026-10-19.json\n\n✓ Done!\n",
+      "stderr": "",
+      "before": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "after": "{\n  \"source\": \"Real Coach via TrainingPeaks\",\n  \"week_start_date\": \"2026-10-19\",\n  \"week_end_date\": \"2026-10-25\",\n  \"workouts\": [],\n  \"note\": \"Scraped using Page Object Model - update selectors in CalendarPage.ts if needed\"\n}",
+      "beforeSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "afterSha256": "37f808828e776785677ab11bdf3727b4481b0fcd7db1b8887a5251f2ef27a296",
+      "isPreserved": false
+    },
+    {
+      "name": "missing",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\intervals\\sync\\import-and-sync.ts",
+        "--date",
+        "2026-10-19"
+      ],
+      "fixtureSha256": "adcf24a1793909a94adb7c51616b9727366d8cc2b384f75f94d40eacb5636b2f",
+      "expected": "exit 1; old bytes preserved; sync step never starts",
+      "status": 1,
+      "stdout": "15:24:35  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32mTrainingPeaks Import & Sync to intervals.icu\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-10-19\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32mDry Run: No\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\n\u001b[32m\u001b[39m\r\n15:24:35  \u001b[32minfo\u001b[39m: \u001b[32mStep 1: Scraping TrainingPeaks...\u001b[39m\n\u001b[32m\u001b[39m\r\n\n> health-assistant@1.0.0 scrape\n> tsx src/scrapers/trainingpeaks-scraper.ts 2026-10-19\n\nScraping TrainingPeaks for week containing: 2026-10-19\nHeadless mode: true\nUsing Page Object Model for maintainable scraping\n15:24:36 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mStarting TrainingPeaks scrape\u001b[39m {\"weekStart\":\"2026-10-19\",\"weekEnd\":\"2026-10-25\"}\r\n\nScraping training week: 2026-10-19 to 2026-10-25\n(Week containing the date: 2026-10-19)\n\nLaunching browser...\nNavigating to http://127.0.0.1:61457...\nAlready logged in\nNavigating to calendar...\nWaiting for calendar to appear...\nCalendar loaded successfully\n✓ Calendar loaded\nNavigating to week containing 2026-10-19...\n✓ Week loaded successfully (2026-10-19 is visible)\n\nFinding workouts for week starting 2026-10-19...\n  Checking Monday (2026-10-19)...\n    Found: Bike - Long Bike\n  Checking Tuesday (2026-10-20)...\n  Checking Wednesday (2026-10-21)...\n15:24:41 [trainingpeaks-scraper] \u001b[31merror\u001b[39m: \u001b[31mScraping failed\u001b[39m {\"error\":\"Calendar day 2026-10-21 not found or not visible\"}\r\n\n✗ Scraping failed\n15:24:42  \u001b[31merror\u001b[39m: \u001b[31m\u001b[39m\n\u001b[31mWorkflow failed: Scraper exited with code 1\u001b[39m\r\n",
+      "stderr": "(node:59044) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nERROR during scraping: Error: Calendar day 2026-10-21 not found or not visible\n    at CalendarPage.getWorkoutsForDay (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\pages\\CalendarPage.ts:111:13)\n    at async scrapeTrainingPeaks (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:215:27)\n    at async main (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:316:18)\n",
+      "before": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "after": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "beforeSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "afterSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "isPreserved": true
+    },
+    {
+      "name": "unreadable",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\intervals\\sync\\import-and-sync.ts",
+        "--date",
+        "2026-10-19"
+      ],
+      "fixtureSha256": "cb9c148e9cff9e6f77bd2e61c902accc18b8263dbe7323fba91840fa35481548",
+      "expected": "exit 1; old bytes preserved; sync step never starts",
+      "status": 1,
+      "stdout": "15:24:42  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32mTrainingPeaks Import & Sync to intervals.icu\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-10-19\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32mDry Run: No\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\n\u001b[32m\u001b[39m\r\n15:24:42  \u001b[32minfo\u001b[39m: \u001b[32mStep 1: Scraping TrainingPeaks...\u001b[39m\n\u001b[32m\u001b[39m\r\n\n> health-assistant@1.0.0 scrape\n> tsx src/scrapers/trainingpeaks-scraper.ts 2026-10-19\n\nScraping TrainingPeaks for week containing: 2026-10-19\nHeadless mode: true\nUsing Page Object Model for maintainable scraping\n15:24:43 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mStarting TrainingPeaks scrape\u001b[39m {\"weekStart\":\"2026-10-19\",\"weekEnd\":\"2026-10-25\"}\r\n\nScraping training week: 2026-10-19 to 2026-10-25\n(Week containing the date: 2026-10-19)\n\nLaunching browser...\nNavigating to http://127.0.0.1:61457...\nAlready logged in\nNavigating to calendar...\nWaiting for calendar to appear...\nCalendar loaded successfully\n✓ Calendar loaded\nNavigating to week containing 2026-10-19...\n✓ Week loaded successfully (2026-10-19 is visible)\n\nFinding workouts for week starting 2026-10-19...\n  Checking Monday (2026-10-19)...\n    Found: Bike - Long Bike\n  Checking Tuesday (2026-10-20)...\n  Checking Wednesday (2026-10-21)...\n15:24:53 [trainingpeaks-scraper] \u001b[31merror\u001b[39m: \u001b[31mScraping failed\u001b[39m {\"error\":\"Calendar day 2026-10-21 activities container not loaded\"}\r\n\n✗ Scraping failed\n15:24:54  \u001b[31merror\u001b[39m: \u001b[31m\u001b[39m\n\u001b[31mWorkflow failed: Scraper exited with code 1\u001b[39m\r\n",
+      "stderr": "(node:47196) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nERROR during scraping: Error: Calendar day 2026-10-21 activities container not loaded\n    at CalendarPage.getWorkoutsForDay (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\pages\\CalendarPage.ts:120:13)\n    at async scrapeTrainingPeaks (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:215:27)\n    at async main (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:316:18)\n",
+      "before": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "after": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "beforeSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "afterSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "isPreserved": true
+    },
+    {
+      "name": "wrong-week",
+      "cwd": "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4",
+      "executable": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\wiecz\\.t3\\worktrees\\healthAsistant\\fix-group-03-coach-workout-parsing\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\intervals\\sync\\import-and-sync.ts",
+        "--date",
+        "2026-10-19"
+      ],
+      "fixtureSha256": "a980d7f1b038c20917f9f0f2a148a87ff4e41df7bc726c8e3e2ae655ff26f502",
+      "expected": "exit 1; old bytes preserved; sync step never starts",
+      "status": 1,
+      "stdout": "15:24:54  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32mTrainingPeaks Import & Sync to intervals.icu\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32mWeek: 2026-10-19\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32mDry Run: No\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32m════════════════════════════════════════════════════════════\u001b[39m\n\u001b[32m\u001b[39m\r\n15:24:54  \u001b[32minfo\u001b[39m: \u001b[32mStep 1: Scraping TrainingPeaks...\u001b[39m\n\u001b[32m\u001b[39m\r\n\n> health-assistant@1.0.0 scrape\n> tsx src/scrapers/trainingpeaks-scraper.ts 2026-10-19\n\nScraping TrainingPeaks for week containing: 2026-10-19\nHeadless mode: true\nUsing Page Object Model for maintainable scraping\n15:24:55 [trainingpeaks-scraper] \u001b[32minfo\u001b[39m: \u001b[32mStarting TrainingPeaks scrape\u001b[39m {\"weekStart\":\"2026-10-19\",\"weekEnd\":\"2026-10-25\"}\r\n\nScraping training week: 2026-10-19 to 2026-10-25\n(Week containing the date: 2026-10-19)\n\nLaunching browser...\nNavigating to http://127.0.0.1:61457...\nAlready logged in\nNavigating to calendar...\nWaiting for calendar to appear...\nCalendar loaded successfully\n✓ Calendar loaded\nNavigating to week containing 2026-10-19...\n15:25:05 [trainingpeaks-scraper] \u001b[31merror\u001b[39m: \u001b[31mScraping failed\u001b[39m {\"error\":\"Could not verify calendar week containing 2026-10-19\"}\r\n\n✗ Scraping failed\n15:25:05  \u001b[31merror\u001b[39m: \u001b[31m\u001b[39m\n\u001b[31mWorkflow failed: Scraper exited with code 1\u001b[39m\r\n",
+      "stderr": "(node:21228) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nERROR during scraping: Error: Could not verify calendar week containing 2026-10-19\n    at CalendarPage.navigateToWeek (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\pages\\CalendarPage.ts:76:13)\n    at async scrapeTrainingPeaks (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:200:5)\n    at async main (C:\\Users\\wiecz\\AppData\\Local\\Temp\\coach-group-03-krroN4\\src\\scrapers\\trainingpeaks-scraper.ts:316:18)\n",
+      "before": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "after": "{\"source\":\"previous synthetic plan\",\"workouts\":[{\"date\":\"2026-10-19\",\"description\":\"Keep me\"}]}\n",
+      "beforeSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "afterSha256": "5c4bc5b53e5c002921bd9af6be53a2e2cb90cc60cf435b53a538289ef9417fb5",
+      "isPreserved": true
+    }
+  ],
+  "requests": [
+    {
+      "scenario": "valid",
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "scenario": "valid",
+      "method": "GET",
+      "url": "/calendar"
+    },
+    {
+      "scenario": "valid",
+      "method": "GET",
+      "url": "/calendar?startDate=2026-10-19"
+    },
+    {
+      "scenario": "rest",
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "scenario": "rest",
+      "method": "GET",
+      "url": "/calendar"
+    },
+    {
+      "scenario": "rest",
+      "method": "GET",
+      "url": "/calendar?startDate=2026-10-19"
+    },
+    {
+      "scenario": "missing",
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "scenario": "missing",
+      "method": "GET",
+      "url": "/calendar"
+    },
+    {
+      "scenario": "missing",
+      "method": "GET",
+      "url": "/calendar?startDate=2026-10-19"
+    },
+    {
+      "scenario": "unreadable",
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "scenario": "unreadable",
+      "method": "GET",
+      "url": "/calendar"
+    },
+    {
+      "scenario": "unreadable",
+      "method": "GET",
+      "url": "/calendar?startDate=2026-10-19"
+    },
+    {
+      "scenario": "wrong-week",
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "scenario": "wrong-week",
+      "method": "GET",
+      "url": "/calendar"
+    },
+    {
+      "scenario": "wrong-week",
+      "method": "GET",
+      "url": "/calendar?startDate=2026-10-19"
+    }
+  ]
+}

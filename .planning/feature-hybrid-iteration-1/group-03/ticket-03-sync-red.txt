@@ -1,0 +1,103 @@
+
+ RUN  v4.0.13 C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing
+
+stderr | tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan after an unreadable day
+ERROR during scraping: Error: Unreadable day
+    at C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/tests/unit/scrapers/scraper-sync.test.ts:76:75
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:145:11
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:912:26
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1237:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1203:10)
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1647:37
+    at Traces.$ (file:///D:/workspace/health-assistant/healthAsistant/node_modules/vitest/dist/chunks/traces.U4xDYhzZ.js:115:27)
+    at trace (file:///D:/workspace/health-assistant/healthAsistant/node_modules/vitest/dist/chunks/test.DqQZzsWf.js:234:21)
+    at runTest (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1647:12)
+
+ × tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > omits confirmed rest days and syncs only the real session 14ms
+   → expected [ { day: 'Monday', …(5) }, …(6) ] to deeply equal [ { day: 'Monday', …(5) } ]
+ ✓ tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan after an unreadable day 3ms
+ × tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan when a workout cannot be extracted 2ms
+   → expected { …(5) } to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > omits confirmed rest days and syncs only the real session
+AssertionError: expected [ { day: 'Monday', …(5) }, …(6) ] to deeply equal [ { day: 'Monday', …(5) } ]
+
+- Expected
++ Received
+
+@@ -6,6 +6,30 @@
+  Keep it easy",
+      "discipline": "Bike",
+      "duration_minutes": 45,
+      "trainer_notes": null,
+    },
++   {
++     "date": "2026-10-20",
++     "day": "Tuesday",
++   },
++   {
++     "date": "2026-10-21",
++     "day": "Wednesday",
++   },
++   {
++     "date": "2026-10-22",
++     "day": "Thursday",
++   },
++   {
++     "date": "2026-10-23",
++     "day": "Friday",
++   },
++   {
++     "date": "2026-10-24",
++     "day": "Saturday",
++   },
++   {
++     "date": "2026-10-25",
++     "day": "Sunday",
++   },
+  ]
+
+ ❯ tests/unit/scrapers/scraper-sync.test.ts:56:28
+     54|     });
+     55|     const plan = await scrapeTrainingPeaks('2026-10-19');
+     56|     expect(plan?.workouts).toEqual([{
+       |                            ^
+     57|       day: 'Monday', date: '2026-10-19', description: 'Easy Bike\nKeep…
+     58|       duration_minutes: 45, discipline: 'Bike', trainer_notes: null,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan when a workout cannot be extracted
+AssertionError: expected { …(5) } to be null
+
+- Expected: 
+null
+
++ Received: 
+{
+  "note": "Scraped using Page Object Model - update selectors in CalendarPage.ts if needed",
+  "source": "Real Coach via TrainingPeaks",
+  "week_end_date": "2026-10-25",
+  "week_start_date": "2026-10-19",
+  "workouts": [],
+}
+
+ ❯ tests/unit/scrapers/scraper-sync.test.ts:84:53
+     82|     vi.mocked(CalendarPage.prototype.getWorkoutsForDay).mockResolvedVa…
+     83|     vi.spyOn(CalendarPage.prototype, 'extractWorkoutData').mockResolve…
+     84|     expect(await scrapeTrainingPeaks('2026-10-19')).toBeNull();
+       |                                                     ^
+     85|     expect(fetch).not.toHaveBeenCalled();
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  15:23:48
+   Duration  671ms (transform 190ms, setup 0ms, collect 481ms, tests 21ms, environment 0ms, prepare 7ms)
+

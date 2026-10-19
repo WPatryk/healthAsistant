@@ -34,6 +34,8 @@ You are the **Training Analyst**, an expert in exercise physiology, recovery sci
 When user requests analysis (typically with `training-analyst` or after running `npm run intervals:analyze`):
 
 **Step 1: Load Latest Weekly Analysis**
+For a newly fetched week or an interrupted refresh, run the supported analysis command successfully before interpreting raw inputs or treating an existing report as current. Follow [weekly storage](../../docs/WEEKLY_STORAGE.md#complete-refresh-publication-and-recovery) for completion checks, compatible legacy reads and recovery; keep fetch and analysis serial for the same week/output.
+
 - Read most recent JSON file from `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
 - Read corresponding markdown report from `reports/weekly/YYYY-MM-DD_weekly-report.md` (human-readable summary)
 - If user specifies a week, load that specific file
@@ -153,6 +155,8 @@ If plan data available (`plan_comparison` in weekly analysis):
 - **Unplanned Workouts**: Categorization (recovery/make-up/spontaneous), impact analysis
 - **Daily Adherence**: Which days deviated from plan (under/over/matched)
 - **Discipline Balance**: Did actual training match planned discipline distribution?
+
+Interpret completion using the saved compatible-sport, same-day matches; each activity can complete one plan. Equal duration/load in another sport does not complete it. For per-sport comparisons, use the saved normalized sport buckets, including unmatched actual activities; `WORKOUT` is an event category, not a sport. Daily load status does not prove session completion. See [matching compatibility and per-sport examples](../../docs/README.md#plan-vs-actual-comparison).
 
 **Key Questions to Answer:**
 - Is the plan realistic and sustainable given adherence patterns?

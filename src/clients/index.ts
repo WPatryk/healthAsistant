@@ -3,7 +3,7 @@
  */
 
 export { IntervalsApiClient, createClientFromConfig } from './intervals-client.js';
-export { IntervalsApiError } from './api-error.js';
+export { IntervalsApiError, ValidationError } from './api-error.js';
 export type {
   IntervalsConfig,
   WellnessData,

@@ -3,8 +3,8 @@
  *
  * Tests wellness data analysis including trend detection and summary calculations.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { analyzeWellness, loadWellnessData } from '../../../src/intervals/analyze-wellness.js';
+import { describe, it, expect } from 'vitest';
+import { analyzeWellness } from '../../../src/intervals/analyze-wellness.js';
 import type { WellnessData } from '../../../src/types/intervals-types.js';
 
 /**
@@ -555,60 +555,6 @@ describe('analyze-wellness', () => {
         // Change: 70.789 - 70.123 = 0.666, rounded to 0.67
         expect(result.weight_change).toBe(0.67);
       });
-    });
-  });
-
-  describe('loadWellnessData', () => {
-    beforeEach(() => {
-      vi.resetModules();
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it('should load wellness data from file', async () => {
-      const mockData = {
-        wellness: [
-          { id: '2025-01-06', hrvRMSSD: 50 },
-          { id: '2025-01-07', hrvRMSSD: 52 },
-        ],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadWellnessData('/path/to/file.json');
-
-      expect(result).toHaveLength(2);
-      expect(result[0].id).toBe('2025-01-06');
-    });
-
-    it('should return empty array when wellness property is missing', async () => {
-      const mockData = {};
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadWellnessData('/path/to/file.json');
-
-      expect(result).toEqual([]);
-    });
-
-    it('should handle empty wellness array', async () => {
-      const mockData = {
-        wellness: [],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadWellnessData('/path/to/file.json');
-
-      expect(result).toEqual([]);
     });
   });
 });

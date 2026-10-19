@@ -153,6 +153,7 @@ export class WorkoutMatcher {
     const typeMatch = this.checkTypeMatch(planned, actual);
     score += typeMatch.score;
     if (typeMatch.deviation) deviations.push(typeMatch.deviation);
+    if (typeMatch.score === 0) return { score, deviations };
 
     // Check duration match (30 points)
     // Note: planned events from TrainingPeaks use moving_time, not duration

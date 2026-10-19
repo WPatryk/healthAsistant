@@ -1,0 +1,22 @@
+[
+  {
+    "file": "src/scrapers/pages/CalendarPage.ts",
+    "expected": "41199130a8095a1237793f657bc19586984fac49b05e5e20f119df69312b07b4",
+    "actual": "41199130a8095a1237793f657bc19586984fac49b05e5e20f119df69312b07b4"
+  },
+  {
+    "file": "src/scrapers/trainingpeaks-scraper.ts",
+    "expected": "e90a2676d94c750e08e3a1352eb63d6a54079b6e7fe3148aa5d5388624e631be",
+    "actual": "e90a2676d94c750e08e3a1352eb63d6a54079b6e7fe3148aa5d5388624e631be"
+  },
+  {
+    "file": "src/utils/date-helpers.ts",
+    "expected": "bf3c1c336f2ad2dae117cdbaef7e339a81b42dbd1310cc1d65245df3f64bf0dd",
+    "actual": "bf3c1c336f2ad2dae117cdbaef7e339a81b42dbd1310cc1d65245df3f64bf0dd"
+  },
+  {
+    "file": "src/intervals/sync/import-and-sync.ts",
+    "expected": "3317466e5ac1a42d160c53b3da5eab0c180f9ef7a9beff5a3360ba97e17985c0",
+    "actual": "3317466e5ac1a42d160c53b3da5eab0c180f9ef7a9beff5a3360ba97e17985c0"
+  }
+]

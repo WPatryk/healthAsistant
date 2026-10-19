@@ -9,6 +9,38 @@
 ## Multi-model orchestration tooling — 2026-10-19
 
 Added unified project-level multi-model dispatching and orchestration tooling (`scripts/ai/dispatch.ps1`, `scripts/ai/routes.json`, `scripts/ai/result.schema.json`, `scripts/ai/test-dispatch.ps1`) and the [.agents/skills/model-router/SKILL.md](../../.agents/skills/model-router/SKILL.md) skill. It enables automated delegation across Antigravity (Claude Sonnet/Opus/Flash/GPT-OSS), Claude Personal, and OpenAI Codex (`gpt-6.1-sol`). Supports dynamic quota arbitrage, automatic cooldown ledger (`.planning/quota-ledger.json`), cross-family independent code reviews, and explicit `-DualAudit` parallel execution. Verified via automated test suite and live multi-model execution.
+
+## Plan-versus-actual sports maintenance — 2026-10-19
+
+Local tickets 12 and 13 / Group12 are implemented locally on `t3/match-sessions-sport-load`, based on integrated `d95bd7c4abe1390a4166ec7a315ce5da8c691fba` (including merged Group11 [PR #32](https://github.com/WPatryk/healthAsistant/pull/32), head `d151538fc533296e46cc083264b698ba2da21341`). Incompatible sports now stop before duration/load scoring; existing aliases, Ride→VirtualRide and Run→VirtualRun compatibility, same-day selection and one-use matching remain. Planned sport type now uses the load comparator's existing normalization alongside actual type, with category fallback for older plans. The pinned two-sport fixture produces Ride 100/90 and Swim 60/100 planned/actual load, retaining totals 160/190. See [current matching and load guidance](../README.md#plan-vs-actual-comparison) and [Group12 evidence](../../.planning/feature-hybrid-iteration-1/group-12/SUMMARY.md).
+
+Separate red/green regressions, focused tests, source/scoped types and actual analysis CLI runs with legacy and published weekly inputs pass. A missing required input preserves saved data/reports; historical fitness and current-week totals match the captured baseline. The broad test-inclusive fixture type gate remains Group15 work. Fresh independent review, normal-hook full suite, commit, publication and merge remain with the coordinator; these tickets are not yet independently cleared or delivered. Earlier dated maintenance records remain historical. No new product milestone or personal facts are introduced.
+
+## Complete weekly publication maintenance — 2026-10-19
+
+Local ticket 10 / Group11 is implemented locally on `t3/publish-complete-weekly-refreshes`, based on integrated `d258e82c211b269c3fdf3ba0c34da2a94a925af2`. Dependency Group10 / ticket09 is independently CLEAR and merged in [PR #31](https://github.com/WPatryk/healthAsistant/pull/31); its reviewed head `b159516a5fad03cae142dfcf7c35f2f07b62095f` is an ancestor of this base. The earlier Group10 blocked/pending notes below remain dated history. Fetch now stages all three raw outputs, invalidates completion before replacing them, and publishes matching hashes last. Fetch reuse and current/history analysis share the completion check; unmarked legacy weeks remain readable without migration, with optional plan/history behavior retained. See [current storage/recovery guidance](../WEEKLY_STORAGE.md) and [Group11 evidence](../../.planning/feature-hybrid-iteration-1/group-11/SUMMARY.md). Focused source/scoped types, lint/format, disk tests and actual fetch/analysis CLI interruption/recovery runs pass; broad fixture type failures remain Group15. Fresh independent review, normal-hook full suite, commit, publication and merge remain with the coordinator. No new product milestone is claimed; cross-process concurrency and power-loss durability are not demonstrated.
+
+## Shared weekly storage maintenance — 2026-10-18
+
+Local ticket 09 / Group10 is implemented and locally verified on `t3/weekly-storage-contract`, based on integrated `c66b71d91c9b5ae9c26ea6514b91c580e87a0636` (including merged Group09 PR #30). All fetch paths and raw analysis readers now use one weekly storage module, preserving filenames, envelopes, commands, history calculations and backfill summaries. Missing/corrupt required inputs reject explicitly; absent optional plan data still skips comparison. Unused activity/wellness repositories and their mock-only tests are retired in favor of actual disk and fetch-to-analysis coverage. See [the current storage contract and test commands](../WEEKLY_STORAGE.md) and [Group10 evidence](../../.planning/feature-hybrid-iteration-1/group-10/SUMMARY.md). Focused checks and isolated actual CLI runs pass; fresh independent review, normal-hook commit, publication and merge remain with the coordinator. This is not a completed product milestone. Group11 / local ticket 10 remains blocked until the verified merged Group10 revision is available; sequential publication and filename-only skip checks remain unchanged. Earlier delivery notes and historical test counts are preserved.
+
+
+## Client response validation maintenance — 2026-10-18
+
+Local ticket 06 is implemented on `t3/4b0c1b9c`: remote activities, wellness records, and planned events now strictly validate incoming payload structures against required schemas before caching. Incompatible payloads throw an explicit `ValidationError` containing Zod issue details and request context (`endpoint`, `params`), preventing malformed payloads from entering the local in-memory cache and preventing corrupt or partial writes to disk repositories. Valid responses continue to support unmodeled upstream fields via schema passthrough (`.passthrough()`). Subsequent valid requests following a rejected response fetch fresh transport data and succeed. Three real-run scenarios in isolated child subprocesses prove weekly fetch rejection, non-pollution of output directories with preserved canary files, and clean cache recovery on a single client instance. Source type checking, 114 focused tests, and full test suite (925 tests across 30 files) pass cleanly. [Group 06 evidence](../../.planning/feature-hybrid-iteration-1/group-06/real-run.md) preserves command logs, output, and before/after file hashes. Delivery/review remains pending.
+
+## Nutrition multi-week maintenance — 2026-10-18
+
+Local ticket 05 is implemented on `t3/import-represented-weeks`: default import with no explicit selector now groups all valid entries by Monday-based week and saves each represented week automatically, without creating empty gap files. Explicit selection via `--date YYYY-MM-DD` or `--week current|last` remains limited to the selected week and clearly reports excluded valid entries. Five real-run scenarios in isolated child subprocesses prove unsorted entries across Sunday/Monday boundaries partition correctly, gap files are absent, explicit selection excludes out-of-range rows, and Group 02 numeric-validation and empty-selection safeguards preserve existing intake. Source type checking, 114 focused nutrition tests, changed-file lint/format and real-run subprocess verification pass with all 5 scenarios green. [Group 05 evidence](../../.planning/feature-hybrid-iteration-1/group-05/real-run.md) preserves command logs, output, and before/after file hashes. Delivery/review remains pending.
+
+## Weekly analysis maintenance — 2026-10-18
+
+Local ticket 04 is implemented on `fix/group-04-weekly-history` and delivered in [PR #25](https://github.com/WPatryk/healthAsistant/pull/25) (commit `a30ef52ee15a6d1ff10be9486bc9db738370d0b6`); verification, immutable hashes, and independent review records are preserved in [Group 04 evidence](../../.planning/feature-hybrid-iteration-1/group-04/checks.md). Weekly analysis now loads up to 6 preceding weeks of activity history for the 42-day rolling fitness (CTL) calculation while keeping weekly summary metrics (activities, hours, TSS, distance) strictly limited to the target week. Previous-week training load is derived directly from the prior week's non-breathing activities, correctly distinguishing missing history (`null`) from a confirmed zero-load week (`0`). Independent review with Codex `gpt-6.1-sol` concluded with an explicit CLEAR verdict. Offline orchestration tests (121 focused tests passing), persistent CLI real-run reproduction with disk fixtures, and full repository commit hooks (908 tests across 29 files passing) verify fitness warmup, load change, and isolation across multi-week, confirmed zero, missing history, and rejected input scenarios. Merge remains pending.
+
+## Coach parsing maintenance — 2026-10-18
+
+Local tickets 03 and 16 are implemented on `fix/group-03-coach-workout-parsing`: wrong-week, missing or unreadable day content aborts before persistence and combined sync; confirmed rest days create no placeholder workouts; compound durations retain hours. Source checking, 228 focused tests, changed-file lint/format and five actual browser/CLI fixture scenarios pass. Three rejected imports preserve exact existing synthetic plan bytes and never reach sync. [Group 03 evidence](../../.planning/feature-hybrid-iteration-1/group-03/SUMMARY.md) records acceptance checks and real-run proof. Fresh independent Codex review is CLEAR for both tickets and documentation/evidence. Normal hooks pass all 907 tests in 30 files. [PR #23](https://github.com/WPatryk/healthAsistant/pull/23) is open and linked to the implementation thread; merge remains pending. Live TrainingPeaks behavior is unverified. Existing report-test lint and test-inclusive type issues remain outside this group. Coordinator dashboard reconciliation remains separate.
+
 ## Development coordination — 2026-10-18
 
 Shared guides and group templates now defer model selection and quota fallbacks to [ticket-group-executor](../../.agents/skills/ticket-group-executor/SKILL.md) from Group 04 onward. Every review still requires a fresh independent context. The user confirmed Group 03 is ongoing; its explicit model policy and prompt remain unchanged. This guidance update starts no implementation group and changes no ticket completion state. Validation and independent review status are recorded in [policy-update evidence](../../.planning/feature-hybrid-iteration-1/model-policy-update/documentation-impact.md).
@@ -25,18 +57,17 @@ Local tickets 01 and 14 shipped in [PR #20](https://github.com/WPatryk/healthAsi
 
 Both tickets passed fresh independent review (CLEAR), 131 focused offline tests, source type checking, focused lint/format and the normal commit hooks (874 tests in 28 files). [The delivery record](../../.planning/feature-hybrid-iteration-1/group-01/delivery.md) contains exact revisions and retained evidence. New branches based on this merge include both fixes; do not reapply the original patch. Ticket 03 (scraper/rest-day handling), the other approved groups and existing broader lint/test-fixture type failures remain separate work. Master ticket-state reconciliation belongs to the coordinator.
 
-
 ## Overview
 
 This plan breaks down the hybrid scenario into **30 one-day tasks** organized across 3 iterations. Each task is designed to be completable in a single focused work session (4-8 hours).
 
 ### Iteration Summary
 
-| Iteration | Focus | Duration | Tasks |
-|-----------|-------|----------|-------|
-| 1 | Foundation + Fitatu CSV | 2 weeks | 10 tasks |
-| 2 | Nutrition Analysis + Enhanced CLI | 2 weeks | 10 tasks |
-| 3 | Web Dashboard MVP | 2 weeks | 10 tasks |
+| Iteration | Focus                             | Duration | Tasks    |
+| --------- | --------------------------------- | -------- | -------- |
+| 1         | Foundation + Fitatu CSV           | 2 weeks  | 10 tasks |
+| 2         | Nutrition Analysis + Enhanced CLI | 2 weeks  | 10 tasks |
+| 3         | Web Dashboard MVP                 | 2 weeks  | 10 tasks |
 
 ---
 
@@ -47,9 +78,11 @@ This plan breaks down the hybrid scenario into **30 one-day tasks** organized ac
 ### Week 1: Foundation
 
 #### Day 1.1: Logging Infrastructure
+
 **Task:** Implement standardized Winston logging
 
 **Deliverables:**
+
 - [ ] Install Winston: `npm install winston`
 - [ ] Create `src/utils/logger.ts` with log levels (debug, info, warn, error)
 - [ ] Add file transport (`logs/app.log`) + console transport
@@ -57,10 +90,12 @@ This plan breaks down the hybrid scenario into **30 one-day tasks** organized ac
 - [ ] Add log rotation (daily, max 7 days)
 
 **Files to create/modify:**
+
 - `src/utils/logger.ts` (new)
 - `src/utils/index.ts` (export)
 
 **Acceptance Criteria:**
+
 ```typescript
 import { createLogger } from './utils/logger';
 const log = createLogger('intervals-client');
@@ -71,9 +106,11 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 ---
 
 #### Day 1.2: Logging Integration
+
 **Task:** Replace console.log with logger across codebase
 
 **Deliverables:**
+
 - [ ] Update `intervals-client.ts` to use logger
 - [ ] Update `trainingpeaks-scraper.ts` to use logger
 - [ ] Update all CLI entry points (fetch-week-data, analyze-week, sync)
@@ -81,6 +118,7 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - [ ] Add timing logs for long operations
 
 **Files to modify:**
+
 - `src/clients/intervals-client.ts`
 - `src/scrapers/trainingpeaks-scraper.ts`
 - `src/intervals/fetch-week-data.ts`
@@ -88,6 +126,7 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - `src/intervals/sync/cli.ts`
 
 **Acceptance Criteria:**
+
 - All `console.log` replaced with structured logger
 - Log files generated in `logs/` directory
 - No console output in production (except CLI user feedback)
@@ -95,9 +134,11 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 ---
 
 #### Day 1.3: Scraper Test Foundation
+
 **Task:** Create test infrastructure for TrainingPeaks scraper
 
 **Deliverables:**
+
 - [ ] Create `tests/unit/scrapers/trainingpeaks-scraper.test.ts`
 - [ ] Mock Playwright browser/page objects
 - [ ] Test `inferDiscipline()` function (already pure)
@@ -105,11 +146,13 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - [ ] Create fixture: `tests/fixtures/trainingpeaks-calendar.html`
 
 **Files to create:**
+
 - `tests/unit/scrapers/trainingpeaks-scraper.test.ts`
 - `tests/fixtures/trainingpeaks-calendar.html`
 - `tests/mocks/playwright-mocks.ts`
 
 **Acceptance Criteria:**
+
 - `inferDiscipline()` has 100% coverage
 - At least 10 test cases for discipline inference
 - Mock structure ready for page object tests
@@ -117,9 +160,11 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 ---
 
 #### Day 1.4: Scraper Tests - Page Objects
+
 **Task:** Test CalendarPage and LoginPage objects
 
 **Deliverables:**
+
 - [ ] Test `LoginPage.login()` with mocked page
 - [ ] Test `CalendarPage.navigateToWeek()`
 - [ ] Test `CalendarPage.getWorkoutElements()`
@@ -127,10 +172,12 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - [ ] Achieve 50% scraper coverage
 
 **Files to create/modify:**
+
 - `tests/unit/scrapers/pages/login-page.test.ts`
 - `tests/unit/scrapers/pages/calendar-page.test.ts`
 
 **Acceptance Criteria:**
+
 - Page object methods tested with mocks
 - Error scenarios covered
 - Scraper module coverage ≥ 50%
@@ -138,9 +185,13 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 ---
 
 #### Day 1.5: Repository Layer Tests
+
+Current maintenance note (2026-10-18): this original plan named training/wellness repository tests. Group10 replaces the unused activity/wellness classes with `src/repositories/weekly-storage.ts`, exercised by `tests/unit/repositories/weekly-storage.test.ts` and `tests/integration/intervals/weekly-storage.test.ts`. The original proposed file list below remains historical. See [weekly storage](../WEEKLY_STORAGE.md).
+
 **Task:** Add tests for data repository functions
 
 **Deliverables:**
+
 - [ ] Create `tests/unit/repositories/` directory
 - [ ] Test file read/write operations with temp directories
 - [ ] Test data path resolution
@@ -148,10 +199,12 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - [ ] Test file-not-found scenarios
 
 **Files to create:**
+
 - `tests/unit/repositories/training-repository.test.ts`
 - `tests/unit/repositories/wellness-repository.test.ts`
 
 **Acceptance Criteria:**
+
 - Repository functions have 80% coverage
 - Tests use temp directories (cleanup after)
 - Error cases documented and tested
@@ -161,9 +214,11 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 ### Week 2: Fitatu CSV Import
 
 #### Day 1.6: Fitatu Data Schema
+
 **Task:** Define nutrition data types and Zod schemas
 
 **Deliverables:**
+
 - [ ] Research Fitatu CSV export format (columns, date format)
 - [ ] Create `src/types/nutrition-types.ts`
 - [ ] Define `MealEntry`, `DailyNutrition`, `WeeklyNutrition` types
@@ -171,9 +226,11 @@ log.info('Fetching wellness data', { date: '2026-01-26' });
 - [ ] Document expected CSV format in comments
 
 **Files to create:**
+
 - `src/types/nutrition-types.ts`
 
 **Types to define:**
+
 ```typescript
 interface MealEntry {
   date: string;
@@ -194,6 +251,7 @@ interface DailyNutrition {
 ```
 
 **Acceptance Criteria:**
+
 - Types match Fitatu export structure
 - Zod schemas validate real export data
 - Types exported from `src/types/index.ts`
@@ -201,9 +259,11 @@ interface DailyNutrition {
 ---
 
 #### Day 1.7: CSV Parser Implementation
+
 **Task:** Build Fitatu CSV parser
 
 **Deliverables:**
+
 - [ ] Install csv-parse: `npm install csv-parse`
 - [ ] Create `src/nutrition/fitatu-parser.ts`
 - [ ] Parse CSV to `MealEntry[]`
@@ -212,10 +272,12 @@ interface DailyNutrition {
 - [ ] Aggregate meals into `DailyNutrition`
 
 **Files to create:**
+
 - `src/nutrition/fitatu-parser.ts`
 - `src/nutrition/index.ts`
 
 **Acceptance Criteria:**
+
 ```typescript
 const meals = await parseFitatuCsv('fitatu-export.csv');
 // Returns: MealEntry[] with proper types
@@ -224,9 +286,11 @@ const meals = await parseFitatuCsv('fitatu-export.csv');
 ---
 
 #### Day 1.8: CSV Parser Tests
+
 **Task:** Test Fitatu parser thoroughly
 
 **Deliverables:**
+
 - [ ] Create sample CSV fixture from real Fitatu export
 - [ ] Test happy path parsing
 - [ ] Test date format variations
@@ -235,11 +299,13 @@ const meals = await parseFitatuCsv('fitatu-export.csv');
 - [ ] Test empty file handling
 
 **Files to create:**
+
 - `tests/unit/nutrition/fitatu-parser.test.ts`
 - `tests/fixtures/fitatu-export-sample.csv`
 - `tests/fixtures/fitatu-export-malformed.csv`
 
 **Acceptance Criteria:**
+
 - Parser has 90% test coverage
 - Edge cases documented and tested
 - Real Fitatu export parses correctly
@@ -247,9 +313,11 @@ const meals = await parseFitatuCsv('fitatu-export.csv');
 ---
 
 #### Day 1.9: Fitatu Import CLI
+
 **Task:** Create CLI command for Fitatu import
 
 **Deliverables:**
+
 - [ ] Create `src/nutrition/import-fitatu.ts` CLI entry point
 - [ ] Add `npm run fitatu:import` script
 - [ ] Accept `--file` argument for CSV path
@@ -258,14 +326,17 @@ const meals = await parseFitatuCsv('fitatu-export.csv');
 - [ ] Print summary after import
 
 **Files to create:**
+
 - `src/nutrition/import-fitatu.ts`
 
 **package.json addition:**
+
 ```json
 "fitatu:import": "npx tsx src/nutrition/import-fitatu.ts"
 ```
 
 **Acceptance Criteria:**
+
 ```bash
 npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
 # Output: Imported 21 meals for week of 2026-01-20
@@ -275,9 +346,11 @@ npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
 ---
 
 #### Day 1.10: Iteration 1 Integration & Testing
+
 **Task:** Integration testing and documentation
 
 **Deliverables:**
+
 - [ ] End-to-end test: export from Fitatu → import → verify JSON
 - [ ] Update README with Fitatu import instructions
 - [ ] Run full test suite, fix any regressions
@@ -286,6 +359,7 @@ npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
 - [ ] Tag release: `v0.5.0-nutrition-import`
 
 **Acceptance Criteria:**
+
 - All 605+ tests passing
 - Test coverage ≥ 70%
 - Fitatu import documented
@@ -300,9 +374,11 @@ npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
 ### Week 3: Nutrition Analysis
 
 #### Day 2.1: Daily Nutrition Analyzer
+
 **Task:** Calculate daily nutrition metrics
 
 **Deliverables:**
+
 - [ ] Create `src/nutrition/analyze-daily.ts`
 - [ ] Calculate daily totals (calories, macros)
 - [ ] Calculate macro ratios (% protein/carbs/fat)
@@ -310,9 +386,11 @@ npm run fitatu:import -- --file ~/Downloads/fitatu.csv --date 2026-01-20
 - [ ] Generate daily nutrition score (0-100)
 
 **Files to create:**
+
 - `src/nutrition/analyze-daily.ts`
 
 **Acceptance Criteria:**
+
 ```typescript
 const analysis = analyzeDailyNutrition(dailyData, targets);
 // Returns: { totals, ratios, score, deficit_surplus }
@@ -321,9 +399,11 @@ const analysis = analyzeDailyNutrition(dailyData, targets);
 ---
 
 #### Day 2.2: Weekly Nutrition Analyzer
+
 **Task:** Aggregate weekly nutrition with trends
 
 **Deliverables:**
+
 - [ ] Create `src/nutrition/analyze-week.ts`
 - [ ] Aggregate 7 days of nutrition data
 - [ ] Calculate weekly averages
@@ -332,9 +412,11 @@ const analysis = analyzeDailyNutrition(dailyData, targets);
 - [ ] Track weekly trends (vs previous week)
 
 **Files to create:**
+
 - `src/nutrition/analyze-week.ts`
 
 **Acceptance Criteria:**
+
 ```typescript
 const weeklyAnalysis = analyzeWeeklyNutrition(weekData);
 // Returns: { averages, consistency, trends, recommendations }
@@ -343,9 +425,11 @@ const weeklyAnalysis = analyzeWeeklyNutrition(weekData);
 ---
 
 #### Day 2.3: Training-Nutrition Correlation
+
 **Task:** Correlate training load with nutrition intake
 
 **Deliverables:**
+
 - [ ] Create `src/nutrition/training-correlation.ts`
 - [ ] Load training data for same week
 - [ ] Calculate calorie needs based on training volume
@@ -354,9 +438,11 @@ const weeklyAnalysis = analyzeWeeklyNutrition(weekData);
 - [ ] Generate fueling score
 
 **Files to create:**
+
 - `src/nutrition/training-correlation.ts`
 
 **Acceptance Criteria:**
+
 ```typescript
 const correlation = correlateTrainingNutrition(trainingData, nutritionData);
 // Returns: { calorieBalance, fuelingScore, recommendations }
@@ -365,9 +451,11 @@ const correlation = correlateTrainingNutrition(trainingData, nutritionData);
 ---
 
 #### Day 2.4: Nutrition Analysis Tests
+
 **Task:** Test all nutrition analyzers
 
 **Deliverables:**
+
 - [ ] Test daily analyzer with various scenarios
 - [ ] Test weekly aggregation
 - [ ] Test correlation calculations
@@ -375,12 +463,14 @@ const correlation = correlateTrainingNutrition(trainingData, nutritionData);
 - [ ] Create realistic test fixtures
 
 **Files to create:**
+
 - `tests/unit/nutrition/analyze-daily.test.ts`
 - `tests/unit/nutrition/analyze-week.test.ts`
 - `tests/unit/nutrition/training-correlation.test.ts`
 - `tests/fixtures/nutrition-week-sample.json`
 
 **Acceptance Criteria:**
+
 - Nutrition module has 85% test coverage
 - Edge cases handled gracefully
 - Test fixtures represent real scenarios
@@ -388,9 +478,11 @@ const correlation = correlateTrainingNutrition(trainingData, nutritionData);
 ---
 
 #### Day 2.5: Nutrition CLI & Reports
+
 **Task:** CLI for nutrition analysis and report generation
 
 **Deliverables:**
+
 - [ ] Create `src/nutrition/cli.ts` - unified nutrition CLI
 - [ ] Add `npm run nutrition:analyze` command
 - [ ] Generate markdown report in `reports/nutrition/`
@@ -398,10 +490,12 @@ const correlation = correlateTrainingNutrition(trainingData, nutritionData);
 - [ ] Update weekly report to include nutrition section
 
 **Files to create:**
+
 - `src/nutrition/cli.ts`
 - Template: `reports/nutrition/YYYY-MM-DD_nutrition-report.md`
 
 **Acceptance Criteria:**
+
 ```bash
 npm run nutrition:analyze -- --date 2026-01-20
 # Generates: reports/nutrition/2026-01-20_nutrition-report.md
@@ -412,9 +506,11 @@ npm run nutrition:analyze -- --date 2026-01-20
 ### Week 4: Enhanced CLI
 
 #### Day 2.6: Ink Setup & Menu System
+
 **Task:** Install Ink and create main menu
 
 **Deliverables:**
+
 - [ ] Install Ink: `npm install ink ink-select-input ink-spinner`
 - [ ] Create `src/cli/app.tsx` - main Ink application
 - [ ] Create main menu with options:
@@ -426,11 +522,13 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Add `npm run assistant` entry point
 
 **Files to create:**
+
 - `src/cli/app.tsx`
 - `src/cli/components/MainMenu.tsx`
 - `src/cli/index.tsx`
 
 **Acceptance Criteria:**
+
 - `npm run assistant` shows interactive menu
 - Arrow keys navigate, Enter selects
 - ESC/q exits
@@ -438,9 +536,11 @@ npm run nutrition:analyze -- --date 2026-01-20
 ---
 
 #### Day 2.7: Progress Components
+
 **Task:** Create progress indicators for long operations
 
 **Deliverables:**
+
 - [ ] Create `src/cli/components/Progress.tsx` - progress bar
 - [ ] Create `src/cli/components/Spinner.tsx` - loading spinner
 - [ ] Create `src/cli/components/StatusLine.tsx` - status updates
@@ -448,21 +548,25 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Integrate with sync (show event progress)
 
 **Files to create:**
+
 - `src/cli/components/Progress.tsx`
 - `src/cli/components/Spinner.tsx`
 - `src/cli/components/StatusLine.tsx`
 
 **Acceptance Criteria:**
-- Scraping shows: "Scraping day 3/7... [=====>    ] 43%"
+
+- Scraping shows: "Scraping day 3/7... [=====> ] 43%"
 - Sync shows: "Syncing event 5/12..."
 - Smooth animations, no flickering
 
 ---
 
 #### Day 2.8: Output Formatting
+
 **Task:** Color-coded, formatted CLI output
 
 **Deliverables:**
+
 - [ ] Create `src/cli/components/Output.tsx` - styled output
 - [ ] Success messages in green
 - [ ] Warnings in yellow
@@ -471,11 +575,13 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Box components for sections
 
 **Files to create:**
+
 - `src/cli/components/Output.tsx`
 - `src/cli/components/Table.tsx`
 - `src/cli/components/Box.tsx`
 
 **Acceptance Criteria:**
+
 - All CLI output is styled consistently
 - Errors are clearly visible
 - Tables align properly in terminal
@@ -483,9 +589,11 @@ npm run nutrition:analyze -- --date 2026-01-20
 ---
 
 #### Day 2.9: CLI Integration
+
 **Task:** Integrate Ink CLI with existing commands
 
 **Deliverables:**
+
 - [ ] Wrap `scrape` command with Ink progress
 - [ ] Wrap `intervals:sync` with Ink progress
 - [ ] Wrap `fitatu:import` with Ink progress
@@ -494,11 +602,13 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Preserve non-interactive mode (`--no-interactive`)
 
 **Files to modify:**
+
 - `src/scrapers/trainingpeaks-scraper.ts`
 - `src/intervals/sync/cli.ts`
 - `src/nutrition/import-fitatu.ts`
 
 **Acceptance Criteria:**
+
 - All commands work with enhanced UI
 - `--no-interactive` flag bypasses Ink
 - CI/CD compatible (headless mode)
@@ -506,9 +616,11 @@ npm run nutrition:analyze -- --date 2026-01-20
 ---
 
 #### Day 2.10: Iteration 2 Polish & Release
+
 **Task:** Final testing, documentation, release
 
 **Deliverables:**
+
 - [ ] Full regression test suite
 - [ ] Update all documentation
 - [ ] Record CLI demo GIF for README
@@ -517,6 +629,7 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Update PROJECT_ROADMAP.md
 
 **Acceptance Criteria:**
+
 - All tests passing (650+ expected)
 - Test coverage ≥ 75%
 - Documentation complete
@@ -531,9 +644,11 @@ npm run nutrition:analyze -- --date 2026-01-20
 ### Week 5: Backend & API
 
 #### Day 3.1: Express Server Setup
+
 **Task:** Create Express server foundation
 
 **Deliverables:**
+
 - [ ] Install dependencies: `npm install express cors helmet`
 - [ ] Create `src/server/index.ts` - Express app
 - [ ] Add `npm run server` script
@@ -542,11 +657,13 @@ npm run nutrition:analyze -- --date 2026-01-20
 - [ ] Add graceful shutdown handling
 
 **Files to create:**
+
 - `src/server/index.ts`
 - `src/server/app.ts`
 - `src/server/middleware/`
 
 **Acceptance Criteria:**
+
 ```bash
 npm run server
 # Server running at http://localhost:3001
@@ -557,9 +674,11 @@ curl http://localhost:3001/api/health
 ---
 
 #### Day 3.2: Data API Endpoints
+
 **Task:** REST API for dashboard data
 
 **Deliverables:**
+
 - [ ] `GET /api/training/week/:date` - training data
 - [ ] `GET /api/nutrition/week/:date` - nutrition data
 - [ ] `GET /api/wellness/week/:date` - wellness data
@@ -568,12 +687,14 @@ curl http://localhost:3001/api/health
 - [ ] Add request validation with Zod
 
 **Files to create:**
+
 - `src/server/routes/training.ts`
 - `src/server/routes/nutrition.ts`
 - `src/server/routes/wellness.ts`
 - `src/server/routes/analysis.ts`
 
 **Acceptance Criteria:**
+
 - All endpoints return JSON
 - 404 for missing weeks
 - Validation errors return 400
@@ -581,9 +702,11 @@ curl http://localhost:3001/api/health
 ---
 
 #### Day 3.3: API Tests
+
 **Task:** Test all API endpoints
 
 **Deliverables:**
+
 - [ ] Install supertest: `npm install -D supertest @types/supertest`
 - [ ] Create `tests/integration/api/` directory
 - [ ] Test each endpoint with mock data
@@ -591,11 +714,13 @@ curl http://localhost:3001/api/health
 - [ ] Test date validation
 
 **Files to create:**
+
 - `tests/integration/api/training.test.ts`
 - `tests/integration/api/nutrition.test.ts`
 - `tests/integration/api/wellness.test.ts`
 
 **Acceptance Criteria:**
+
 - API has 90% test coverage
 - All edge cases tested
 - Tests run in CI
@@ -603,9 +728,11 @@ curl http://localhost:3001/api/health
 ---
 
 #### Day 3.4: Action Endpoints
+
 **Task:** API endpoints for triggering operations
 
 **Deliverables:**
+
 - [ ] `POST /api/sync/trainingpeaks` - trigger scrape + sync
 - [ ] `POST /api/import/fitatu` - trigger Fitatu import (with file upload)
 - [ ] `GET /api/jobs/:id` - check job status
@@ -613,10 +740,12 @@ curl http://localhost:3001/api/health
 - [ ] WebSocket for real-time progress (optional)
 
 **Files to create:**
+
 - `src/server/routes/actions.ts`
 - `src/server/services/job-queue.ts`
 
 **Acceptance Criteria:**
+
 ```bash
 curl -X POST http://localhost:3001/api/sync/trainingpeaks?date=2026-01-20
 # {"jobId":"abc123","status":"running"}
@@ -627,9 +756,11 @@ curl http://localhost:3001/api/jobs/abc123
 ---
 
 #### Day 3.5: Static File Serving
+
 **Task:** Serve dashboard static files
 
 **Deliverables:**
+
 - [ ] Configure Express to serve `public/` directory
 - [ ] Add build script for dashboard: `npm run dashboard:build`
 - [ ] Serve index.html for SPA routing
@@ -637,10 +768,12 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Create placeholder `public/index.html`
 
 **Files to create/modify:**
+
 - `src/server/index.ts` (static serving)
 - `public/index.html` (placeholder)
 
 **Acceptance Criteria:**
+
 - `http://localhost:3001/` serves dashboard
 - API routes take precedence over static
 - SPA routing works (all paths serve index.html)
@@ -650,9 +783,11 @@ curl http://localhost:3001/api/jobs/abc123
 ### Week 6: Frontend Dashboard
 
 #### Day 3.6: React Setup
+
 **Task:** Initialize React dashboard
 
 **Deliverables:**
+
 - [ ] Create `dashboard/` directory with Vite + React
 - [ ] Configure TypeScript for dashboard
 - [ ] Install Tailwind CSS for styling
@@ -661,11 +796,13 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Configure proxy to API server
 
 **Files to create:**
+
 - `dashboard/` (new Vite project)
 - `dashboard/src/App.tsx`
 - `dashboard/src/layouts/MainLayout.tsx`
 
 **Acceptance Criteria:**
+
 - `npm run dashboard:dev` starts dev server
 - Hot reload working
 - Can fetch from API (proxy configured)
@@ -673,9 +810,11 @@ curl http://localhost:3001/api/jobs/abc123
 ---
 
 #### Day 3.7: Week Overview Component
+
 **Task:** Dashboard home with week overview
 
 **Deliverables:**
+
 - [ ] Create `WeekOverview.tsx` component
 - [ ] Fetch and display current week data
 - [ ] Show summary cards (training load, calories, sleep)
@@ -683,11 +822,13 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Show loading and error states
 
 **Files to create:**
+
 - `dashboard/src/pages/WeekOverview.tsx`
 - `dashboard/src/components/SummaryCard.tsx`
 - `dashboard/src/components/WeekSelector.tsx`
 
 **Acceptance Criteria:**
+
 - Home page shows current week
 - Can navigate to different weeks
 - Data loads from API
@@ -695,9 +836,11 @@ curl http://localhost:3001/api/jobs/abc123
 ---
 
 #### Day 3.8: Training Charts
+
 **Task:** Training data visualizations
 
 **Deliverables:**
+
 - [ ] Install Recharts: `npm install recharts`
 - [ ] Create `TrainingChart.tsx` - weekly load chart
 - [ ] Create `WorkoutList.tsx` - workout table
@@ -705,12 +848,14 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Add tooltips and legends
 
 **Files to create:**
+
 - `dashboard/src/components/TrainingChart.tsx`
 - `dashboard/src/components/WorkoutList.tsx`
 - `dashboard/src/components/DisciplineBreakdown.tsx`
 - `dashboard/src/pages/Training.tsx`
 
 **Acceptance Criteria:**
+
 - Charts render correctly
 - Interactive (hover for details)
 - Responsive on mobile
@@ -718,9 +863,11 @@ curl http://localhost:3001/api/jobs/abc123
 ---
 
 #### Day 3.9: Nutrition & Wellness Views
+
 **Task:** Nutrition and wellness dashboard pages
 
 **Deliverables:**
+
 - [ ] Create `Nutrition.tsx` page with macro charts
 - [ ] Create `Wellness.tsx` page with HRV/sleep trends
 - [ ] Create `CalendarView.tsx` - visual calendar
@@ -728,12 +875,14 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Mobile-responsive design
 
 **Files to create:**
+
 - `dashboard/src/pages/Nutrition.tsx`
 - `dashboard/src/pages/Wellness.tsx`
 - `dashboard/src/components/CalendarView.tsx`
 - `dashboard/src/components/ComparisonChart.tsx`
 
 **Acceptance Criteria:**
+
 - All data types visualized
 - Comparison shows trends
 - Works on mobile viewport
@@ -741,9 +890,11 @@ curl http://localhost:3001/api/jobs/abc123
 ---
 
 #### Day 3.10: Final Integration & Release
+
 **Task:** Production build, documentation, release
 
 **Deliverables:**
+
 - [ ] Production build: `npm run dashboard:build`
 - [ ] Integrate build into Express server
 - [ ] Full end-to-end testing
@@ -753,6 +904,7 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Update PROJECT_ROADMAP.md with completion
 
 **Acceptance Criteria:**
+
 - `npm run server` serves complete dashboard
 - All features working end-to-end
 - Documentation complete
@@ -763,6 +915,7 @@ curl http://localhost:3001/api/jobs/abc123
 ## Task Tracking Checklist
 
 ### Iteration 1 Progress
+
 - [ ] Day 1.1: Logging Infrastructure
 - [ ] Day 1.2: Logging Integration
 - [ ] Day 1.3: Scraper Test Foundation
@@ -775,6 +928,7 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Day 1.10: Iteration 1 Integration
 
 ### Iteration 2 Progress
+
 - [ ] Day 2.1: Daily Nutrition Analyzer
 - [ ] Day 2.2: Weekly Nutrition Analyzer
 - [ ] Day 2.3: Training-Nutrition Correlation
@@ -787,6 +941,7 @@ curl http://localhost:3001/api/jobs/abc123
 - [ ] Day 2.10: Iteration 2 Polish
 
 ### Iteration 3 Progress
+
 - [ ] Day 3.1: Express Server Setup
 - [ ] Day 3.2: Data API Endpoints
 - [ ] Day 3.3: API Tests
@@ -803,18 +958,21 @@ curl http://localhost:3001/api/jobs/abc123
 ## Dependencies & Package Additions
 
 ### Iteration 1
+
 ```bash
 npm install winston winston-daily-rotate-file csv-parse
 npm install -D @types/node
 ```
 
 ### Iteration 2
+
 ```bash
 npm install ink ink-select-input ink-spinner ink-text-input
 npm install -D @types/ink
 ```
 
 ### Iteration 3
+
 ```bash
 npm install express cors helmet
 npm install -D supertest @types/supertest @types/express @types/cors
@@ -828,26 +986,41 @@ cd dashboard && npm install recharts react-router-dom tailwindcss
 
 ## Risk Mitigation
 
-| Risk | Mitigation |
-|------|------------|
+| Risk                      | Mitigation                         |
+| ------------------------- | ---------------------------------- |
 | Fitatu CSV format changes | Version detection, flexible parser |
-| Ink compatibility issues | Fallback to basic console output |
-| Dashboard scope creep | Strict MVP features only |
-| Test coverage regression | Pre-commit hooks, CI checks |
+| Ink compatibility issues  | Fallback to basic console output   |
+| Dashboard scope creep     | Strict MVP features only           |
+| Test coverage regression  | Pre-commit hooks, CI checks        |
 
 ---
 
 ## Success Metrics
 
-| Metric | Current | After Iter 1 | After Iter 2 | After Iter 3 |
-|--------|---------|--------------|--------------|--------------|
-| Test Coverage | 63% | 70% | 75% | 78% |
-| Test Count | 605 | 680 | 750 | 820 |
-| Features | 3 | 4 | 5 | 6 |
-| CLI UX | Basic | Basic | Enhanced | Enhanced |
-| Dashboard | None | None | None | MVP |
+| Metric        | Current | After Iter 1 | After Iter 2 | After Iter 3 |
+| ------------- | ------- | ------------ | ------------ | ------------ |
+| Test Coverage | 63%     | 70%          | 75%          | 78%          |
+| Test Count    | 605     | 680          | 750          | 820          |
+| Features      | 3       | 4            | 5            | 6            |
+| CLI UX        | Basic   | Basic        | Enhanced     | Enhanced     |
+| Dashboard     | None    | None         | None         | MVP          |
 
 ---
 
-*Document created: January 26, 2026*
-*Next review: After each iteration completion*
+_Document created: January 26, 2026_
+_Next review: After each iteration completion_
+
+
+## Group07 retry maintenance — 2026-10-18
+
+Ticket 07 changes are implemented locally: the API client owns the retry budget, fetch callers invoke it once, and exhausted rate limits retain the final structured error. Focused checks and actual fetch CLI verification are recorded in the Group07 handoff. Independent review, commit, publication and merge remain pending; this is not a completed roadmap milestone.
+
+
+## Group08 deadline maintenance — 2026-10-18
+
+Ticket 08 is implemented locally: GET, create, update and delete attempts share a fixed 30-second deadline covering headers and response bodies. Timeout errors retain their TimeoutError cause, use the existing single retry budget and release their timers; empty HTTP204 deletes remain supported. Source types, changed-file lint/format, 131 focused tests and 19 child-process loopback HTTP scenarios pass, including actual fetch CLI persistence and unchanged seeded output hashes after rejected reads. [Group08 evidence](../../.planning/feature-hybrid-iteration-1/group-08/SUMMARY.md) records the source snapshot and command logs. Fresh independent review, normal-hook commit, publication and merge are pending with the coordinator; this is not a completed product milestone. The Group07 baseline is integrated through merged [PR #28](https://github.com/WPatryk/healthAsistant/pull/28); its earlier pending-delivery note above is retained as dated history.
+
+
+## Group09 backfill reporting maintenance — 2026-10-18
+
+Local ticket 11 is implemented and locally verified: historical fetches count fetched, skipped and failed weeks separately, list failed Monday dates, and exit unsuccessfully if any requested week fails. Successfully saved weeks remain reusable on the next run; an empty fetched week counts as fetched. Source types, a scoped type check for the new command tests, changed-file lint/format, 106 focused tests and six actual fetch-command scenarios pass. The existing broad test-fixture type failures remain assigned to Group15. [Group09 evidence](../../.planning/feature-hybrid-iteration-1/group-09/SUMMARY.md) records baseline reproduction, loopback HTTP runs, saved output and preservation hashes. Fresh independent review, normal-hook commit, publication and merge remain with the coordinator; this is not a completed product milestone. This work starts at integrated revision `003b62bbb1056f16218a975c1a103c8104c0a0b7`, which includes merged Group08 PR #29 and Group07 PR #28. Earlier delivery notes above remain dated history.

@@ -1,0 +1,303 @@
+
+ RUN  v4.0.13 C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > navigates to calendar URL and waits for container
+Navigating to calendar...
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > navigates to calendar URL and waits for container
+Waiting for calendar to appear...
+
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should parse YYYY-MM-DD format 3ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should parse ISO 8601 format with time 1ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for ambiguous formats 1ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for invalid date strings 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for MM-DD-YYYY format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should return Monday for a Thursday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should return same date if input is Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should handle Sunday correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should not modify the input date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should format date as YYYY-MM-DD 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should pad single-digit months and days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should handle year 2000 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse HH:MM:SS format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse HH:MM format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xmin" format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xh Ym" format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xh" format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should return undefined for invalid format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should convert seconds to hours 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should handle zero 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should handle fractions 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToMinutes > should convert seconds to minutes 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToMinutes > should handle zero 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekRange > should return Monday and Sunday for any date in week 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekRange > should accept string dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDayName > should return correct day names 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should add days to a date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should handle negative days (subtract) 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return true for same day different times 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return false for different days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return true for exact same date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should return Sunday for a Thursday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should return same date if input is Sunday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should handle Monday correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should set time to end of day 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should return 7 dates starting from Monday 1ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should accept Date object 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should return consecutive days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatISO > should format date as ISO 8601 string 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatISO > should include milliseconds 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should return oldest and newest dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should accept Date objects 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should accept mixed string and Date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should subtract days from a date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should handle month boundary 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should set time to 00:00:00.000 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should preserve the date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should set time to 23:59:59.999 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should preserve the date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should format seconds with hours as HH:MM:SS 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should format seconds without hours as MM:SS 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should pad minutes and seconds 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should format decimal hours as HH:MM 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should handle whole hours 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should round minutes correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return number of days between two dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return absolute value (order independent) 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return 0 for same date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should handle month boundaries 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isPast > should return true for past dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isPast > should return false for future dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isFuture > should return true for future dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isFuture > should return false for past dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getYesterday > should return a date one day before today 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getTomorrow > should return a date one day after today 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getCurrentWeekMonday > should return a Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getCurrentWeekMonday > should return a date within the current week 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getPreviousWeekMonday > should return a Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getPreviousWeekMonday > should be 7 days before current week Monday 0ms
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > navigates to calendar URL and waits for container
+Calendar loaded successfully
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > throws when calendar container not visible
+Navigating to calendar...
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > throws when calendar container not visible
+Waiting for calendar to appear...
+
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "am" suffix for first workout (index 0) 1ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "pm" suffix for second workout (index 1) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should generate "workout-N" suffix for third+ workouts (index >= 2) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should include the date in the external ID 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > generateExternalId > should always start with "tp-sync-" prefix 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Run" to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Running" to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Bike" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Cycling" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Indoor Cycling" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Swim" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Swimming" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Lap Swimming" to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Strength" to "WeightTraining" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Weight Training" to "WeightTraining" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Yoga" to "Yoga" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Rest" to "Rest" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map "Cross Training" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should map unknown disciplines to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > should use "Other" when discipline is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map "Breathing" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map team running to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > Polish coach terminology > should map "Wolne" to "Other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map "Over-Unders" to "Ride" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map swimming workout notation to "Swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > discipline mapping > workout-specific title inference > should map running location to "Run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use first line of description as name 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description is empty 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use fallback name when description has only whitespace 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "Untitled Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "untitled workout" (case-insensitive) 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use second line if first line is "New Workout" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should use first line if generic title has no second line 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > name extraction > should trim whitespace from extracted name 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should convert duration from minutes to seconds 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should handle fractional minutes 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should return undefined when duration_minutes is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > duration conversion > should handle zero duration 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include main description 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include trainer notes with header 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should include zones with header 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should combine all description parts 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should return undefined when no description parts exist 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should handle null trainer_notes 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > description assembly > should handle null zones 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > start_date_local formatting > should format date with midnight time 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > start_date_local formatting > should preserve the date exactly 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > external_id generation > should generate external_id using the workout date and index 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > external_id generation > should use different external_ids for different indices 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should set category to "WORKOUT" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should include "tp-sync" tag 1ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should include activity type tag 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should have tp-sync and activity type tags for workout without trainer notes 1ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should add "tt-coach-plan" tag when trainer_notes is present 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should not add "tt-coach-plan" tag when trainer_notes is null 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > should not add "tt-coach-plan" tag when trainer_notes is undefined 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Run to "run" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Bike/Ride to "bike" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Swim to "swim" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map WeightTraining to "gym" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Yoga to "yoga" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map Rest to "rest" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > category and tags > activity type tag mapping > should map unknown disciplines to "other" 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > complete transformation > should transform a complete workout correctly 0ms
+ ✓ tests/unit/intervals/sync/mapper.test.ts > mapper > mapTrainingPeaksToIntervals > complete transformation > should transform a minimal workout correctly 0ms
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > constructs URL with startDate parameter
+Navigating to week containing 2026-01-26...
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > constructs URL with startDate parameter
+✓ Week loaded successfully (2026-01-26 is visible)
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > waits for timeout before verifying week loaded
+Navigating to week containing 2026-01-26...
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > waits for timeout before verifying week loaded
+✓ Week loaded successfully (2026-01-26 is visible)
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > rejects a week that cannot be verified
+Navigating to week containing 2026-01-26...
+
+stderr | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > returns null when extraction fails
+  Error extracting workout data: Error: Element detached
+    at Object.<anonymous> (C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/tests/unit/scrapers/pages/calendar-page.test.ts:322:15)
+    at Object.Mock [as locator] (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/spy/dist/index.js:280:34)
+    at CalendarPage.extractWorkoutData (C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/src/scrapers/pages/CalendarPage.ts:143:62)
+    at C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/tests/unit/scrapers/pages/calendar-page.test.ts:327:41
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:145:11
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:912:26
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1237:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1203:10)
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1647:37
+
+stdout | tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > takeScreenshot > takes screenshot with full page option
+Screenshot saved to: /path/to/screenshot.png
+
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > constructor > creates locator for calendar container 3ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > navigates to calendar URL and waits for container 3ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigate > throws when calendar container not visible 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > constructs URL with startDate parameter 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > waits for timeout before verifying week loaded 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > navigateToWeek > rejects a week that cannot be verified 3ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > isCalendarVisible > returns true when calendar container is visible 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > isCalendarVisible > returns false when calendar container times out 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > getWorkoutsForDay > rejects a day that is not visible 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > getWorkoutsForDay > rejects a day whose content did not load 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > getWorkoutsForDay > returns workout locators for each workout card 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > extracts all workout fields 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > extracts discipline from CSS classes 3ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > returns undefined discipline when no sport class found 1ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > returns "Untitled Workout" when title is empty 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > extractWorkoutData > returns null when extraction fails 6ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > takeScreenshot > takes screenshot with full page option 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > getCurrentWeekRange > returns week range text when element exists 2ms
+ ✓ tests/unit/scrapers/pages/calendar-page.test.ts > CalendarPage > getCurrentWeekRange > returns null when week range element not found 1ms
+stderr | tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan after an unreadable day
+ERROR during scraping: Error: Unreadable day
+    at C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/tests/unit/scrapers/scraper-sync.test.ts:76:75
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:145:11
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:912:26
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1237:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1203:10)
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1647:37
+    at Traces.$ (file:///D:/workspace/health-assistant/healthAsistant/node_modules/vitest/dist/chunks/traces.U4xDYhzZ.js:115:27)
+    at trace (file:///D:/workspace/health-assistant/healthAsistant/node_modules/vitest/dist/chunks/test.DqQZzsWf.js:234:21)
+    at runTest (file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:1647:12)
+
+stderr | tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan when a workout cannot be extracted
+ERROR during scraping: Error: Could not extract workout for 2026-10-19
+    at Module.scrapeTrainingPeaks (C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/src/scrapers/trainingpeaks-scraper.ts:220:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing/tests/unit/scrapers/scraper-sync.test.ts:84:12
+    at file:///D:/workspace/health-assistant/healthAsistant/node_modules/@vitest/runner/dist/index.js:912:20
+
+ ✓ tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > omits confirmed rest days and syncs only the real session 13ms
+ ✓ tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan after an unreadable day 5ms
+ ✓ tests/unit/scrapers/scraper-sync.test.ts > scraped plan calendar safety > returns no plan when a workout cannot be extracted 2ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'interactive' mode 9ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'automatic' mode 4ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > creates separately from an unrelated event in 'dry-run' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'interactive' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'automatic' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > targets the external identity ahead of unrelated events in 'dry-run' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps the accepted same-date name match 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=false 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed matching sessions with autoUpdate=true 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'description'-only change through interactive updates 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'coach notes'-only change through interactive updates 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > sends a 'zones'-only change through interactive updates 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > treats unchanged mapped content with reordered tags and personal metadata as a no-op 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > protects completed sessions when only the coach note changes 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'automatic' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > detects a note-only change in 'dry-run' mode 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > keeps unchanged notes and zones as a no-op 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > removes old notes and zones from the update payload 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > explicitly clears a removed description 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'missing managed tag' without discarding personal tags 3ms
+ ✓ tests/unit/intervals/sync/sync-week.test.ts > weekly calendar sync > refreshes 'stale managed tags' without discarding personal tags 4ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "swim" keyword 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "pool" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "lap swimming" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish swimming terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish stroke names 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects swimming notation NN/RR 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects swimming interval patterns 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish swim notation with pause 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "bike" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "cycling" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects Polish bike term "rower" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "watts" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects wattage patterns like "180w" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "over-unders" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "zwift" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "trainer" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "run" in title 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "running" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish running terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish location "Las Bielański" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish "spokojnie" (easy) 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "jogging" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "tempo" for running (not swim) 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > does not match "trunk" as run 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "strength" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "gym" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "weights" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "weight training" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "lifting" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects Polish strength terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Breathing detection > detects "breathing" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Breathing detection > detects Polish "oddychanie" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Default "Other" fallback > returns Other for unrecognized workouts 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Priority ordering > prioritizes Swim over other disciplines 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Priority ordering > prioritizes Bike for watts even with other keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Case insensitivity > handles uppercase keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Case insensitivity > handles mixed case keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > converts basic workout element to workout 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > uses discipline from element when provided 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > infers discipline when not provided in element 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > handles missing description 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > includes coach comments as trainer_notes 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > sets trainer_notes to null when no coach comments 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > parses various duration formats 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > handles undefined duration 0ms
+
+ Test Files  6 passed (6)
+      Tests  228 passed (228)
+   Start at  15:25:07
+   Duration  816ms (transform 614ms, setup 0ms, collect 1.72s, tests 182ms, environment 1ms, prepare 55ms)
+

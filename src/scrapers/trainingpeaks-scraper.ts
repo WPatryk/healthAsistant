@@ -214,28 +214,19 @@ async function scrapeTrainingPeaks(
       // Get workouts for this day using CalendarPage
       const dayWorkouts = await calendarPage.getWorkoutsForDay(dateStr);
 
-      if (dayWorkouts.length === 0) {
-        // No workouts found, add placeholder
-        workouts.push({
-          day: dayName,
-          date: dateStr,
-        });
-      } else {
-        // Extract data from each workout
-        for (const workoutLocator of dayWorkouts) {
-          const workoutData = await calendarPage.extractWorkoutData(workoutLocator);
-
-          if (workoutData) {
-            const workout = convertToWorkout(dayName, dateStr, workoutData);
-            workouts.push(workout);
-            log.debug('Found workout', {
-              day: dayName,
-              discipline: workout.discipline,
-              title: workoutData.title,
-            });
-            console.log(`    Found: ${workout.discipline || 'Other'} - ${workoutData.title}`);
-          }
+      for (const workoutLocator of dayWorkouts) {
+        const workoutData = await calendarPage.extractWorkoutData(workoutLocator);
+        if (!workoutData) {
+          throw new Error(`Could not extract workout for ${dateStr}`);
         }
+        const workout = convertToWorkout(dayName, dateStr, workoutData);
+        workouts.push(workout);
+        log.debug('Found workout', {
+          day: dayName,
+          discipline: workout.discipline,
+          title: workoutData.title,
+        });
+        console.log(`    Found: ${workout.discipline || 'Other'} - ${workoutData.title}`);
       }
     }
 

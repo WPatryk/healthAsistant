@@ -7,25 +7,27 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   calculateMondayFromOptions,
-  saveWellnessData,
-  saveActivitiesData,
-  saveEventsData,
-  dataFilesExist,
-  withRetry,
   rateLimitDelay,
   fetchSingleWeek,
   fetchDateRange,
 } from '../../../src/intervals/fetch-week-data.js';
+import {
+  saveWellnessData,
+  saveActivitiesData,
+  saveEventsData,
+} from '../../../src/repositories/weekly-storage.js';
 import { formatDate } from '../../../src/utils/date-helpers.js';
 import type { WellnessData, ActivityData, EventData } from '../../../src/types/intervals-types.js';
 import { IntervalsApiError } from '../../../src/clients/api-error.js';
-import type { IntervalsApiClient } from '../../../src/clients/intervals-client.js';
+import { IntervalsApiClient } from '../../../src/clients/intervals-client.js';
 import * as fs from 'fs';
 import { join } from 'path';
 
 // Mock fs module
 vi.mock('fs', () => ({
+  readFileSync: vi.fn(),
   writeFileSync: vi.fn(),
+  renameSync: vi.fn(),
   mkdirSync: vi.fn(),
   existsSync: vi.fn(),
 }));
@@ -33,6 +35,7 @@ vi.mock('fs', () => ({
 describe('fetch-week-data', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fs.readFileSync).mockReturnValue('{"wellness":[],"activities":[],"events":[]}');
   });
 
   describe('calculateMondayFromOptions', () => {
@@ -188,9 +191,8 @@ describe('fetch-week-data', () => {
       const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
       const savedContent = writeCall[1] as string;
 
-      // Check that it's pretty-printed (has newlines and indentation)
       expect(savedContent).toContain('\n');
-      expect(savedContent).toContain('  '); // 2-space indentation
+      expect(savedContent).toContain('  ');
     });
   });
 
@@ -289,7 +291,6 @@ describe('fetch-week-data', () => {
       const writeCall = (fs.writeFileSync as ReturnType<typeof vi.fn>).mock.calls[0];
       const savedContent = writeCall[1] as string;
 
-      // Check that it's pretty-printed
       expect(savedContent).toContain('\n');
       expect(savedContent).toContain('  ');
     });
@@ -428,169 +429,115 @@ describe('fetch-week-data', () => {
     });
   });
 
-  describe('dataFilesExist', () => {
-    it('returns true when all files exist', () => {
-      vi.mocked(fs.existsSync).mockReturnValue(true);
+  describe('retry budget through the real client and fetch caller', () => {
+    const expectedMaxAttempts = 3;
+    const rateLimitTotalWaitMs = 120_000;
+    const serverTotalWaitMs = 6_000;
+    const recoveryRateLimitWaitMs = 60_000;
+    const recoveryServerWaitMs = 2_000;
+    const scenarios = [
+      {
+        name: 'exhausted rate limit',
+        status: 429,
+        attempts: expectedMaxAttempts,
+        waitMs: rateLimitTotalWaitMs,
+      },
+      {
+        name: 'exhausted server error',
+        status: 500,
+        attempts: expectedMaxAttempts,
+        waitMs: serverTotalWaitMs,
+      },
+      {
+        name: 'exhausted network failure',
+        status: 0,
+        attempts: expectedMaxAttempts,
+        waitMs: serverTotalWaitMs,
+      },
+      { name: 'unauthorized', status: 401, attempts: 1, waitMs: 0 },
+      { name: 'forbidden', status: 403, attempts: 1, waitMs: 0 },
+      { name: 'missing resource', status: 404, attempts: 1, waitMs: 0 },
+      { name: 'recoverable rate limit', status: 429, attempts: 2, waitMs: recoveryRateLimitWaitMs },
+      { name: 'recoverable server error', status: 500, attempts: 2, waitMs: recoveryServerWaitMs },
+    ];
 
-      const result = dataFilesExist('2025-11-17');
-
-      expect(result).toBe(true);
-      expect(fs.existsSync).toHaveBeenCalledTimes(3);
-    });
-
-    it('returns false when wellness file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(false) // wellness
-        .mockReturnValueOnce(true) // activities
-        .mockReturnValueOnce(true); // events
-
-      const result = dataFilesExist('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('returns false when activities file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(true) // wellness
-        .mockReturnValueOnce(false) // activities
-        .mockReturnValueOnce(true); // events
-
-      const result = dataFilesExist('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('returns false when events file is missing', () => {
-      vi.mocked(fs.existsSync)
-        .mockReturnValueOnce(true) // wellness
-        .mockReturnValueOnce(true) // activities
-        .mockReturnValueOnce(false); // events
-
-      const result = dataFilesExist('2025-11-17');
-
-      expect(result).toBe(false);
-    });
-
-    it('uses custom directory when provided', () => {
-      vi.mocked(fs.existsSync).mockReturnValue(true);
-      const customDir = 'custom/data';
-
-      dataFilesExist('2025-11-17', customDir);
-
-      // All 3 files should use the custom directory
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_wellness.json'));
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_activities.json'));
-      expect(fs.existsSync).toHaveBeenCalledWith(join(customDir, '2025-11-17_events.json'));
-    });
-  });
-
-  describe('withRetry', () => {
     beforeEach(() => {
       vi.useFakeTimers();
+      vi.mocked(fs.existsSync).mockReturnValue(false);
     });
 
     afterEach(() => {
       vi.useRealTimers();
+      vi.unstubAllGlobals();
     });
 
-    it('returns result on first successful attempt', async () => {
-      const mockFn = vi.fn().mockResolvedValue('success');
+    describe.each(['wellness', 'events'])('%s endpoint', (endpoint) => {
+      it.each(scenarios)('$name keeps one budget and the final error details', async (scenario) => {
+        const counts = { wellness: 0, activities: 0, events: 0 };
+        const networkError = new TypeError('fixture connection reset', {
+          cause: new Error('fixture socket closed'),
+        });
+        const mockFetch = vi.fn<(url: string) => Promise<Response>>().mockImplementation((url) => {
+          const operation = new URL(url).pathname.split('/').pop();
+          if (operation !== 'wellness' && operation !== 'activities' && operation !== 'events') {
+            throw new Error('Unexpected endpoint: ' + url);
+          }
+          counts[operation]++;
+          if (operation !== endpoint || (scenario.attempts === 2 && counts[operation] === 2)) {
+            return Promise.resolve(new Response('[]', { status: 200 }));
+          }
+          if (scenario.status === 0) return Promise.reject(networkError);
+          return Promise.resolve(
+            new Response('fixture failure attempt ' + counts[operation], {
+              status: scenario.status,
+              statusText: 'Fixture remote failure',
+            })
+          );
+        });
+        vi.stubGlobal('fetch', mockFetch);
+        const client = new IntervalsApiClient({
+          api_key: 'dummy-key',
+          athlete_id: 'dummy-athlete',
+          base_url: 'http://localhost',
+        });
+        const startedMs = Date.now();
+        const handled = fetchSingleWeek(client, '2025-01-06', {}).then(
+          (result) => ({ result, error: undefined }),
+          (error: unknown) => ({ result: undefined, error })
+        );
+        await vi.runAllTimersAsync();
+        const outcome = await handled;
 
-      const result = await withRetry(mockFn, 3, 100);
-
-      expect(result).toBe('success');
-      expect(mockFn).toHaveBeenCalledTimes(1);
-    });
-
-    it('retries on failure and succeeds on second attempt', async () => {
-      const mockFn = vi
-        .fn()
-        .mockRejectedValueOnce(new Error('First failure'))
-        .mockResolvedValueOnce('success');
-
-      const promise = withRetry(mockFn, 3, 100);
-
-      await vi.advanceTimersByTimeAsync(100);
-
-      const result = await promise;
-
-      expect(result).toBe('success');
-      expect(mockFn).toHaveBeenCalledTimes(2);
-    });
-
-    it('throws error after max retries exhausted', async () => {
-      const error = new Error('Persistent failure');
-      const mockFn = vi.fn().mockRejectedValue(error);
-
-      // Attach catch handler immediately to avoid unhandled rejection
-      const promise = withRetry(mockFn, 3, 100).catch((err: Error) => err);
-
-      await vi.runAllTimersAsync();
-
-      const result = await promise;
-
-      expect(result).toBeInstanceOf(Error);
-      expect((result as Error).message).toBe('Persistent failure');
-      expect(mockFn).toHaveBeenCalledTimes(3);
-    });
-
-    it('does not retry on client errors (4xx except 429)', async () => {
-      const error = new IntervalsApiError('Not Found', 404);
-      const mockFn = vi.fn().mockRejectedValue(error);
-
-      await expect(withRetry(mockFn, 3, 100)).rejects.toThrow('Not Found');
-      expect(mockFn).toHaveBeenCalledTimes(1);
-    });
-
-    it('retries on rate limiting (429)', async () => {
-      const rateLimitError = new IntervalsApiError('Rate Limited', 429);
-      const mockFn = vi.fn().mockRejectedValueOnce(rateLimitError).mockResolvedValueOnce('success');
-
-      const promise = withRetry(mockFn, 3, 2000);
-
-      // Rate limit uses 60s delay
-      await vi.advanceTimersByTimeAsync(60000);
-
-      const result = await promise;
-
-      expect(result).toBe('success');
-      expect(mockFn).toHaveBeenCalledTimes(2);
-    });
-
-    it('retries on server errors (5xx)', async () => {
-      const serverError = new IntervalsApiError('Internal Server Error', 500);
-      const mockFn = vi.fn().mockRejectedValueOnce(serverError).mockResolvedValueOnce('success');
-
-      const promise = withRetry(mockFn, 3, 1000);
-
-      await vi.advanceTimersByTimeAsync(1000);
-
-      const result = await promise;
-
-      expect(result).toBe('success');
-      expect(mockFn).toHaveBeenCalledTimes(2);
-    });
-
-    it('uses exponential backoff for retry delays', async () => {
-      const error = new Error('Retry me');
-      const mockFn = vi
-        .fn()
-        .mockRejectedValueOnce(error)
-        .mockRejectedValueOnce(error)
-        .mockResolvedValueOnce('success');
-
-      const delayMs = 1000;
-      const promise = withRetry(mockFn, 3, delayMs);
-
-      // First retry: delayMs * 1 = 1000ms
-      await vi.advanceTimersByTimeAsync(1000);
-      // Second retry: delayMs * 2 = 2000ms
-      await vi.advanceTimersByTimeAsync(2000);
-
-      const result = await promise;
-
-      expect(result).toBe('success');
-      expect(mockFn).toHaveBeenCalledTimes(3);
+        expect(counts).toEqual({
+          wellness: endpoint === 'wellness' ? scenario.attempts : 1,
+          activities: 1,
+          events: endpoint === 'events' ? scenario.attempts : scenario.attempts === 2 ? 1 : 0,
+        });
+        expect(Date.now() - startedMs).toBe(scenario.waitMs);
+        if (scenario.attempts === 2) {
+          expect(outcome.result).toEqual({ wellness: 0, activities: 0, events: 0 });
+        } else {
+          expect(fs.writeFileSync).not.toHaveBeenCalled();
+          if (scenario.status === 0) {
+            expect(outcome.error).toBe(networkError);
+            expect(outcome.error).toMatchObject({ cause: { message: 'fixture socket closed' } });
+          } else {
+            expect(outcome.error).toBeInstanceOf(IntervalsApiError);
+            expect(outcome.error).toMatchObject({
+              status: scenario.status,
+              message: 'API request failed: Fixture remote failure',
+              context: {
+                endpoint: '/athlete/dummy-athlete/' + endpoint,
+                errorText:
+                  scenario.attempts === expectedMaxAttempts
+                    ? 'fixture failure attempt 3'
+                    : 'fixture failure attempt 1',
+              },
+              response: { status: scenario.status },
+            });
+          }
+        }
+      });
     });
   });
 
@@ -668,15 +615,21 @@ describe('fetch-week-data', () => {
       expect(mockClient.getWeekData).toHaveBeenCalledWith('2025-01-06');
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(mockClient.getEvents).toHaveBeenCalled();
-      expect(fs.writeFileSync).toHaveBeenCalledTimes(3); // wellness, activities, events
     });
 
     it('skips fetching when data already exists and skipExisting is true', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, true);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        {},
+        { shouldSkipExisting: true }
+      );
 
-      expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
+      expect(result).toBeNull();
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(mockClient.getWeekData).not.toHaveBeenCalled();
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -684,7 +637,9 @@ describe('fetch-week-data', () => {
     });
 
     it('fetches data when force option is true even if files exist', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [
         { id: 1, icu_athlete_id: 'test', date: '2025-01-06', hrv_rmssd: 65 } as WellnessData,
@@ -698,7 +653,12 @@ describe('fetch-week-data', () => {
       });
       (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', { force: true }, true);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        { force: true },
+        { shouldSkipExisting: true }
+      );
 
       expect(result).toEqual({ wellness: 1, activities: 0, events: 0 });
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -706,7 +666,9 @@ describe('fetch-week-data', () => {
     });
 
     it('does not skip when skipExisting is false', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [];
       const activitiesData: ActivityData[] = [];
@@ -718,7 +680,12 @@ describe('fetch-week-data', () => {
       });
       (mockClient.getEvents as ReturnType<typeof vi.fn>).mockResolvedValue(eventsData);
 
-      const result = await fetchSingleWeek(mockClient, '2025-01-06', {}, false);
+      const result = await fetchSingleWeek(
+        mockClient,
+        '2025-01-06',
+        {},
+        { shouldSkipExisting: false }
+      );
 
       expect(result).toEqual({ wellness: 0, activities: 0, events: 0 });
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -741,7 +708,7 @@ describe('fetch-week-data', () => {
       // Check that mkdirSync was called with custom directory (path separators may vary by OS)
       expect(fs.mkdirSync).toHaveBeenCalled();
       const firstCall = (fs.mkdirSync as ReturnType<typeof vi.fn>).mock.calls[0];
-      expect(firstCall[0]).toMatch(/custom[/\\]dir/);
+      expect(firstCall[0]).toMatch(/custom[/\\\\]dir/);
       expect(firstCall[1]).toEqual({ recursive: true });
     });
 
@@ -864,10 +831,8 @@ describe('fetch-week-data', () => {
       const activitiesData: ActivityData[] = [];
       const eventsData: EventData[] = [];
 
-      // Mock first week to fail all retry attempts, second week to succeed
+      // Mock first week to fail once (client owns retries), second week to succeed
       (mockClient.getWeekData as ReturnType<typeof vi.fn>)
-        .mockRejectedValueOnce(new Error('API error'))
-        .mockRejectedValueOnce(new Error('API error'))
         .mockRejectedValueOnce(new Error('API error'))
         .mockResolvedValue({
           wellness: wellnessData,
@@ -878,32 +843,36 @@ describe('fetch-week-data', () => {
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-19'); // 2 weeks
 
-      await fetchDateRange(mockClient, fromDate, toDate, {});
+      await expect(fetchDateRange(mockClient, fromDate, toDate, {})).rejects.toThrow(
+        'Failed to fetch weeks: 2025-01-06'
+      );
 
-      // withRetry attempts 3 times for week 1 (all fail), then 1 time for week 2 (succeeds) = 4 total
+      // Caller makes exactly 1 attempt for week 1 (fails), then 1 attempt for week 2 (succeeds) = 2 total
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(mockClient.getWeekData).toHaveBeenCalledTimes(4);
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(2);
     });
 
     it('handles IntervalsApiError gracefully', async () => {
       const apiError = new IntervalsApiError('Internal Server Error', 500);
 
-      // Mock to reject 3 times (withRetry will exhaust retries and throw)
-      (mockClient.getWeekData as ReturnType<typeof vi.fn>)
-        .mockRejectedValueOnce(apiError)
-        .mockRejectedValueOnce(apiError)
-        .mockRejectedValueOnce(apiError);
+      (mockClient.getWeekData as ReturnType<typeof vi.fn>).mockRejectedValue(apiError);
 
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-06');
 
-      await fetchDateRange(mockClient, fromDate, toDate, {});
+      await expect(fetchDateRange(mockClient, fromDate, toDate, {})).rejects.toThrow(
+        'Failed to fetch weeks: 2025-01-06'
+      );
 
       expect(console.error).toHaveBeenCalled();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(mockClient.getWeekData).toHaveBeenCalledTimes(1);
     });
 
     it('skips weeks where data already exists', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const fromDate = new Date('2025-01-06');
       const toDate = new Date('2025-01-12');
@@ -916,7 +885,9 @@ describe('fetch-week-data', () => {
     });
 
     it('respects force option to refetch existing data', async () => {
-      (fs.existsSync as ReturnType<typeof vi.fn>).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockImplementation(
+        (file) => !String(file).endsWith('_publication.json')
+      );
 
       const wellnessData: WellnessData[] = [];
       const activitiesData: ActivityData[] = [];

@@ -59,12 +59,14 @@ export class LoadComparator {
   ): DisciplineLoadComparison[] {
     const disciplines = new Set<string>();
 
-    plannedWorkouts.forEach((w) => disciplines.add(this.normalizeType(w.category || 'workout')));
+    plannedWorkouts.forEach((w) =>
+      disciplines.add(this.normalizeType(w.type || w.category || 'workout'))
+    );
     actualActivities.forEach((a) => disciplines.add(this.normalizeType(a.type || 'workout')));
 
     return Array.from(disciplines).map((discipline) => {
       const plannedLoad = plannedWorkouts
-        .filter((w) => this.normalizeType(w.category || '') === discipline)
+        .filter((w) => this.normalizeType(w.type || w.category || '') === discipline)
         .reduce((sum, w) => sum + (w.load || 0), 0);
 
       const actualLoad = actualActivities

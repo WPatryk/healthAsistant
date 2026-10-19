@@ -73,7 +73,7 @@ export class CalendarPage {
       await dayLocator.waitFor({ state: 'visible', timeout: 5000 });
       console.log(`✓ Week loaded successfully (${dateInWeek} is visible)`);
     } catch {
-      console.warn(`⚠ Warning: Could not verify week loaded correctly`);
+      throw new Error(`Could not verify calendar week containing ${dateInWeek}`);
     }
   }
 
@@ -108,8 +108,7 @@ export class CalendarPage {
     // Check if day exists and is visible
     const isVisible = await dayContainer.isVisible().catch(() => false);
     if (!isVisible) {
-      console.log(`  Day ${dateString} not found or not visible`);
-      return [];
+      throw new Error(`Calendar day ${dateString} not found or not visible`);
     }
 
     // Wait for activities container to be present (ensures day content has loaded)
@@ -118,8 +117,7 @@ export class CalendarPage {
     try {
       await activitiesContainer.waitFor({ state: 'attached', timeout: 5000 });
     } catch {
-      console.log(`  Day ${dateString} activities container not loaded`);
-      return [];
+      throw new Error(`Calendar day ${dateString} activities container not loaded`);
     }
 
     // Now safely check for workout cards

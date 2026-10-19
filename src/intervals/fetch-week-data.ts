@@ -14,18 +14,14 @@
  *   npm run intervals:fetch -- --from 2023-01-01    # From date to today
  */
 
-import { writeFileSync, mkdirSync, existsSync } from 'fs';
-import { join, dirname, resolve } from 'path';
+import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { createClientFromConfig, IntervalsApiClient } from '../clients/intervals-client.js';
 import { IntervalsApiError } from '../clients/api-error.js';
 import { formatDate, getWeekRange, addDays, getMondayOfWeek } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
-import { createLogger } from '../utils/logger.js';
-import type { WellnessData, ActivityData, EventData } from '../types/intervals-types.js';
-
-const log = createLogger({ module: 'fetch-week-data' });
+import { getWeekDataPaths, hasWeekData, publishWeekData } from '../repositories/weekly-storage.js';
 
 /**
  * CLI Options (extends shared BaseWeekOptions)
@@ -79,140 +75,6 @@ function parseCliArgs(): FetchOptions {
 }
 
 /**
- * Save wellness data to JSON file
- */
-function saveWellnessData(
-  wellness: WellnessData[],
-  mondayDate: string,
-  outputDir?: string
-): string {
-  const baseDir = outputDir || 'data/health/wellness';
-  const filePath = join(baseDir, `${mondayDate}_wellness.json`);
-
-  // Ensure directory exists
-  mkdirSync(dirname(filePath), { recursive: true });
-
-  // Save with pretty formatting
-  const data = {
-    fetched_at: new Date().toISOString(),
-    week_start: mondayDate,
-    count: wellness.length,
-    wellness,
-  };
-
-  writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  return filePath;
-}
-
-/**
- * Save activities data to JSON file
- */
-function saveActivitiesData(
-  activities: ActivityData[],
-  mondayDate: string,
-  outputDir?: string
-): string {
-  const baseDir = outputDir || 'data/training/analysis';
-  const filePath = join(baseDir, `${mondayDate}_activities.json`);
-
-  // Ensure directory exists
-  mkdirSync(dirname(filePath), { recursive: true });
-
-  // Save with pretty formatting
-  const data = {
-    fetched_at: new Date().toISOString(),
-    week_start: mondayDate,
-    count: activities.length,
-    activities,
-  };
-
-  writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  return filePath;
-}
-
-/**
- * Save events data to JSON file
- */
-function saveEventsData(events: EventData[], mondayDate: string, outputDir?: string): string {
-  const baseDir = outputDir || 'data/training/analysis';
-  const filePath = join(baseDir, `${mondayDate}_events.json`);
-
-  // Ensure directory exists
-  mkdirSync(dirname(filePath), { recursive: true });
-
-  // Save with pretty formatting
-  const data = {
-    fetched_at: new Date().toISOString(),
-    week_start: mondayDate,
-    count: events.length,
-    events,
-  };
-
-  writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  return filePath;
-}
-
-/**
- * Check if data files already exist
- */
-function dataFilesExist(mondayDate: string, outputDir?: string): boolean {
-  const wellnessDir = outputDir || 'data/health/wellness';
-  const activitiesDir = outputDir || 'data/training/analysis';
-
-  const wellnessPath = join(wellnessDir, `${mondayDate}_wellness.json`);
-  const activitiesPath = join(activitiesDir, `${mondayDate}_activities.json`);
-  const eventsPath = join(activitiesDir, `${mondayDate}_events.json`);
-
-  return existsSync(wellnessPath) && existsSync(activitiesPath) && existsSync(eventsPath);
-}
-
-/**
- * Retry wrapper for API calls
- */
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  maxRetries: number = 3,
-  delayMs: number = 2000
-): Promise<T> {
-  let lastError: Error | undefined;
-
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      return await fn();
-    } catch (error) {
-      lastError = error as Error;
-
-      // Don't retry client errors (4xx) except rate limiting
-      if (error instanceof IntervalsApiError) {
-        if (error.isClientError() && !error.isRateLimited()) {
-          throw error;
-        }
-      }
-
-      if (attempt < maxRetries) {
-        const waitTime =
-          error instanceof IntervalsApiError && error.isRateLimited()
-            ? 60000 // Wait 1 minute for rate limit
-            : delayMs * attempt; // Exponential backoff
-
-        log.warn('API request failed, retrying', {
-          attempt,
-          maxRetries,
-          waitMs: waitTime,
-          error: error instanceof Error ? error.message : String(error),
-        });
-        console.log(`  ⚠️  Attempt ${attempt} failed. Retrying in ${waitTime / 1000}s...`);
-        console.log(`  Error: ${error instanceof Error ? error.message : String(error)}`);
-
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
-      }
-    }
-  }
-
-  throw lastError ?? new Error(`Request failed after ${maxRetries} attempts`);
-}
-
-/**
  * Add delay between API calls to respect rate limits
  */
 async function rateLimitDelay(ms: number = 500): Promise<void> {
@@ -226,30 +88,23 @@ async function fetchSingleWeek(
   client: IntervalsApiClient,
   mondayStr: string,
   options: FetchOptions,
-  skipExisting: boolean = true
-): Promise<{ wellness: number; activities: number; events: number }> {
+  { shouldSkipExisting = true } = {}
+): Promise<{ wellness: number; activities: number; events: number } | null> {
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(mondayStr);
 
   // Check if data already exists
-  if (skipExisting && !options.force && dataFilesExist(mondayStr, options.output)) {
+  if (shouldSkipExisting && !options.force && hasWeekData(mondayStr, options.output)) {
     console.log(`   ℹ️  Week ${weekStart} - data already exists, skipping`);
-    return { wellness: 0, activities: 0, events: 0 };
+    return null;
   }
 
-  // Fetch week data with retry logic
-  const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
+  // Fetch week data directly from client (client owns retry policy)
+  const { wellness, activities } = await client.getWeekData(mondayStr);
 
-  // Fetch events (planned workouts) for the week
-  const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
+  // Fetch events (planned workouts) for the week directly from client
+  const events = await client.getEvents(weekStart, weekEnd);
 
-  // Save wellness data
-  saveWellnessData(wellness, mondayStr, options.output);
-
-  // Save activities data
-  saveActivitiesData(activities, mondayStr, options.output);
-
-  // Save events data
-  saveEventsData(events, mondayStr, options.output);
+  publishWeekData({ wellness, activities, events }, mondayStr, options.output);
 
   return { wellness: wellness.length, activities: activities.length, events: events.length };
 }
@@ -280,6 +135,8 @@ async function fetchDateRange(
   let totalActivities = 0;
   let totalEvents = 0;
   let skipped = 0;
+  let fetched = 0;
+  const failedWeeks: string[] = [];
 
   while (currentMonday <= endMonday) {
     const mondayStr = formatDate(currentMonday);
@@ -288,12 +145,13 @@ async function fetchDateRange(
     process.stdout.write(`   [${weekNumber}/${totalWeeks}] Week ${weekStart} ... `);
 
     try {
-      const stats = await fetchSingleWeek(client, mondayStr, options, true);
+      const stats = await fetchSingleWeek(client, mondayStr, options);
 
-      if (stats.wellness === 0 && stats.activities === 0 && stats.events === 0) {
+      if (stats === null) {
         console.log('skipped');
         skipped++;
       } else {
+        fetched++;
         console.log(
           `✓ (${stats.wellness} wellness, ${stats.activities} activities, ${stats.events} events)`
         );
@@ -307,6 +165,7 @@ async function fetchDateRange(
         await rateLimitDelay(1000); // 1 second between weeks
       }
     } catch (error) {
+      failedWeeks.push(mondayStr);
       console.log('✗ failed');
       if (error instanceof IntervalsApiError) {
         console.error(`      Error: ${error.getUserMessage()}`);
@@ -318,13 +177,22 @@ async function fetchDateRange(
     weekNumber++;
   }
 
-  console.log(`\n✅ Date range fetch complete!`);
+  console.log(
+    failedWeeks.length ? '\n⚠️ Date range fetch incomplete!' : '\n✅ Date range fetch complete!'
+  );
   console.log(`   Weeks processed: ${totalWeeks}`);
-  console.log(`   Weeks fetched: ${totalWeeks - skipped}`);
+  console.log(`   Weeks fetched: ${fetched}`);
   console.log(`   Weeks skipped: ${skipped}`);
+  console.log(`   Weeks failed: ${failedWeeks.length}`);
+  if (failedWeeks.length) {
+    console.log(`   Failed weeks: ${failedWeeks.join(', ')}`);
+  }
   console.log(`   Total wellness records: ${totalWellness}`);
   console.log(`   Total activities: ${totalActivities}`);
   console.log(`   Total events: ${totalEvents}\n`);
+  if (failedWeeks.length) {
+    throw new Error(`Failed to fetch weeks: ${failedWeeks.join(', ')}`);
+  }
 }
 
 /**
@@ -366,7 +234,7 @@ async function fetchWeekData(): Promise<void> {
 
     // Test connection
     console.log('🔌 Testing API connection...');
-    await withRetry(() => client.testConnection());
+    await client.testConnection();
     console.log('✓ Connection successful\n');
 
     await rateLimitDelay();
@@ -386,22 +254,15 @@ async function fetchWeekData(): Promise<void> {
       console.log(`📅 Fetching data for week: ${weekStart} to ${weekEnd}\n`);
 
       // Check if data already exists
-      if (!options.force && dataFilesExist(mondayStr, options.output)) {
+      if (!options.force && hasWeekData(mondayStr, options.output)) {
         console.log('ℹ️  Data files already exist for this week.');
         console.log('   Use --force to refetch and overwrite existing data.\n');
 
-        const wellnessPath = join(
-          options.output || 'data/health/wellness',
-          `${mondayStr}_wellness.json`
-        );
-        const activitiesPath = join(
-          options.output || 'data/training/analysis',
-          `${mondayStr}_activities.json`
-        );
-        const eventsPath = join(
-          options.output || 'data/training/analysis',
-          `${mondayStr}_events.json`
-        );
+        const {
+          wellness: wellnessPath,
+          activities: activitiesPath,
+          events: eventsPath,
+        } = getWeekDataPaths(mondayStr, options.output);
 
         console.log(`   Wellness: ${wellnessPath}`);
         console.log(`   Activities: ${activitiesPath}`);
@@ -409,32 +270,27 @@ async function fetchWeekData(): Promise<void> {
         return;
       }
 
-      // Fetch week data
+      // Fetch week data directly from client
       console.log('📥 Fetching week data...');
-      const { wellness, activities } = await withRetry(() => client.getWeekData(mondayStr));
+      const { wellness, activities } = await client.getWeekData(mondayStr);
 
-      // Fetch events (planned workouts)
+      // Fetch events (planned workouts) directly from client
       console.log('📥 Fetching planned workouts...');
-      const events = await withRetry(() => client.getEvents(weekStart, weekEnd));
+      const events = await client.getEvents(weekStart, weekEnd);
 
       console.log(`✓ Data fetched successfully:`);
       console.log(`  • Wellness records: ${wellness.length}`);
       console.log(`  • Activities: ${activities.length}`);
       console.log(`  • Planned workouts: ${events.length}\n`);
 
-      // Save wellness data
-      console.log('💾 Saving wellness data...');
-      const wellnessPath = saveWellnessData(wellness, mondayStr, options.output);
+      console.log('💾 Publishing complete week...');
+      const {
+        wellness: wellnessPath,
+        activities: activitiesPath,
+        events: eventsPath,
+      } = publishWeekData({ wellness, activities, events }, mondayStr, options.output);
       console.log(`✓ Saved to: ${wellnessPath}`);
-
-      // Save activities data
-      console.log('💾 Saving activities data...');
-      const activitiesPath = saveActivitiesData(activities, mondayStr, options.output);
       console.log(`✓ Saved to: ${activitiesPath}`);
-
-      // Save events data
-      console.log('💾 Saving events data...');
-      const eventsPath = saveEventsData(events, mondayStr, options.output);
       console.log(`✓ Saved to: ${eventsPath}`);
 
       // Summary
@@ -488,16 +344,5 @@ if (isMainModule) {
   });
 }
 
-export {
-  fetchWeekData,
-  parseCliArgs,
-  saveWellnessData,
-  saveActivitiesData,
-  saveEventsData,
-  dataFilesExist,
-  withRetry,
-  rateLimitDelay,
-  fetchSingleWeek,
-  fetchDateRange,
-};
+export { fetchWeekData, parseCliArgs, rateLimitDelay, fetchSingleWeek, fetchDateRange };
 export { calculateMondayFromOptions } from '../utils/cli-helpers.js';

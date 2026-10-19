@@ -27,9 +27,9 @@ import {
   UpdateEventRequestSchema,
 } from '../types/intervals-schemas.js';
 import { formatDate } from '../utils/date-helpers.js';
-import { IntervalsApiError } from './api-error.js';
+import { IntervalsApiError, ValidationError } from './api-error.js';
 import { createLogger } from '../utils/logger.js';
-import { RETRY, CACHE, TIME } from '../utils/constants.js';
+import { RETRY, REQUEST, CACHE, TIME } from '../utils/constants.js';
 
 const log = createLogger({ module: 'intervals-client' });
 
@@ -72,6 +72,27 @@ export class IntervalsApiClient {
    */
   private async sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private async withDeadline<T>(requestFn: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort(new DOMException('Request deadline exceeded', 'TimeoutError'));
+    }, REQUEST.DEADLINE_MS);
+
+    try {
+      return await requestFn(controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted) {
+        // Body reads can replace the timeout reason with a generic AbortError.
+        throw new Error(`Request timed out after ${REQUEST.DEADLINE_MS}ms`, {
+          cause: controller.signal.reason,
+        });
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /**
@@ -142,11 +163,15 @@ export class IntervalsApiClient {
 
           // Special handling for rate limiting
           if (error.isRateLimited()) {
-            log.warn(
-              `Rate limited, waiting ${RETRY.RATE_LIMIT_WAIT_MS}ms before retry ${attempt}/${RETRY.MAX_ATTEMPTS}`
-            );
-            await this.sleep(RETRY.RATE_LIMIT_WAIT_MS);
-            continue;
+            lastError = error;
+            if (attempt < RETRY.MAX_ATTEMPTS) {
+              log.warn(
+                `Rate limited, waiting ${RETRY.RATE_LIMIT_WAIT_MS}ms before retry ${attempt}/${RETRY.MAX_ATTEMPTS}`
+              );
+              await this.sleep(RETRY.RATE_LIMIT_WAIT_MS);
+              continue;
+            }
+            throw error;
           }
 
           // Don't retry on client errors (except rate limiting)
@@ -155,14 +180,18 @@ export class IntervalsApiClient {
           }
 
           // Retry on server errors
-          if (error.isServerError() && attempt < RETRY.MAX_ATTEMPTS) {
-            const delay = RETRY.DELAY_MS * attempt; // Exponential backoff
-            log.warn(
-              `Server error, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
-              { context, error: error.toJSON() }
-            );
-            await this.sleep(delay);
-            continue;
+          if (error.isServerError()) {
+            lastError = error;
+            if (attempt < RETRY.MAX_ATTEMPTS) {
+              const delay = RETRY.DELAY_MS * attempt; // Exponential backoff
+              log.warn(
+                `Server error, retrying in ${delay}ms (attempt ${attempt}/${RETRY.MAX_ATTEMPTS})`,
+                { context, error: error.toJSON() }
+              );
+              await this.sleep(delay);
+              continue;
+            }
+            throw error;
           }
 
           throw error;
@@ -180,7 +209,9 @@ export class IntervalsApiClient {
             }
           );
           await this.sleep(delay);
+          continue;
         }
+        throw error;
       }
     }
 
@@ -196,7 +227,7 @@ export class IntervalsApiClient {
     options: {
       useCache?: boolean;
       cacheTtl?: number;
-      schema?: z.ZodType<T, any, any>;
+      schema?: z.ZodType<T, z.ZodTypeDef, unknown>;
     } = {}
   ): Promise<T> {
     const { useCache = true, cacheTtl = CACHE.DEFAULT_TTL_MS, schema } = options;
@@ -212,58 +243,71 @@ export class IntervalsApiClient {
 
     const context = { endpoint, params };
 
-    const data = await this.requestWithRetry(async () => {
-      const url = new URL(`${this.config.base_url}${endpoint}`);
+    const rawData = await this.requestWithRetry(
+      () =>
+        this.withDeadline(async (signal) => {
+          const url = new URL(`${this.config.base_url}${endpoint}`);
 
-      // Add query parameters
-      if (params) {
-        Object.entries(params).forEach(([key, value]) => {
-          url.searchParams.append(key, value);
+          // Add query parameters
+          if (params) {
+            Object.entries(params).forEach(([key, value]) => {
+              url.searchParams.append(key, value);
+            });
+          }
+
+          log.debug(`GET ${url.toString()}`);
+
+          const response = await fetch(url.toString(), {
+            method: 'GET',
+            signal,
+            headers: {
+              Authorization: this.authHeader,
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new IntervalsApiError(
+              `API request failed: ${response.statusText}`,
+              response.status,
+              response,
+              undefined,
+              { ...context, errorText }
+            );
+          }
+
+          return await response.json();
+        }),
+      context
+    );
+
+    // Validate with Zod if schema provided before caching or returning
+    let data: T;
+    if (schema) {
+      try {
+        data = schema.parse(rawData);
+      } catch (validationError) {
+        log.error('Response validation failed', {
+          endpoint,
+          error: validationError,
         });
-      }
-
-      log.debug(`GET ${url.toString()}`);
-
-      const response = await fetch(url.toString(), {
-        method: 'GET',
-        headers: {
-          Authorization: this.authHeader,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new IntervalsApiError(
-          `API request failed: ${response.statusText}`,
-          response.status,
-          response,
-          undefined,
-          { ...context, errorText }
+        const issues = validationError instanceof z.ZodError ? validationError.issues : undefined;
+        throw new ValidationError(
+          `Response validation failed for endpoint ${endpoint}: ${
+            validationError instanceof Error ? validationError.message : String(validationError)
+          }`,
+          validationError instanceof Error ? validationError : undefined,
+          { endpoint, params },
+          issues
         );
       }
+    } else {
+      data = rawData as T;
+    }
 
-      const json = await response.json();
-
-      // Validate with Zod if schema provided
-      if (schema) {
-        try {
-          return schema.parse(json);
-        } catch (validationError) {
-          log.error('Response validation failed', {
-            endpoint,
-            error: validationError,
-          });
-          // Continue without validation for now - log but don't fail
-          return json as T;
-        }
-      }
-
-      return json as T;
-    }, context);
-
-    // Cache the result
+    // Cache the validated result
     if (useCache) {
       const cacheKey = this.getCacheKey(endpoint, params);
       this.setInCache(cacheKey, data, cacheTtl);
@@ -279,33 +323,38 @@ export class IntervalsApiClient {
     const url = `${this.config.base_url}${endpoint}`;
     const context = { endpoint, method: 'POST' };
 
-    return this.requestWithRetry(async () => {
-      log.debug(`POST ${url}`);
+    return this.requestWithRetry(
+      () =>
+        this.withDeadline(async (signal) => {
+          log.debug(`POST ${url}`);
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: this.authHeader,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
+          const response = await fetch(url, {
+            method: 'POST',
+            signal,
+            headers: {
+              Authorization: this.authHeader,
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify(body),
+          });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new IntervalsApiError(
-          `API request failed: ${response.statusText}`,
-          response.status,
-          response,
-          undefined,
-          { ...context, errorText }
-        );
-      }
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new IntervalsApiError(
+              `API request failed: ${response.statusText}`,
+              response.status,
+              response,
+              undefined,
+              { ...context, errorText }
+            );
+          }
 
-      const data = await response.json();
-      return data as T;
-    }, context);
+          const data = await response.json();
+          return data as T;
+        }),
+      context
+    );
   }
 
   /**
@@ -315,33 +364,38 @@ export class IntervalsApiClient {
     const url = `${this.config.base_url}${endpoint}`;
     const context = { endpoint, method: 'PUT' };
 
-    return this.requestWithRetry(async () => {
-      log.debug(`PUT ${url}`);
+    return this.requestWithRetry(
+      () =>
+        this.withDeadline(async (signal) => {
+          log.debug(`PUT ${url}`);
 
-      const response = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          Authorization: this.authHeader,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
+          const response = await fetch(url, {
+            method: 'PUT',
+            signal,
+            headers: {
+              Authorization: this.authHeader,
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify(body),
+          });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new IntervalsApiError(
-          `API request failed: ${response.statusText}`,
-          response.status,
-          response,
-          undefined,
-          { ...context, errorText }
-        );
-      }
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new IntervalsApiError(
+              `API request failed: ${response.statusText}`,
+              response.status,
+              response,
+              undefined,
+              { ...context, errorText }
+            );
+          }
 
-      const data = await response.json();
-      return data as T;
-    }, context);
+          const data = await response.json();
+          return data as T;
+        }),
+      context
+    );
   }
 
   /**
@@ -351,36 +405,41 @@ export class IntervalsApiClient {
     const url = `${this.config.base_url}${endpoint}`;
     const context = { endpoint, method: 'DELETE' };
 
-    return this.requestWithRetry(async () => {
-      log.debug(`DELETE ${url}`);
+    return this.requestWithRetry(
+      () =>
+        this.withDeadline(async (signal) => {
+          log.debug(`DELETE ${url}`);
 
-      const response = await fetch(url, {
-        method: 'DELETE',
-        headers: {
-          Authorization: this.authHeader,
-          Accept: 'application/json',
-        },
-      });
+          const response = await fetch(url, {
+            method: 'DELETE',
+            signal,
+            headers: {
+              Authorization: this.authHeader,
+              Accept: 'application/json',
+            },
+          });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new IntervalsApiError(
-          `API request failed: ${response.statusText}`,
-          response.status,
-          response,
-          undefined,
-          { ...context, errorText }
-        );
-      }
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new IntervalsApiError(
+              `API request failed: ${response.statusText}`,
+              response.status,
+              response,
+              undefined,
+              { ...context, errorText }
+            );
+          }
 
-      // DELETE may return empty response
-      if (response.status === 204) {
-        return undefined as T;
-      }
+          // DELETE may return empty response
+          if (response.status === 204) {
+            return undefined as T;
+          }
 
-      const data = await response.json();
-      return data as T;
-    }, context);
+          const data = await response.json();
+          return data as T;
+        }),
+      context
+    );
   }
 
   /**
@@ -517,6 +576,7 @@ export class IntervalsApiClient {
 
     log.info(`Fetching activity ${activityId} with streams`);
     const data = await this.get<ActivityData>(endpoint, params, {
+      schema: ActivityDataSchema,
       useCache: false, // Don't cache streams (large data)
     });
     log.info(`Retrieved activity with ${data.stream_types?.length || 0} stream types`);
@@ -748,4 +808,4 @@ export async function createClientFromConfig(configPath?: string): Promise<Inter
 
 // Export types for convenience
 export type { IntervalsConfig, WellnessData, ActivityData, EventData, AthleteData };
-export { IntervalsApiError };
+export { IntervalsApiError, ValidationError };

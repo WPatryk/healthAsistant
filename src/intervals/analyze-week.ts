@@ -19,18 +19,28 @@ import { fileURLToPath } from 'url';
 import { parseArgs } from 'node:util';
 import { formatDate, getWeekRange, addDays } from '../utils/date-helpers.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
-import { analyzeWellness, loadWellnessData } from './analyze-wellness.js';
-import { analyzeTraining, loadActivitiesData } from './analyze-training.js';
+import { analyzeWellness } from './analyze-wellness.js';
+import { analyzeTraining, isBreathingExercise } from './analyze-training.js';
 import { calculateFitnessWithHistory } from './calculate-fitness.js';
 import { analyzeRecovery } from './analyze-recovery.js';
 import { generateRecoverySummary } from './generate-recovery-summary.js';
 import { generatePlanComparisonSummary } from './generate-plan-comparison-summary.js';
 import { comparePlanVsActual } from './plan-comparison/index.js';
-import type { EventData, WeeklyAnalysis } from '../types/intervals-types.js';
+import type { ActivityData, EventData, WeeklyAnalysis } from '../types/intervals-types.js';
 import { readFileSync } from 'fs';
+import {
+  getWeekDataPaths,
+  loadWellnessData,
+  loadActivitiesData,
+  loadEventsData,
+  assertWeekPublication,
+} from '../repositories/weekly-storage.js';
 import { createLogger } from '../utils/logger.js';
 
 const log = createLogger({ module: 'analyze-week' });
+
+const FITNESS_LOOKBACK_WEEKS = 6;
+const DAYS_PER_WEEK = 7;
 
 /**
  * Weekly comparison data structure
@@ -96,10 +106,10 @@ function parseCliArgs(): AnalyzeOptions {
 /**
  * Main analyze function
  */
-async function analyzeWeek(): Promise<void> {
+async function analyzeWeek(cliOptions?: AnalyzeOptions): Promise<WeeklyAnalysis | void> {
   console.log('📊 intervals.icu Weekly Analysis Generator\n');
 
-  const options = parseCliArgs();
+  const options = cliOptions ?? parseCliArgs();
   const monday = calculateMondayFromOptions(options);
   const mondayStr = formatDate(monday);
   const { monday: weekStart, sunday: weekEnd } = getWeekRange(monday);
@@ -107,15 +117,13 @@ async function analyzeWeek(): Promise<void> {
   console.log(`📅 Analyzing week: ${weekStart} to ${weekEnd}\n`);
 
   try {
+    assertWeekPublication(mondayStr, options.output);
     // Load wellness data
-    const wellnessDir = options.output || 'data/health/wellness';
-    const wellnessPath = join(wellnessDir, `${mondayStr}_wellness.json`);
-
-    if (!existsSync(wellnessPath)) {
-      console.error(`❌ Wellness data not found: ${wellnessPath}`);
-      console.error(`   Run: npm run intervals:fetch -- --date ${mondayStr}\n`);
-      process.exit(1);
-    }
+    const {
+      wellness: wellnessPath,
+      activities: activitiesPath,
+      events: eventsPath,
+    } = getWeekDataPaths(mondayStr, options.output);
 
     console.log(`📥 Loading wellness data from ${wellnessPath}...`);
     const wellnessData = await loadWellnessData(wellnessPath);
@@ -123,28 +131,51 @@ async function analyzeWeek(): Promise<void> {
 
     // Load activities data
     const dataDir = options.output || 'data/training/analysis';
-    const reportsTrainingDir = 'reports/training';
-    const activitiesPath = join(dataDir, `${mondayStr}_activities.json`);
-
-    if (!existsSync(activitiesPath)) {
-      console.error(`❌ Activities data not found: ${activitiesPath}`);
-      console.error(`   Run: npm run intervals:fetch -- --date ${mondayStr}\n`);
-      process.exit(1);
-    }
+    const reportsTrainingDir = options.output
+      ? join(options.output, 'reports')
+      : 'reports/training';
 
     console.log(`📥 Loading activities data from ${activitiesPath}...`);
     const activitiesData = await loadActivitiesData(activitiesPath);
     console.log(`✓ Loaded ${activitiesData.length} activities\n`);
 
+    // Load historical activities for fitness metrics (42-day / 6-week window) and previous-week load
+    const historicalActivities: ActivityData[] = [];
+    let previousWeekLoad: number | null = null;
+
+    for (let offsetWeek = 1; offsetWeek <= FITNESS_LOOKBACK_WEEKS; offsetWeek++) {
+      const priorMonday = addDays(monday, -DAYS_PER_WEEK * offsetWeek);
+      const priorMondayStr = formatDate(priorMonday);
+      const priorActivitiesPath = getWeekDataPaths(priorMondayStr, options.output).activities;
+
+      if (existsSync(priorActivitiesPath)) {
+        try {
+          assertWeekPublication(priorMondayStr, options.output);
+          const priorActivities = await loadActivitiesData(priorActivitiesPath);
+          historicalActivities.push(...priorActivities);
+
+          if (offsetWeek === 1) {
+            const priorTrainingActivities = priorActivities.filter((a) => !isBreathingExercise(a));
+            previousWeekLoad = Math.round(
+              priorTrainingActivities.reduce((sum, a) => sum + (a.icu_training_load || 0), 0)
+            );
+          }
+        } catch (error) {
+          log.warn('Could not load historical activities', {
+            path: priorActivitiesPath,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+    }
+
     // Load events data (planned workouts)
-    const eventsPath = join(dataDir, `${mondayStr}_events.json`);
     let eventsData: EventData[] = [];
     let hasPlanData = false;
 
     if (existsSync(eventsPath)) {
       console.log(`📥 Loading planned workouts from ${eventsPath}...`);
-      const eventsFile = JSON.parse(readFileSync(eventsPath, 'utf-8')) as { events?: EventData[] };
-      eventsData = eventsFile.events || [];
+      eventsData = await loadEventsData(eventsPath);
       hasPlanData = true;
       console.log(`✓ Loaded ${eventsData.length} planned workouts\n`);
     } else {
@@ -163,7 +194,10 @@ async function analyzeWeek(): Promise<void> {
 
     // Calculate fitness metrics
     console.log('💪 Calculating fitness metrics...');
-    const { ctl, atl, tsb } = calculateFitnessWithHistory(activitiesData, monday);
+    const { ctl, atl, tsb } = calculateFitnessWithHistory(
+      [...historicalActivities, ...activitiesData],
+      monday
+    );
     console.log(`✓ Fitness metrics calculated`);
     console.log(`  • CTL (Fitness): ${ctl}`);
     console.log(`  • ATL (Fatigue): ${atl}`);
@@ -171,7 +205,7 @@ async function analyzeWeek(): Promise<void> {
 
     // Analyze training
     console.log('🏋️  Analyzing training data...');
-    const trainingSummary = analyzeTraining(activitiesData, mondayStr, ctl, atl, 0);
+    const trainingSummary = analyzeTraining(activitiesData, mondayStr, ctl, atl, previousWeekLoad);
     console.log(`✓ Training analysis complete`);
     console.log(`  • Total Load: ${trainingSummary.total_load_tss} TSS`);
     console.log(`  • Total Hours: ${trainingSummary.total_hours}h`);
@@ -270,6 +304,7 @@ async function analyzeWeek(): Promise<void> {
     console.log(`   Fitness (CTL): ${ctl}`);
     console.log(`   Form (TSB): ${tsb}`);
     console.log('');
+    return weeklyAnalysis;
   } catch (error) {
     log.error('Error analyzing week', {
       error: error instanceof Error ? error.message : String(error),
@@ -545,6 +580,7 @@ function runComparison(numWeeks: number, endMonday: Date, dataDir: string): void
   console.log('');
 }
 
+export type { AnalyzeOptions };
 export {
   analyzeWeek,
   parseCliArgs,

@@ -1,0 +1,17 @@
+{
+  "fetched_at": "2026-10-18T19:41:26.820Z",
+  "week_start": "2026-01-12",
+  "count": 1,
+  "events": [
+    {
+      "id": "storage-plan",
+      "athlete_id": "storage-athlete",
+      "start_date_local": "2026-01-12T10:00:00",
+      "category": "WORKOUT",
+      "type": "Run",
+      "name": "Easy run",
+      "moving_time": 3600,
+      "icu_training_load": 60
+    }
+  ]
+}
