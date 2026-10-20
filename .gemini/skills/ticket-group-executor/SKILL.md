@@ -54,7 +54,7 @@ Code changes and commit diffs describe *how* a system changed, but stakeholders 
    - Apply the `$eli5` skill philosophy: plain language, real-world analogies, and zero gatekeeping buzzwords.
    - Never use unexplained technical acronyms or compiler/framework internal terms (e.g., instead of "idempotent cache mutation", say "smart update that only changes what's needed without touching your saved files").
 2. **User Story & Real-World Value**:
-   - Ground the work in an explicit user story: *"As an athlete / user, I want [feature], so that [benefit]."*
+   - Ground the work in an explicit user story: *\"As an athlete / user, I want [feature], so that [benefit].\"*
    - Clearly articulate the "Before vs. After": what painful problem or risk existed before, and how the user's day-to-day experience is improved now.
 3. **Visual & Intuitive Structure**:
    - Use visual elements: high-contrast Before/After comparison cards, a 3-step visual workflow strip, color-coded status badges, and key metric tiles (e.g., "131 Tests Passing", "0 Broken Data").
@@ -69,7 +69,7 @@ Code changes and commit diffs describe *how* a system changed, but stakeholders 
 ## 2. Standard Ticket Group Lifecycle
 
 ```
-[Phase A: Setup & Baseline]
+[Phase A: Setup & Baseline (branch from origin/dev)]
         │
         ▼
 [Phase B: Ticket 1 (Test -> Fix -> Verify)]   <-- Worker: gemini-3.8-flash-high
@@ -84,10 +84,10 @@ Code changes and commit diffs describe *how* a system changed, but stakeholders 
 [Phase E: Quality Gates (Lint + Types) & Docs Impact]
         │
         ▼
-[Phase F: Independent Review -> Commit -> PR]        <-- Reviewer: codex:gpt-6.1-sol
+[Phase F: Independent Review -> Commit -> PR against dev] <-- Reviewer: codex:gpt-6.1-sol
         │
         ▼
-[Phase G: ELI5 HTML Summary Report & Handoff]        <-- Worker: gemini-3.8-flash-high / $eli5
+[Phase G: ELI5 HTML Summary Report & Handoff] <-- Worker: gemini-3.8-flash-high / $eli5
 ```
 
 ---
@@ -102,7 +102,7 @@ Follow this procedure:
 1. **Orientation**:
    - Read the target group prompt file.
    - Run `git status` to see if a feature branch or worktree is already established.
-   - If not, create the isolated branch specified in Phase A.
+   - If not, create the isolated branch specified in Phase A rooted at `origin/dev` (`git checkout -b <branch> origin/dev`).
 
 2. **Step Execution**:
    - Read the details of the active checkbox item.
@@ -117,7 +117,7 @@ Follow this procedure:
    - Check uncommitted diff (`git diff`).
    - Delegate code review to `codex:gpt-6.1-sol` (fallback `gemini-4-argon-high`), supplying diff, ticket specs, and real-run logs. Address substantive findings until CLEAR.
    - Commit cleanly using repository commit hooks (do not bypass hooks).
-   - Push and open a PR with Summary + Test Plan.
+   - Push and open a PR targeting the **`dev`** branch (`gh pr create --base dev ...`). All development features graduate through `dev` before release to `master`.
    - Register PR URL using the environment's PR linking tool (e.g. `link_pull_request`).
 
 5. **ELI5 HTML Summary Report & Final Handoff**:
