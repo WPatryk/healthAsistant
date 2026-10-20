@@ -291,6 +291,8 @@ describe('trainingpeaks-scraper', () => {
         { duration: '0:45:00', expected: 45 }, // HH:MM:SS -> 45 min
         { duration: '30min', expected: 30 }, // Xmin -> 30 min
         { duration: '1h 30m', expected: 90 }, // Xh Ym -> 90 min
+        { duration: '1h 30min', expected: 90 },
+        { duration: '2 hours 15 minutes', expected: 135 },
         { duration: '2h', expected: 120 }, // Xh -> 120 min
         { duration: '1:30', expected: 90 }, // HH:MM -> 90 min (1h 30m)
       ];

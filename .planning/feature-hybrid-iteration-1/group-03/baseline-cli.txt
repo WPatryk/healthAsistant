@@ -1,0 +1,5 @@
+valid 0 preserved: false workouts: 7
+rest 0 preserved: false workouts: 7
+missing 1 preserved: false workouts: 7
+unreadable 1 preserved: false workouts: 7
+wrong-week 1 preserved: false workouts: 7

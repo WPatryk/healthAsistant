@@ -1,0 +1,1 @@
+{"parsed":30,"converted":{"day":"Monday","date":"2026-10-19","description":"Long Bike","duration_minutes":30,"discipline":"Bike","trainer_notes":null}}

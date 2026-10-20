@@ -21,6 +21,14 @@ vi.mock('path', async () => {
   };
 });
 
+function getWrittenMarkdown(callIndex: number): string {
+  const content = vi.mocked(fs.writeFileSync).mock.calls[callIndex]?.[1];
+  if (typeof content !== 'string') {
+    throw new Error(`Expected Markdown text in write call ${callIndex}`);
+  }
+  return content;
+}
+
 describe('generate-recovery-summary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -34,7 +42,7 @@ describe('generate-recovery-summary', () => {
   });
 
   const createMockRecoveryAnalysis = (
-    overallStatus: string = 'well_recovered'
+    overallStatus: RecoveryAnalysis['overall_status'] = 'well_recovered'
   ): RecoveryAnalysis => ({
     overall_status: overallStatus,
     hrv_status: 'good',
@@ -53,6 +61,8 @@ describe('generate-recovery-summary', () => {
   });
 
   const createMockWellnessSummary = (): WellnessSummary => ({
+    days_with_data: 7,
+    missing_days: [],
     avg_hrv_rmssd: 65.5,
     hrv_trend: 'increasing',
     avg_sleep_hours: 7.8,
@@ -70,12 +80,22 @@ describe('generate-recovery-summary', () => {
     total_hours: 8.5,
     total_hours_formatted: '8h 30m',
     activities_count: 6,
-    activities_by_type: {
-      Run: 3,
-      Bike: 2,
-      Swim: 1,
+    by_discipline: {
+      Run: { count: 3, hours: 4, load_tss: 200 },
+      Ride: { count: 2, hours: 3, load_tss: 180 },
+      Swim: { count: 1, hours: 1.5, load_tss: 70 },
     },
-    avg_intensity: 0.68,
+    intensity_distribution: {
+      low_intensity_hours: 6.8,
+      moderate_intensity_hours: 1.275,
+      high_intensity_hours: 0.425,
+      low_intensity_percent: 80,
+      moderate_intensity_percent: 15,
+      high_intensity_percent: 5,
+    },
+    rest_days: 1,
+    easy_days: 4,
+    hard_days: 2,
   });
 
   describe('generateRecoverySummary', () => {
@@ -92,7 +112,7 @@ describe('generate-recovery-summary', () => {
       expect(fs.writeFileSync).toHaveBeenCalled();
       expect(filePath).toBe('reports/training/2025-01-06_recovery-summary.md');
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('# Recovery Summary: Week of 2025-01-06');
       expect(markdownContent).toContain('🟢 Overall Recovery Status: Well Recovered');
       expect(markdownContent).toContain('Your body is well-recovered and ready for training');
@@ -107,11 +127,9 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('🟡 Overall Recovery Status: Recovering');
-      expect(markdownContent).toContain(
-        'You are currently recovering from recent training load'
-      );
+      expect(markdownContent).toContain('You are currently recovering from recent training load');
     });
 
     it('generates recovery summary with fatigued status', () => {
@@ -123,7 +141,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('🟠 Overall Recovery Status: Fatigued');
       expect(markdownContent).toContain('Significant fatigue is present');
     });
@@ -137,7 +155,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('🔴 Overall Recovery Status: At Risk');
       expect(markdownContent).toContain('CRITICAL');
       expect(markdownContent).toContain('Immediate rest is recommended');
@@ -171,7 +189,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('🚨 Red Flags');
       expect(markdownContent).toContain('HRV dropped significantly');
       expect(markdownContent).toContain('Sleep quality below 6 hours');
@@ -188,7 +206,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('✅ No Red Flags Detected');
       expect(markdownContent).toContain('Recovery markers are within normal ranges');
     });
@@ -196,6 +214,8 @@ describe('generate-recovery-summary', () => {
     it('includes wellness metrics with N/A for missing values', () => {
       const recovery = createMockRecoveryAnalysis();
       const wellness: WellnessSummary = {
+        days_with_data: 7,
+        missing_days: [],
         avg_hrv_rmssd: undefined,
         hrv_trend: undefined,
         avg_sleep_hours: 7.8,
@@ -213,7 +233,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Average HRV (rMSSD):** N/A ms (N/A)');
       expect(markdownContent).toContain('Average Resting HR:** N/A bpm (N/A)');
       expect(markdownContent).toContain('Average Sleep:** 7.8 hours/night');
@@ -228,7 +248,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Weekly TSS:** 450 (8h 30m)');
     });
 
@@ -241,35 +261,35 @@ describe('generate-recovery-summary', () => {
       generateRecoverySummary(recovery, wellness, training, 45.2, 38.5, 30, {
         weekStart: '2025-01-06',
       });
-      let markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      let markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Well-rested (possible detraining)');
 
       // Fresh and race-ready
       generateRecoverySummary(recovery, wellness, training, 45.2, 38.5, 15, {
         weekStart: '2025-01-06',
       });
-      markdownContent = (fs.writeFileSync as any).mock.calls[1][1];
+      markdownContent = getWrittenMarkdown(1);
       expect(markdownContent).toContain('Fresh and race-ready');
 
       // Productive training zone
       generateRecoverySummary(recovery, wellness, training, 45.2, 38.5, 0, {
         weekStart: '2025-01-06',
       });
-      markdownContent = (fs.writeFileSync as any).mock.calls[2][1];
+      markdownContent = getWrittenMarkdown(2);
       expect(markdownContent).toContain('Productive training zone');
 
       // Fatigued but adapting
       generateRecoverySummary(recovery, wellness, training, 45.2, 38.5, -15, {
         weekStart: '2025-01-06',
       });
-      markdownContent = (fs.writeFileSync as any).mock.calls[3][1];
+      markdownContent = getWrittenMarkdown(3);
       expect(markdownContent).toContain('Fatigued but adapting');
 
       // Severely fatigued
       generateRecoverySummary(recovery, wellness, training, 45.2, 38.5, -35, {
         weekStart: '2025-01-06',
       });
-      markdownContent = (fs.writeFileSync as any).mock.calls[4][1];
+      markdownContent = getWrittenMarkdown(4);
       expect(markdownContent).toContain('Severely fatigued (overreaching risk)');
     });
 
@@ -289,7 +309,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Take an extra rest day this week');
       expect(markdownContent).toContain('Focus on easy aerobic training');
       expect(markdownContent).toContain('Increase sleep target to 8 hours');
@@ -308,7 +328,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Take 2-3 days of complete rest');
       expect(markdownContent).toContain('Prioritize 8+ hours of sleep');
       expect(markdownContent).toContain("Reduce next week's training volume by 30-40%");
@@ -324,7 +344,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Include at least 2 rest days this week');
       expect(markdownContent).toContain('Keep intensity low-to-moderate');
       expect(markdownContent).toContain('Monitor HRV and sleep quality daily');
@@ -340,7 +360,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('Continue with planned training progression');
       expect(markdownContent).toContain('Maintain current recovery practices');
       expect(markdownContent).toContain('Monitor wellness metrics for any declines');
@@ -361,7 +381,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('**HRV:** HRV showing positive trend');
       expect(markdownContent).toContain('**Sleep:** Sleep duration consistent');
       expect(markdownContent).toContain('**Training Load:** Training load well managed');
@@ -383,7 +403,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('**HRV:** HRV showing positive trend');
       expect(markdownContent).toContain('**Training Load:** Training load well managed');
       expect(markdownContent).not.toContain('**Sleep:**');
@@ -403,7 +423,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('0.85 (Strong positive correlation)');
       expect(markdownContent).toContain('-0.72 (Strong negative correlation)');
     });
@@ -420,7 +440,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('0.55 (Moderate positive correlation)');
       expect(markdownContent).toContain('-0.42 (Weak negative correlation)');
     });
@@ -437,7 +457,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('0.25 (Very weak positive correlation)');
       expect(markdownContent).toContain('-0.15 (Very weak negative correlation)');
     });
@@ -453,7 +473,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('## 📈 Correlations');
       expect(markdownContent).not.toContain('HRV vs Training Load:');
       expect(markdownContent).not.toContain('Sleep vs Performance:');
@@ -468,7 +488,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('**Period:** 2025-01-06 to 2025-01-12');
     });
 
@@ -481,7 +501,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('**Generated:**');
       expect(markdownContent).toContain('Monday, January 13, 2025');
     });
@@ -498,14 +518,16 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('🟢 Good');
       expect(markdownContent).toContain('🟡 Moderate');
       expect(markdownContent).toContain('🔴 Low');
     });
 
     it('handles unknown status with default emoji', () => {
-      const recovery = createMockRecoveryAnalysis('unknown_status');
+      const recovery = createMockRecoveryAnalysis();
+      // Simulate an untyped legacy record to exercise the defensive display fallback.
+      Object.defineProperty(recovery, 'overall_status', { value: 'unknown_status' });
       const wellness = createMockWellnessSummary();
       const training = createMockTrainingSummary();
 
@@ -513,7 +535,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('⚪ Overall Recovery Status: Unknown Status');
     });
 
@@ -526,7 +548,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('## 📅 Next Steps');
       expect(markdownContent).toContain('/training-analyst');
       expect(markdownContent).toContain('/intervals-weekly-review');
@@ -541,7 +563,7 @@ describe('generate-recovery-summary', () => {
         weekStart: '2025-01-06',
       });
 
-      const markdownContent = (fs.writeFileSync as any).mock.calls[0][1];
+      const markdownContent = getWrittenMarkdown(0);
       expect(markdownContent).toContain('This is an automated recovery summary');
       expect(markdownContent).toContain('medical trainer');
     });

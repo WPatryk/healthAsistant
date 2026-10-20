@@ -6,7 +6,7 @@
  */
 
 import type { ActivityData, TrainingSummary } from '../types/intervals-types.js';
-import { formatDate, getWeekRange, formatHoursAsTime } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, formatHoursAsTime, parseDate } from '../utils/date-helpers.js';
 
 /**
  * Discipline statistics
@@ -57,7 +57,7 @@ function normalizeActivityType(type: string): string {
  * Detect if an activity is a breathing exercise
  * Breathing exercises help with recovery and sleep quality
  */
-function isBreathingExercise(activity: ActivityData): boolean {
+export function isBreathingExercise(activity: ActivityData): boolean {
   const name = (activity.name || '').toLowerCase();
   const type = activity.type.toLowerCase();
 
@@ -157,7 +157,7 @@ function countDayTypes(activities: ActivityData[], mondayDate: string) {
 
   // Generate all days of the week
   const allDays: string[] = [];
-  const mondayDateObj = new Date(monday);
+  const mondayDateObj = parseDate(monday);
   for (let i = 0; i < 7; i++) {
     const currentDate = new Date(mondayDateObj);
     currentDate.setDate(currentDate.getDate() + i);
@@ -205,7 +205,7 @@ export function analyzeTraining(
   mondayDate: string,
   ctl: number = 0,
   atl: number = 0,
-  previousWeekLoad: number = 0
+  previousWeekLoad: number | null = null
 ): TrainingSummary {
   // Separate breathing exercises from training activities
   const breathingExercises = activities.filter(isBreathingExercise);
@@ -261,8 +261,12 @@ export function analyzeTraining(
   const tsb = ctl - atl;
 
   // Calculate load change from previous week
-  const loadChange =
-    previousWeekLoad > 0 ? ((totalLoad - previousWeekLoad) / previousWeekLoad) * 100 : 0;
+  const hasPreviousWeek = previousWeekLoad !== null && previousWeekLoad !== undefined;
+  const loadChange = hasPreviousWeek
+    ? previousWeekLoad > 0
+      ? Math.round(((totalLoad - previousWeekLoad) / previousWeekLoad) * 100 * 10) / 10
+      : 0
+    : null;
 
   // Calculate breathing exercise stats
   const breathingHours =
@@ -300,18 +304,10 @@ export function analyzeTraining(
     ctl,
     atl,
     tsb,
-    load_change_from_previous_week: Math.round(loadChange * 10) / 10,
+    load_change_from_previous_week: loadChange,
+    previous_week_load: hasPreviousWeek ? previousWeekLoad : null,
     rest_days,
     easy_days,
     hard_days,
   };
-}
-
-/**
- * Load activities data from file
- */
-export async function loadActivitiesData(filePath: string): Promise<ActivityData[]> {
-  const { readFileSync } = await import('fs');
-  const data = JSON.parse(readFileSync(filePath, 'utf-8')) as { activities?: ActivityData[] };
-  return data.activities || [];
 }

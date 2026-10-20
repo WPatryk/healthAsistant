@@ -4,8 +4,8 @@
  * Tests training data analysis including load calculation, intensity distribution,
  * and discipline-specific metrics.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { analyzeTraining, loadActivitiesData } from '../../../src/intervals/analyze-training.js';
+import { describe, it, expect } from 'vitest';
+import { analyzeTraining } from '../../../src/intervals/analyze-training.js';
 import type { ActivityData } from '../../../src/types/intervals-types.js';
 
 /**
@@ -411,7 +411,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.power_metrics.avg_avg_watts).toBe(200);
+        expect(result.power_metrics?.avg_avg_watts).toBe(200);
       });
 
       it('should calculate average normalized power', () => {
@@ -422,7 +422,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.power_metrics.avg_np).toBe(220);
+        expect(result.power_metrics?.avg_np).toBe(220);
       });
 
       it('should calculate total kilojoules', () => {
@@ -439,7 +439,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.power_metrics.total_kj).toBe(1368);
+        expect(result.power_metrics?.total_kj).toBe(1368);
       });
 
       it('should ignore activities without power data', () => {
@@ -451,7 +451,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.power_metrics.avg_avg_watts).toBe(200); // Only first activity
+        expect(result.power_metrics?.avg_avg_watts).toBe(200); // Only first activity
       });
 
       it('should calculate average intensity factor', () => {
@@ -463,7 +463,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.power_metrics.avg_intensity).toBe(0.8);
+        expect(result.power_metrics?.avg_intensity).toBe(0.8);
       });
     });
 
@@ -477,7 +477,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.hr_metrics.avg_avg_hr).toBe(150);
+        expect(result.hr_metrics?.avg_avg_hr).toBe(150);
       });
 
       it('should calculate average max heart rate', () => {
@@ -489,7 +489,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.hr_metrics.avg_max_hr).toBe(180);
+        expect(result.hr_metrics?.avg_max_hr).toBe(180);
       });
 
       it('should calculate average HRR percent', () => {
@@ -501,7 +501,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.hr_metrics.avg_hrr_percent).toBeCloseTo(70, 1);
+        expect(result.hr_metrics?.avg_hrr_percent).toBeCloseTo(70, 1);
       });
 
       it('should ignore activities without HR data', () => {
@@ -513,7 +513,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.hr_metrics.avg_avg_hr).toBe(150);
+        expect(result.hr_metrics?.avg_avg_hr).toBe(150);
       });
     });
 
@@ -532,7 +532,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.pace_metrics.avg_pace_min_per_km).toBe(5);
+        expect(result.pace_metrics?.avg_pace_min_per_km).toBe(5);
       });
 
       it('should calculate average speed from pace', () => {
@@ -545,8 +545,8 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.pace_metrics.avg_pace_min_per_km).toBe(5);
-        expect(result.pace_metrics.avg_speed_kmh).toBe(12);
+        expect(result.pace_metrics?.avg_pace_min_per_km).toBe(5);
+        expect(result.pace_metrics?.avg_speed_kmh).toBe(12);
       });
 
       it('should only calculate pace for Run activities', () => {
@@ -563,7 +563,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.pace_metrics.avg_pace_min_per_km).toBe(5); // Only run counted
+        expect(result.pace_metrics?.avg_pace_min_per_km).toBe(5); // Only run counted
       });
 
       it('should return zero when no run activities', () => {
@@ -576,8 +576,8 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.pace_metrics.avg_pace_min_per_km).toBe(0);
-        expect(result.pace_metrics.avg_speed_kmh).toBe(0);
+        expect(result.pace_metrics?.avg_pace_min_per_km).toBe(0);
+        expect(result.pace_metrics?.avg_speed_kmh).toBe(0);
       });
 
       it('should ignore runs with zero distance', () => {
@@ -594,7 +594,7 @@ describe('analyze-training', () => {
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.pace_metrics.avg_pace_min_per_km).toBe(5);
+        expect(result.pace_metrics?.avg_pace_min_per_km).toBe(5);
       });
     });
 
@@ -722,12 +722,22 @@ describe('analyze-training', () => {
         expect(result.load_change_from_previous_week).toBe(0);
       });
 
-      it('should default to 0 when previousWeekLoad not provided', () => {
+      it('should return null when previousWeekLoad is not provided', () => {
         const activities = [createActivity('2025-01-06', 'Run', { icu_training_load: 100 })];
 
         const result = analyzeTraining(activities, '2025-01-06');
 
-        expect(result.load_change_from_previous_week).toBe(0);
+        expect(result.previous_week_load).toBeNull();
+        expect(result.load_change_from_previous_week).toBeNull();
+      });
+
+      it('should record previous_week_load when provided', () => {
+        const activities = [createActivity('2025-01-06', 'Run', { icu_training_load: 100 })];
+
+        const result = analyzeTraining(activities, '2025-01-06', 0, 0, 80);
+
+        expect(result.previous_week_load).toBe(80);
+        expect(result.load_change_from_previous_week).toBe(25);
       });
     });
 
@@ -760,70 +770,6 @@ describe('analyze-training', () => {
 
         expect(Number.isInteger(result.total_load_tss)).toBe(true);
       });
-    });
-  });
-
-  describe('loadActivitiesData', () => {
-    beforeEach(() => {
-      vi.resetModules();
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it('should load activities from file', async () => {
-      const mockData = {
-        activities: [
-          {
-            id: 'activity-1',
-            start_date_local: '2025-01-06T10:00:00',
-            type: 'Run',
-            icu_training_load: 50,
-          },
-          {
-            id: 'activity-2',
-            start_date_local: '2025-01-07T10:00:00',
-            type: 'Ride',
-            icu_training_load: 80,
-          },
-        ],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toHaveLength(2);
-      expect(result[0].id).toBe('activity-1');
-    });
-
-    it('should return empty array when activities property is missing', async () => {
-      const mockData = {};
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toEqual([]);
-    });
-
-    it('should handle empty activities array', async () => {
-      const mockData = {
-        activities: [],
-      };
-
-      vi.doMock('fs', () => ({
-        readFileSync: vi.fn(() => JSON.stringify(mockData)),
-      }));
-
-      const result = await loadActivitiesData('/path/to/file.json');
-
-      expect(result).toEqual([]);
     });
   });
 });

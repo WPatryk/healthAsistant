@@ -123,6 +123,8 @@ Quick logging commands:
 
 The system includes automated scraping to import your real coach's training plans from TrainingPeaks.
 
+The import verifies the requested week and readable content for every day. Confirmed rest days produce no workout entries; missing days or unreadable content abort before saving, preserving the existing plan and preventing the combined workflow from reaching calendar sync. Compound durations such as `1h 30min` are stored as 90 minutes. A completely empty week stores an empty workout list, which sync rejects without calendar writes.
+
 ### Why This Matters
 If you work with a human coach who provides plans via TrainingPeaks, their plan becomes the **PRIMARY** training source. The AI triathlon coach shifts to analysis/comparison mode, and all other agents (nutritionist, strength coach, cook) coordinate around your coach's actual plan.
 
@@ -176,7 +178,12 @@ intervals.icu is a powerful training platform that tracks:
 
 **Automated Data Fetching**
 - Fetch wellness and activity data for any week or date range
-- Automatic retry with exponential backoff for reliability
+- The API client owns one retry budget per request: three total attempts by default; fetch callers do not restart it.
+- Rate limits (429) wait 60 seconds between attempts. Server and network failures wait 2 then 4 seconds by default. Authentication and other client errors stop immediately.
+- Exhausted requests retain the final remote status and error details. A single-week fetch reports failure without saving that failed refresh.
+- Retry settings: `RETRY_MAX_ATTEMPTS` controls total attempts and `RETRY_DELAY_MS` controls the server/network base delay. The 60-second rate-limit wait is fixed.
+- Every GET, create, update and delete attempt has a fixed 30-second deadline (`REQUEST.DEADLINE_MS`), including response-body reads and error-body reads. A timeout cancels that attempt and uses the same retry budget; three stalled attempts take about 96 seconds with default delays. Empty HTTP204 deletes still succeed.
+- Timeout troubleshooting: `Request timed out after 30000ms` retains a `TimeoutError` cause. Check connectivity or service responsiveness; this fixed deadline is not an environment setting. Completed HTTP failures still retain status and response details. Timers are released after success or rejection.
 - Rate limiting to respect API constraints
 - Smart caching to avoid redundant fetches
 
@@ -238,6 +245,8 @@ npm run intervals:fetch -- --week last
 # Date range (week by week)
 npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
 ```
+
+Historical ranges report fetched, skipped and failed weeks separately, including the Monday dates of failed weeks. A successfully fetched week with no records still counts as fetched. If any week fails, the command finishes processing the range, prints an incomplete summary and exits with status 1. Successfully saved weeks stay on disk. After correcting the reported problem, rerun the same range and output directory without `--force`: existing weeks are skipped and missing weeks are fetched. A range with no failures exits with status 0.
 
 **3. Analyze Week Data**
 ```bash
@@ -318,6 +327,8 @@ Provides expert interpretation and actionable insights.
 - Agent coordination (Medical Trainer, Triathlon Coach)
 
 ### Data Files
+
+Fetch and analysis use the [shared weekly storage contract](WEEKLY_STORAGE.md). It documents unchanged raw envelopes and paths, the completion record, interrupted-refresh recovery, compatible legacy reads, custom output directories, required-file errors, optional plan behavior and actual disk tests.
 
 **Automated Data (Scripts):**
 ```
@@ -421,11 +432,25 @@ When poor metrics are detected (low HRV, poor sleep) and context is missing, the
 Automatically compares your planned workouts (from intervals.icu calendar) against actual completed activities to track training plan adherence:
 
 **What Gets Compared:**
-- **Matched Workouts**: Activities that align with planned workouts (exact/close/loose match quality)
+- **Matched Workouts**: Compatible sports on the same day, with each activity used once (exact/close/loose match quality)
 - **Missed Workouts**: Planned sessions that weren't completed (impact assessment: high/medium/low)
 - **Unplanned Workouts**: Activities done outside the plan (categorized: recovery/make-up/spontaneous)
 - **Load Adherence**: How closely actual training load matches planned load
 - **Daily Adherence**: Day-by-day comparison of planned vs actual
+
+Sport compatibility is checked before duration or load can earn a match. Existing aliases (for example Cycling/Bike→Ride, Swimming→Swim and Running→Run) are retained, along with the explicit Ride plan→VirtualRide activity and Run plan→VirtualRun activity cases. Equal duration and load cannot turn an incompatible sport into a completed plan.
+
+Per-sport load uses the planned event's `type` and the actual activity's `type` through the same existing normalization. A planned `category: WORKOUT` describes the event, not its sport. Older plans without a type retain category fallback. Virtual sports keep their existing separate load buckets; matching compatibility does not merge those buckets. Unmatched activities still count toward actual sport and overall load. Daily load status remains a load-only comparison, separate from session completion.
+
+For the synthetic [two-sport fixture](../tests/fixtures/intervals/plan-sports.json), the saved comparison and summary contain:
+
+| Sport | Planned load (TSS) | Actual load (TSS) |
+| --- | --- | --- |
+| Ride | 100 | 90 |
+| Swim | 60 | 100 |
+| Total | 160 | 190 |
+
+The compatible ride completes the ride plan. A ride cannot complete the swim plan, even with its exact duration and load; that swim stays missed and the incompatible activities stay unplanned.
 
 **Adherence Metrics:**
 - **Adherence Rate**: Percentage of planned workouts completed (target: >80%)
@@ -549,7 +574,7 @@ npm run fitatu:import -- --file /path/to/fitatu-export.csv
 
 ### Import validation and week selection
 
-The importer saves one Monday–Sunday week. Use `--date YYYY-MM-DD` or `--week current|last` to select it; without either option it selects the week containing the oldest valid entry. Importing every represented week automatically remains separate work.
+With no explicit week selector, the importer groups all valid entries into Monday–Sunday weeks and saves every represented week automatically (without creating empty gap weeks). When `--date YYYY-MM-DD` or `--week current|last|N` is provided, import is limited to the selected week and valid entries outside that week are clearly reported as excluded. Dates must be real local calendar dates; numeric week selectors must be nonnegative whole decimal counts (0 means current). See [calendar dates and week selectors](WEEKLY_STORAGE.md#calendar-dates-and-week-selectors) for timezone behavior, fetch ranges, comparison counts and rejected input.
 
 Calories, protein, carbohydrate and fat columns are required. Polish headers and the existing English aliases are supported. Each required cell must contain a complete nonnegative decimal; surrounding whitespace, zero, dot decimals and comma decimals are accepted. Scientific notation, units, negative values and non-finite numbers are rejected. A comma is always interpreted as a decimal separator, never as thousands grouping. Values retain the existing rounding to one decimal place.
 

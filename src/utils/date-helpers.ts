@@ -7,11 +7,14 @@
 
 import { TIME } from './constants';
 
+const ISO_TIMESTAMP_PATTERN =
+  /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+
 /**
  * Parse date string in unambiguous formats only
  *
  * Supports only:
- * - YYYY-MM-DD (ISO 8601 date format)
+ * - YYYY-MM-DD (validated local calendar date, at local midnight)
  * - ISO 8601 full format (YYYY-MM-DDTHH:mm:ss.sssZ)
  *
  * @param dateStr - Date string to parse
@@ -32,13 +35,28 @@ export function parseDate(dateStr: string): Date {
     const year = parseInt(isoDateMatch[1], 10);
     const month = parseInt(isoDateMatch[2], 10) - 1; // Months are 0-indexed
     const day = parseInt(isoDateMatch[3], 10);
-    return new Date(year, month, day);
+    // setFullYear avoids JavaScript's 1900 offset for years 00–99.
+    const date = new Date(0);
+    date.setFullYear(year, month, day);
+    date.setHours(0, 0, 0, 0);
+    if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) {
+      throw new Error(`Invalid calendar date: "${dateStr}". Use a real YYYY-MM-DD date.`);
+    }
+    return date;
   }
 
-  // Try ISO 8601 full format (with time)
-  const date = new Date(dateStr);
-  if (!isNaN(date.getTime()) && dateStr.includes('T')) {
-    return date;
+  const isoTimestampMatch = dateStr.match(ISO_TIMESTAMP_PATTERN);
+  if (isoTimestampMatch) {
+    const [year, month, day] = isoTimestampMatch.slice(1, 4).map(Number);
+    const calendarDate = new Date(0);
+    calendarDate.setUTCFullYear(year, month - 1, day);
+    const timestamp = new Date(dateStr);
+    const isRealCalendarDay =
+      calendarDate.getUTCMonth() === month - 1 && calendarDate.getUTCDate() === day;
+    if (isRealCalendarDay && !isNaN(timestamp.getTime())) {
+      return timestamp;
+    }
+    throw new Error(`Invalid calendar date: "${dateStr}". Use a real ISO 8601 timestamp.`);
   }
 
   throw new Error(
@@ -114,7 +132,7 @@ export function getWeekDates(weekStartDate: string | Date): Date[] {
  * ```
  */
 export function formatDate(date: Date): string {
-  const year = date.getFullYear();
+  const year = String(date.getFullYear()).padStart(4, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
@@ -252,18 +270,18 @@ export function parseDuration(durationStr?: string): number | undefined {
     return hours * TIME.MINUTES_PER_HOUR + minutes;
   }
 
-  // Try minutes only
-  const minMatch = durationStr.match(/(\d+)\s*min/i);
-  if (minMatch) {
-    return parseInt(minMatch[1]);
-  }
-
   // Try hours and minutes
   const hourMinMatch = durationStr.match(/(\d+)\s*h(?:our)?s?\s*(\d+)\s*m(?:in)?/i);
   if (hourMinMatch) {
     const hours = parseInt(hourMinMatch[1]);
     const minutes = parseInt(hourMinMatch[2]);
     return hours * TIME.MINUTES_PER_HOUR + minutes;
+  }
+
+  // Try minutes only
+  const minMatch = durationStr.match(/(\d+)\s*min/i);
+  if (minMatch) {
+    return parseInt(minMatch[1]);
   }
 
   // Try hours only

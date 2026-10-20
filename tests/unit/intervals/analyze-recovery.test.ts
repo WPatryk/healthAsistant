@@ -28,7 +28,6 @@ const createMockWellnessSummary = (overrides?: Partial<WellnessSummary>): Wellne
   hrv_trend: 'stable',
   hrv_coefficient_variation: 8,
   avg_sleep_hours: 7.5,
-  avg_sleep_quality: 7,
   avg_readiness: 7,
   avg_fatigue: 4,
   avg_soreness: 3,
@@ -44,11 +43,16 @@ const createMockTrainingSummary = (overrides?: Partial<TrainingSummary>): Traini
   rest_days: 2,
   load_change_from_previous_week: 5,
   intensity_distribution: {
+    low_intensity_hours: 6.4,
+    moderate_intensity_hours: 1.2,
+    high_intensity_hours: 0.4,
     low_intensity_percent: 80,
-    medium_intensity_percent: 15,
+    moderate_intensity_percent: 15,
     high_intensity_percent: 5,
   },
-  discipline_breakdown: {},
+  by_discipline: {},
+  easy_days: 4,
+  hard_days: 1,
   ...overrides,
 });
 
@@ -150,11 +154,10 @@ describe('assessSleepStatus', () => {
   });
 
   describe('duration-based fallback (when score unavailable)', () => {
-    it('returns good for 8+ hours and quality > 7 when score missing', () => {
+    it('returns good for 8+ hours when score missing', () => {
       const wellnessSummary = createMockWellnessSummary({
         avg_sleep_score: undefined,
         avg_sleep_hours: 8.5,
-        avg_sleep_quality: 8,
       });
       const trainingSummary = createMockTrainingSummary();
       const wellnessData = [createMockWellnessData()];
@@ -168,7 +171,6 @@ describe('assessSleepStatus', () => {
       const wellnessSummary = createMockWellnessSummary({
         avg_sleep_score: undefined,
         avg_sleep_hours: 6,
-        avg_sleep_quality: 7,
       });
       const trainingSummary = createMockTrainingSummary();
       const wellnessData = [createMockWellnessData()];
@@ -178,11 +180,10 @@ describe('assessSleepStatus', () => {
       expect(result.sleep_status).toBe('poor');
     });
 
-    it('returns moderate for 7-8 hours with moderate quality when score missing', () => {
+    it('returns moderate for 7-8 hours when score missing', () => {
       const wellnessSummary = createMockWellnessSummary({
         avg_sleep_score: undefined,
         avg_sleep_hours: 7.5,
-        avg_sleep_quality: 6,
       });
       const trainingSummary = createMockTrainingSummary();
       const wellnessData = [createMockWellnessData()];
@@ -197,7 +198,6 @@ describe('assessSleepStatus', () => {
       const wellnessSummary = createMockWellnessSummary({
         avg_sleep_score: 45, // Poor
         avg_sleep_hours: 9, // Would be good by duration
-        avg_sleep_quality: 9,
       });
       const trainingSummary = createMockTrainingSummary();
       const wellnessData = [createMockWellnessData()];

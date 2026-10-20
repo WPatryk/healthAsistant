@@ -1,0 +1,8 @@
+{
+  "implementationRevision": "c2165eb5cc254a93f286bb8414a6440c7a7e3d9a",
+  "base": "d375d443af1aeb3466430880aec57f1fb04b4810",
+  "deltaPatch": "review-delivery.patch",
+  "sha256": "3e6886f3711cfa9a23de9d6f7cbd777ac83a70f31d9ddfa32eb95b1c3e0f790a",
+  "review1": "CLEAR; no findings",
+  "scope": "Full implementation commit plus handoff-only delta; no source or test changes"
+}

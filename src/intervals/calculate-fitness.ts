@@ -10,7 +10,7 @@
  */
 
 import type { ActivityData } from '../types/intervals-types.js';
-import { formatDate, addDays } from '../utils/date-helpers.js';
+import { formatDate, addDays, parseDate } from '../utils/date-helpers.js';
 
 /**
  * Fitness metrics for a specific date
@@ -152,7 +152,7 @@ export function calculateFitnessWithHistory(
 
   // Filter activities within the date range
   const relevantActivities = activities.filter((a) => {
-    const activityDate = new Date(a.start_date_local.split('T')[0]);
+    const activityDate = parseDate(a.start_date_local.split('T')[0]);
     return activityDate >= startDate && activityDate <= endDate;
   });
 

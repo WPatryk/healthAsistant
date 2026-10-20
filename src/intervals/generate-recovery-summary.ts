@@ -7,6 +7,7 @@
 
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
+import { getWeekRange } from '../utils/date-helpers.js';
 import type {
   RecoveryAnalysis,
   WellnessSummary,
@@ -177,9 +178,7 @@ Or use the complete weekly review workflow:
  */
 
 function getWeekEndDate(weekStart: string): string {
-  const date = new Date(weekStart);
-  date.setDate(date.getDate() + 6);
-  return date.toISOString().split('T')[0];
+  return getWeekRange(weekStart).sunday;
 }
 
 function getRecoveryStatusEmoji(status: string): string {

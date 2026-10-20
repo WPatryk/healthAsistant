@@ -7,6 +7,7 @@
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
+import { getWeekRange } from '../utils/date-helpers.js';
 import type { AIInsights, AgentCoordination, Comparisons } from '../types/ai-insights-types.js';
 
 /**
@@ -304,9 +305,7 @@ ${insights.follow_up ? formatFollowUp(insights.follow_up) : ''}
  */
 
 function getWeekEndDate(weekStart: string): string {
-  const date = new Date(weekStart);
-  date.setDate(date.getDate() + 6);
-  return date.toISOString().split('T')[0];
+  return getWeekRange(weekStart).sunday;
 }
 
 function formatStatus(status: string): string {

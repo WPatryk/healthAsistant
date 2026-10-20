@@ -7,12 +7,16 @@
 ## Current User Status
 
 ### Active Phase
-- **Phase**: In-Season / Competition Phase
-- **Week**: Initial setup - establishing baseline
-- **Focus**: Fat loss while maintaining elite triathlon performance
-- **Next Milestone**: 5-8 race starts during competition season
+
+> **Authoritative Source**: The active training phase, timeline, season goals, and volume priorities are owned solely by [`agents/context/current-phase.md`](./current-phase.md).
+
+- **Current Phase**: 6-week post-season detraining (refer to [`current-phase.md`](./current-phase.md) as the single source of truth for phase, effective dates, and season roadmap).
+- **Effective Resume Date**: `2026-11-09` (concludes detraining, starts goal period).
+- **Goal Endpoint**: Full Ironman on `2027-07-11`.
+- **Other Races**: Unspecified in TrainingPeaks; to be imported from coach plan as scheduled.
 
 ### Current Restrictions & Clearances
+
 - **ACL Status**: ✅ **FULLY CLEARED - NO RESTRICTIONS**
   - Left knee: 2+ years post second reconstruction (2023)
   - Complete rehabilitation achieved
@@ -23,19 +27,29 @@
 - **Other**: None
 
 ### This Week's Priorities
-- **Training**: Establish baseline training structure (6-7 triathlon + 1-2 strength sessions/week)
-- **Nutrition**: Calculate optimal calorie deficit for fat loss without compromising performance (~2,900 kcal/day target)
+
+- **Training**: Transition / detraining focus (unstructured recovery; see [`current-phase.md`](./current-phase.md); structured training resumes 2026-11-09)
+- **Nutrition**: Maintenance fueling supporting detraining activity levels (refer to [`current-phase.md`](./current-phase.md))
 - **Health**: Preventive monitoring despite full ACL recovery
-- **Recovery**: Ensure adequate rest with high training volume (7-9 sessions/week)
+- **Recovery**: High priority on restorative sleep and physical/mental recovery
 
 ---
 
 ## Inter-Agent Communication
 
 ### Agent Notes & Decisions
-*Agents: Add dated notes here when making decisions that affect other agents*
+
+_Agents: Add dated notes here when making decisions that affect other agents_
+
+#### 2026-10-19 - Training Phase Confirmation (Ticket 21)
+
+- **Decision**: Confirmed current training phase as 6-week post-season detraining concluding with structured resumption on 2026-11-09 toward the Full Ironman on 2027-07-11.
+- **Affects**: All agents (Triathlon Coach, Strength Coach, Nutritionist, Training Analyst, Coordinator).
+- **Authoritative Source**: `agents/context/current-phase.md` is the single source of truth for active phase, dates, and priorities.
+- **Action Required**: All agents must read `agents/context/current-phase.md` for active phase guidance without making competing phase assumptions.
 
 #### 2026-01-25 - Nutrition Plan Created (Week of Jan 26 - Feb 1)
+
 - **Decision**: Created periodized nutrition plan based on 11.25hr training volume
 - **Affects**: Cook (meal prep), all agents (fueling strategy)
 - **File**: `data/nutrition/plans/week-2026-01-26.json`
@@ -56,6 +70,7 @@
   - Monitor: Energy levels, recovery quality, weight trend
 
 #### 2026-01-25 - Training Plan Import (Week of Jan 26 - Feb 1)
+
 - **Decision**: Imported trainer's plan for week of 2026-01-26
 - **Affects**: All agents - this is the PRIMARY training plan
 - **Weekly Volume**: 11.25 hours total
@@ -75,6 +90,7 @@
   - Cook: Plan meals for high training days (Tue, Sun especially)
 
 #### 2025-11-17 - Real Coach Integration
+
 - **Status**: System modified to integrate real triathlon coach's plans
 - **Key Changes**:
   - User works with real triathlon coach via TrainingPeaks
@@ -90,6 +106,7 @@
   - AI agents support and coordinate around real coach's programming
 
 #### 2025-11-19 - Comprehensive 16-Week Strength Plan Created
+
 - **Status**: Complete periodized strength program designed and implemented
 - **File**: `data/training/plans/strength-16week-periodization.xlsx`
 - **Key Features**:
@@ -113,6 +130,7 @@
   - Strength Coach to update progress every 4 weeks
 
 #### 2025-11-17 - System Initialization
+
 - **Status**: User profile completed
 - **Key Information**:
   - Elite triathlete, 34 years old, 182cm, 82kg
@@ -127,7 +145,11 @@
 ---
 
 ## Data Recently Updated
-*Agents: Note when you update important data files*
+
+_Agents: Note when you update important data files_
+
+- **2026-10-19** - Confirmed training phase:
+  - `agents/context/current-phase.md`: 6-week post-season detraining; effective resume 2026-11-09 toward 2027-07-11 Full Ironman.
 
 - **2025-11-19** - Comprehensive strength training plan created:
   - `data/training/plans/strength-16week-periodization.xlsx`: Complete 16-week periodized program
@@ -137,12 +159,13 @@
 - **2025-11-17** - System setup completed all user profile files:
   - profile.md: Complete user information, equipment, supplementation
   - acl-injury-history.md: Full ACL history - CURRENTLY FULLY CLEARED
-  - current-phase.md: In-season phase with fat loss goal
+  - current-phase.md: Off-season baseline setup (historical)
 
 ---
 
 ## Pending Cross-Agent Tasks
-*Coordination needed between multiple agents*
+
+_Coordination needed between multiple agents_
 
 - [x] **Task**: Import first week's training plan from TrainingPeaks
   - **Tool**: `import-trainer-plan`
@@ -164,7 +187,8 @@
 ---
 
 ## User Feedback & Adjustments
-*Important user feedback that all agents should know*
+
+_Important user feedback that all agents should know_
 
 - **2025-11-17**: User works with a real triathlon coach who provides weekly plans via TrainingPeaks. This is the PRIMARY training source. AI Triathlon Coach provides analysis and education only, not primary programming.
 
@@ -174,47 +198,45 @@
 
 ## Quick Reference: Current Numbers
 
-| Metric | Current Value | Target | Last Updated |
-|--------|--------------|--------|--------------|
-| Daily Calories | 3,049 kcal avg (periodized 2,132-4,048) | Fat loss with performance | 2026-01-25 |
-| Weekly Training Hours | 11.25 hrs (Week Jan 26) | Maintain current | 2026-01-25 |
-| Body Weight | 82 kg | 72 kg (-0.5 kg/week target) | 2026-01-25 |
-| Sleep Average | TBD | 7-9 hrs | - |
-| Training Sessions/Week | 7-9 sessions | 6-7 tri + 1-2 strength | 2025-11-17 |
-| Daily Steps | 15,000 avg | Maintain | 2024 annual avg |
+| Metric                 | Current Value                           | Target                      | Last Updated    |
+| ---------------------- | --------------------------------------- | --------------------------- | --------------- |
+| Daily Calories         | 3,049 kcal avg (periodized 2,132-4,048) | See current-phase.md        | 2026-01-25      |
+| Weekly Training Hours  | 11.25 hrs (Week Jan 26)                 | See current-phase.md        | 2026-01-25      |
+| Body Weight            | 82 kg                                   | 72 kg (-0.5 kg/week target) | 2026-01-25      |
+| Sleep Average          | TBD                                     | 7-9 hrs                     | -               |
+| Training Sessions/Week | See current-phase.md                    | See current-phase.md        | 2026-10-19      |
+| Daily Steps            | 15,000 avg                              | Maintain                    | 2024 annual avg |
 
 ---
 
 ## Critical Information for All Agents
 
 ### ACL Status - READ CAREFULLY
+
 **User has history of TWO ACL reconstructions on LEFT knee:**
+
 - First reconstruction: 2010 (held 13 years)
 - Second reconstruction: 2023 (2+ years ago)
 - **Current status**: FULLY CLEARED, no restrictions
-- **Training at**: Elite level with 5-8 races/season
+- **Training at**: Confirmed goal endpoint: Full Ironman on 2027-07-11
 - **Agent responsibility**: While no restrictions exist, emphasize PREVENTIVE care:
   - Strength Coach: Include knee-protective exercises
   - Triathlon Coach: Monitor volume/recovery
   - Medical Trainer: Annual check-ups recommended
   - All coaches: Any knee discomfort should be addressed immediately
 
-### Training Load
-**HIGH VOLUME**: 7-9 sessions/week
-- This is elite-level training volume
-- Recovery is CRITICAL
-- Nutrition must support this load (especially during fat loss phase)
-- Monitor for signs of overtraining
+### Training Phase & Load Ownership
 
-### Fat Loss Challenge
-**User goal: Fat loss while maintaining performance**
-- Risk: Under-fueling with high training volume
-- Nutritionist: Calculate conservative deficit
-- All coaches: Monitor energy levels, recovery, performance
-- If performance drops, reassess calorie target
+**Authoritative Single Source of Truth**:
+
+- Active training phase, effective dates, and volume priorities are defined exclusively in [`agents/context/current-phase.md`](./current-phase.md).
+- Do not assert competing present-tense phases in role files or ad-hoc agent messages.
+- Scheduled workouts are anchored strictly by the real coach's plan imported via TrainingPeaks (`data/training/plans/trainer-plan-*.json`).
 
 ### Supplementation
+
 User has comprehensive protocol in place:
+
 - Daily: Creatine, Omega-3, Vitamin D, Choline+Inositol, Magnesium, B-Complex
 - Training: Collagen, pre-workout, electrolytes, isotonic
 - Periodized: Tart cherry, rhodiola rosea
@@ -222,5 +244,5 @@ User has comprehensive protocol in place:
 
 ---
 
-**Last Updated**: 2026-01-25
+**Last Updated**: 2026-10-19
 **Next Review**: Weekly or as major changes occur

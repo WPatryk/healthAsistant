@@ -128,8 +128,8 @@ Usage:
   npm run tp:import-and-sync [options]
 
 Options:
-  -d, --date <YYYY-MM-DD>   Specific date (will find Monday of that week)
-  -w, --week <last|current> Relative week (default: current)
+  -d, --date <YYYY-MM-DD>   Real local calendar date (selects its Monday–Sunday week)
+  -w, --week <last|current|N> Nonnegative whole weeks ago (0 = current; default: current)
   --skip-scrape             Skip scraping (use existing JSON file)
   --dry-run                 Preview changes without syncing
   --no-headless             Show browser during scraping

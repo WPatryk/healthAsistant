@@ -9,7 +9,6 @@ import {
 } from '../../../src/intervals/save-ai-insights.js';
 import type { AIInsights } from '../../../src/types/ai-insights-types.js';
 import * as fs from 'fs';
-import * as path from 'path';
 
 // Mock filesystem
 vi.mock('fs', () => ({
@@ -38,10 +37,10 @@ describe('save-ai-insights', () => {
     analysis_version: '1.0.0',
     executive_summary: 'Well-recovered week with strong training load',
     wellness_assessment: {
-      overall_status: 'well_recovered',
-      hrv_status: 'good',
+      overall_status: 'good',
+      hrv_status: 'high',
       hrv_interpretation: 'HRV trending upward',
-      sleep_status: 'good',
+      sleep_status: 'adequate',
       sleep_interpretation: 'Consistent 7-8 hours',
       readiness_status: 'high',
       readiness_interpretation: 'Ready for hard training',
@@ -49,11 +48,11 @@ describe('save-ai-insights', () => {
       key_insights: ['HRV recovery excellent', 'Sleep quality consistent'],
     },
     training_assessment: {
-      load_status: 'optimal',
+      load_status: 'appropriate',
       load_tss: 450,
       load_vs_typical: '+5% vs typical',
       load_interpretation: 'Load is well-balanced',
-      intensity_distribution_status: 'balanced',
+      intensity_distribution_status: 'good',
       intensity_interpretation: 'Good polarization',
       discipline_balance_status: 'balanced',
       discipline_interpretation: 'All disciplines covered',
@@ -63,8 +62,8 @@ describe('save-ai-insights', () => {
     },
     fitness_assessment: {
       ctl: 45.2,
-      ctl_status: 'building',
-      ctl_trend: 'increasing',
+      ctl_status: 'moderate',
+      ctl_trend: 'building',
       atl: 38.5,
       atl_status: 'moderate',
       atl_trend: 'stable',
@@ -72,14 +71,14 @@ describe('save-ai-insights', () => {
       tsb_status: 'productive',
       tsb_interpretation: 'Good training zone',
       acute_chronic_ratio: 0.85,
-      fitness_trajectory: 'positive',
-      form_forecast: 'maintaining',
+      fitness_trajectory: 'good',
+      form_forecast: 'stable',
       key_insights: ['Fitness building steadily', 'Form in productive range'],
     },
     acl_assessment: {
       load_safe_for_phase: true,
       risk_level: 'low',
-      clearance_status: 'cleared',
+      clearance_status: 'approved',
       risk_interpretation: 'Load appropriate for phase',
       concerns: [],
       medical_consultation_needed: false,
@@ -91,8 +90,8 @@ describe('save-ai-insights', () => {
         target_tss_min: 420,
         target_tss_max: 480,
         change_from_current: 'maintain',
-        focus: 'endurance',
-        intensity_guidance: 'moderate',
+        focus: 'base_building',
+        intensity_guidance: 'mostly_low_intensity',
         rest_days: 2,
         specific_modifications: [],
       },
@@ -140,12 +139,7 @@ describe('save-ai-insights', () => {
       const insights = createMockAIInsights();
       const markdownContent = '# Test Markdown';
 
-      const result = saveAIInsights(
-        insights,
-        markdownContent,
-        'custom/data',
-        'custom/reports'
-      );
+      const result = saveAIInsights(insights, markdownContent, 'custom/data', 'custom/reports');
 
       expect(fs.mkdirSync).toHaveBeenCalledWith('custom/data', { recursive: true });
       expect(fs.mkdirSync).toHaveBeenCalledWith('custom/reports', { recursive: true });
@@ -170,12 +164,14 @@ describe('save-ai-insights', () => {
   describe('loadAIInsights', () => {
     it('loads AI insights from JSON file', () => {
       const insights = createMockAIInsights();
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(JSON.stringify(insights));
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(insights));
 
       const result = loadAIInsights('2025-01-06');
 
-      expect(fs.existsSync).toHaveBeenCalledWith('data/training/analysis/2025-01-06_ai-insights.json');
+      expect(fs.existsSync).toHaveBeenCalledWith(
+        'data/training/analysis/2025-01-06_ai-insights.json'
+      );
       expect(fs.readFileSync).toHaveBeenCalledWith(
         'data/training/analysis/2025-01-06_ai-insights.json',
         'utf-8'
@@ -184,7 +180,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns null when file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadAIInsights('2025-01-06');
 
@@ -194,8 +190,8 @@ describe('save-ai-insights', () => {
 
     it('returns null when JSON parsing fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue('invalid json{');
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue('invalid json{');
 
       const result = loadAIInsights('2025-01-06');
 
@@ -206,8 +202,8 @@ describe('save-ai-insights', () => {
 
     it('loads AI insights from custom directory', () => {
       const insights = createMockAIInsights();
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(JSON.stringify(insights));
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(insights));
 
       loadAIInsights('2025-01-06', 'custom/data');
 
@@ -224,8 +220,8 @@ describe('save-ai-insights', () => {
       const week3 = createMockAIInsights();
       week3.week_start = '2024-12-23';
 
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any)
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync)
         .mockReturnValueOnce(JSON.stringify(week1))
         .mockReturnValueOnce(JSON.stringify(week2))
         .mockReturnValueOnce(JSON.stringify(week3));
@@ -242,11 +238,11 @@ describe('save-ai-insights', () => {
       const week1 = createMockAIInsights();
       week1.week_start = '2025-01-06';
 
-      (fs.existsSync as any)
+      vi.mocked(fs.existsSync)
         .mockReturnValueOnce(true)
         .mockReturnValueOnce(false)
         .mockReturnValueOnce(true);
-      (fs.readFileSync as any)
+      vi.mocked(fs.readFileSync)
         .mockReturnValueOnce(JSON.stringify(week1))
         .mockReturnValueOnce(JSON.stringify(week1));
 
@@ -256,7 +252,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns empty array when no insights are found', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadHistoricalInsights(['2025-01-06', '2024-12-30']);
 
@@ -264,7 +260,7 @@ describe('save-ai-insights', () => {
     });
 
     it('loads from custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       loadHistoricalInsights(['2025-01-06'], 'custom/data');
 
@@ -275,8 +271,8 @@ describe('save-ai-insights', () => {
   describe('loadMarkdownReport', () => {
     it('loads markdown report from file', () => {
       const markdownContent = '# Weekly Report\nTest content';
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockReturnValue(markdownContent);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(markdownContent);
 
       const result = loadMarkdownReport('2025-01-06');
 
@@ -289,7 +285,7 @@ describe('save-ai-insights', () => {
     });
 
     it('returns null when file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = loadMarkdownReport('2025-01-06');
 
@@ -299,8 +295,8 @@ describe('save-ai-insights', () => {
 
     it('returns null when reading fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      (fs.existsSync as any).mockReturnValue(true);
-      (fs.readFileSync as any).mockImplementation(() => {
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockImplementation(() => {
         throw new Error('Read error');
       });
 
@@ -312,7 +308,7 @@ describe('save-ai-insights', () => {
     });
 
     it('loads from custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       loadMarkdownReport('2025-01-06', 'custom/reports');
 
@@ -322,16 +318,18 @@ describe('save-ai-insights', () => {
 
   describe('hasAIInsights', () => {
     it('returns true when insights file exists', () => {
-      (fs.existsSync as any).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
 
       const result = hasAIInsights('2025-01-06');
 
       expect(result).toBe(true);
-      expect(fs.existsSync).toHaveBeenCalledWith('data/training/analysis/2025-01-06_ai-insights.json');
+      expect(fs.existsSync).toHaveBeenCalledWith(
+        'data/training/analysis/2025-01-06_ai-insights.json'
+      );
     });
 
     it('returns false when insights file does not exist', () => {
-      (fs.existsSync as any).mockReturnValue(false);
+      vi.mocked(fs.existsSync).mockReturnValue(false);
 
       const result = hasAIInsights('2025-01-06');
 
@@ -339,7 +337,7 @@ describe('save-ai-insights', () => {
     });
 
     it('checks custom directory', () => {
-      (fs.existsSync as any).mockReturnValue(true);
+      vi.mocked(fs.existsSync).mockReturnValue(true);
 
       hasAIInsights('2025-01-06', 'custom/data');
 
@@ -366,7 +364,7 @@ describe('save-ai-insights', () => {
       const markdown = generateMarkdownReport(insights);
 
       expect(markdown).toContain('## 🏥 Wellness Status');
-      expect(markdown).toContain('**Overall Status:** Well Recovered');
+      expect(markdown).toContain('**Overall Status:** Good');
       expect(markdown).toContain('### HRV Analysis');
       expect(markdown).toContain('HRV trending upward');
       expect(markdown).toContain('### Sleep Assessment');
@@ -375,10 +373,7 @@ describe('save-ai-insights', () => {
 
     it('includes red flags when present in wellness assessment', () => {
       const insights = createMockAIInsights();
-      insights.wellness_assessment.red_flags = [
-        'HRV dropped significantly',
-        'Sleep quality poor',
-      ];
+      insights.wellness_assessment.red_flags = ['HRV dropped significantly', 'Sleep quality poor'];
 
       const markdown = generateMarkdownReport(insights);
 
@@ -402,7 +397,7 @@ describe('save-ai-insights', () => {
       const markdown = generateMarkdownReport(insights);
 
       expect(markdown).toContain('## 📊 Training Load Assessment');
-      expect(markdown).toContain('**Load Status:** Optimal');
+      expect(markdown).toContain('**Load Status:** Appropriate');
       expect(markdown).toContain('**Weekly TSS:** 450 (+5% vs typical)');
       expect(markdown).toContain('Load is well-balanced');
     });
@@ -413,7 +408,7 @@ describe('save-ai-insights', () => {
       const markdown = generateMarkdownReport(insights);
 
       expect(markdown).toContain('## 💪 Fitness & Form Analysis');
-      expect(markdown).toContain('**CTL (Fitness):** 45.2 (building, increasing)');
+      expect(markdown).toContain('**CTL (Fitness):** 45.2 (moderate, building)');
       expect(markdown).toContain('**ATL (Fatigue):** 38.5 (moderate, stable)');
       expect(markdown).toContain('**TSB (Form):** 6.7 (productive)');
       expect(markdown).toContain('**Acute:Chronic Ratio:** 0.85');
@@ -427,7 +422,7 @@ describe('save-ai-insights', () => {
       expect(markdown).toContain('## ⚠️ ACL Recovery Considerations');
       expect(markdown).toContain('**Load Safety:** ✅ Safe');
       expect(markdown).toContain('**Risk Level:** 🟢 Low');
-      expect(markdown).toContain('**Clearance Status:** Cleared');
+      expect(markdown).toContain('**Clearance Status:** Approved');
     });
 
     it('shows unsafe load status when load is not safe', () => {
@@ -508,8 +503,8 @@ describe('save-ai-insights', () => {
 
       expect(markdown).toContain('### Next Week Guidance');
       expect(markdown).toContain('**Target TSS:** 420-480 (maintain)');
-      expect(markdown).toContain('**Focus:** Endurance');
-      expect(markdown).toContain('**Intensity:** Moderate');
+      expect(markdown).toContain('**Focus:** Base Building');
+      expect(markdown).toContain('**Intensity:** Mostly Low Intensity');
       expect(markdown).toContain('**Rest Days:** 2');
     });
 
@@ -597,22 +592,23 @@ describe('save-ai-insights', () => {
           trend_interpretation: 'Positive progression',
         },
         vs_4_week_average: {
+          weeks_compared: 4,
           avg_tss: 420,
           tss_deviation_percent: 7,
           avg_hrv: 62,
           hrv_deviation_percent: 5,
           avg_tsb: 5.5,
-          trend: 'building',
+          trend: 'improving',
           key_observations: ['Consistent load progression', 'HRV stable'],
         },
         patterns_detected: ['Weekly load cycling pattern observed'],
         recommendation_adherence: {
           previous_recommendation_date: '2024-12-30',
-          recommended_tss: 440,
+          recommended_tss: '440',
           actual_tss: 450,
           recommended_rest_days: 2,
           actual_rest_days: 2,
-          adherence_status: 'good',
+          adherence_status: 'followed',
           impact_on_current_status: 'Positive impact on recovery',
         },
       };
@@ -672,7 +668,7 @@ describe('save-ai-insights', () => {
         { level: 'moderate', expected: '🟡 Moderate' },
         { level: 'high', expected: '🟠 High' },
         { level: 'critical', expected: '🔴 Critical' },
-      ];
+      ] satisfies { level: AIInsights['acl_assessment']['risk_level']; expected: string }[];
 
       testCases.forEach(({ level, expected }) => {
         const insights = createMockAIInsights();
@@ -690,7 +686,7 @@ describe('save-ai-insights', () => {
         { priority: 'important', expected: '⚠️ Important' },
         { priority: 'urgent', expected: '🚨 Urgent' },
         { priority: 'critical', expected: '🔴 Critical' },
-      ];
+      ] satisfies { priority: AIInsights['recommendations']['priority']; expected: string }[];
 
       testCases.forEach(({ priority, expected }) => {
         const insights = createMockAIInsights();

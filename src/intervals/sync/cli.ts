@@ -90,8 +90,8 @@ Usage:
   npm run intervals:sync [options]
 
 Options:
-  -d, --date <YYYY-MM-DD>   Specific date (will find Monday of that week)
-  -w, --week <last|current> Relative week (default: current)
+  -d, --date <YYYY-MM-DD>   Real local calendar date (selects its Monday–Sunday week)
+  -w, --week <last|current|N> Nonnegative whole weeks ago (0 = current; default: current)
   -f, --file <path>         Path to trainer plan JSON file
   --dry-run                 Preview changes without syncing
   -y, --auto-update         Auto-update all conflicts (no prompts)

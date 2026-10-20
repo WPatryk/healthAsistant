@@ -177,7 +177,7 @@ AI agents reference these reports for context:
 
 **Solution**:
 1. Check if JSON data exists in `data/training/analysis/`
-2. Verify TypeScript code compiled: `npm run type-check`
+2. Verify source and test types without generating files: `npm run type-check`
 3. Re-run analysis: `npm run intervals:analyze -- --date YYYY-MM-DD`
 
 ### Report Contains Errors or Invalid Data

@@ -1,0 +1,171 @@
+
+ RUN  v4.0.13 C:/Users/wiecz/.t3/worktrees/healthAsistant/fix-group-03-coach-workout-parsing
+
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should parse YYYY-MM-DD format 2ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should parse ISO 8601 format with time 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for ambiguous formats 1ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for invalid date strings 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDate > should throw error for MM-DD-YYYY format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should return Monday for a Thursday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should return same date if input is Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should handle Sunday correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getMondayOfWeek > should not modify the input date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should format date as YYYY-MM-DD 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should pad single-digit months and days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDate > should handle year 2000 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse HH:MM:SS format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse HH:MM format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xmin" format 0ms
+ × tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xh Ym" format 6ms
+   → expected 30 to be 90 // Object.is equality
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xh" format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > parseDuration > should return undefined for invalid format 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should convert seconds to hours 1ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should handle zero 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToHours > should handle fractions 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToMinutes > should convert seconds to minutes 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > secondsToMinutes > should handle zero 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekRange > should return Monday and Sunday for any date in week 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekRange > should accept string dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDayName > should return correct day names 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should add days to a date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should handle negative days (subtract) 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > addDays > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return true for same day different times 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return false for different days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isSameDay > should return true for exact same date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should return Sunday for a Thursday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should return same date if input is Sunday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should handle Monday correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getSundayOfWeek > should set time to end of day 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should return 7 dates starting from Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should accept Date object 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getWeekDates > should return consecutive days 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatISO > should format date as ISO 8601 string 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatISO > should include milliseconds 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should return oldest and newest dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should accept Date objects 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getDateRange > should accept mixed string and Date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should subtract days from a date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should handle month boundary 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > subtractDays > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should set time to 00:00:00.000 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should preserve the date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > startOfDay > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should set time to 23:59:59.999 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should preserve the date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > endOfDay > should not modify original date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should format seconds with hours as HH:MM:SS 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should format seconds without hours as MM:SS 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatDuration > should pad minutes and seconds 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should format decimal hours as HH:MM 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should handle whole hours 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > formatHoursAsTime > should round minutes correctly 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return number of days between two dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return absolute value (order independent) 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should return 0 for same date 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > daysBetween > should handle month boundaries 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isPast > should return true for past dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isPast > should return false for future dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isFuture > should return true for future dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > isFuture > should return false for past dates 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getYesterday > should return a date one day before today 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getTomorrow > should return a date one day after today 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getCurrentWeekMonday > should return a Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getCurrentWeekMonday > should return a date within the current week 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getPreviousWeekMonday > should return a Monday 0ms
+ ✓ tests/unit/utils/date-helpers.test.ts > getPreviousWeekMonday > should be 7 days before current week Monday 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "swim" keyword 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "pool" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects "lap swimming" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish swimming terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish stroke names 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects swimming notation NN/RR 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects swimming interval patterns 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Swimming detection > detects Polish swim notation with pause 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "bike" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "cycling" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects Polish bike term "rower" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "watts" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects wattage patterns like "180w" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "over-unders" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "zwift" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Cycling detection > detects "trainer" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "run" in title 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "running" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish running terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish location "Las Bielański" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects Polish "spokojnie" (easy) 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "jogging" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > detects "tempo" for running (not swim) 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Running detection > does not match "trunk" as run 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "strength" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "gym" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "weights" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "weight training" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects "lifting" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Strength detection > detects Polish strength terms 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Breathing detection > detects "breathing" keyword 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Breathing detection > detects Polish "oddychanie" 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Default "Other" fallback > returns Other for unrecognized workouts 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Priority ordering > prioritizes Swim over other disciplines 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Priority ordering > prioritizes Bike for watts even with other keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Case insensitivity > handles uppercase keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > inferDiscipline > Case insensitivity > handles mixed case keywords 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > converts basic workout element to workout 1ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > uses discipline from element when provided 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > infers discipline when not provided in element 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > handles missing description 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > includes coach comments as trainer_notes 0ms
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > sets trainer_notes to null when no coach comments 0ms
+ × tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > parses various duration formats 6ms
+   → expected 30 to be 90 // Object.is equality
+ ✓ tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > handles undefined duration 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/scrapers/trainingpeaks-scraper.test.ts > trainingpeaks-scraper > convertToWorkout > parses various duration formats
+AssertionError: expected 30 to be 90 // Object.is equality
+
+- Expected
++ Received
+
+- 90
++ 30
+
+ ❯ tests/unit/scrapers/trainingpeaks-scraper.test.ts:308:41
+    306| 
+    307|         const result = convertToWorkout('Sunday', '2026-02-01', elemen…
+    308|         expect(result.duration_minutes).toBe(expected);
+       |                                         ^
+    309|       });
+    310|     });
+ ❯ tests/unit/scrapers/trainingpeaks-scraper.test.ts:300:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/utils/date-helpers.test.ts > parseDuration > should parse "Xh Ym" format
+AssertionError: expected 30 to be 90 // Object.is equality
+
+- Expected
++ Received
+
+- 90
++ 30
+
+ ❯ tests/unit/utils/date-helpers.test.ts:135:39
+    133|   it('should parse "Xh Ym" format', () => {
+    134|     expect(parseDuration('1h 30m')).toBe(90);
+    135|     expect(parseDuration('1h 30min')).toBe(90);
+       |                                       ^
+    136|     expect(parseDuration('2 hours 15 minutes')).toBe(135);
+    137|     expect(parseDuration('2h 15m')).toBe(135);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 116 passed (118)
+   Start at  15:24:51
+   Duration  785ms (transform 204ms, setup 0ms, collect 715ms, tests 38ms, environment 0ms, prepare 14ms)
+

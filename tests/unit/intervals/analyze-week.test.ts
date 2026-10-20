@@ -11,8 +11,9 @@ import type {
   WeeklyAnalysis,
   WellnessSummary,
   TrainingSummary,
+  RecoveryAnalysis,
 } from '../../../src/types/intervals-types.js';
-import type { RecoveryAnalysis } from '../../../src/types/ai-insights-types.js';
+import type { AnalyzeOptions } from '../../../src/intervals/analyze-week.js';
 
 // Mock fs module
 vi.mock('fs', () => ({
@@ -44,31 +45,28 @@ type ExtractComparisonDataFn = (analysis: WeeklyAnalysis) => WeeklyComparisonDat
 type LoadWeeklyAnalysisFn = (mondayStr: string, dataDir: string) => WeeklyAnalysis | null;
 type GenerateComparisonReportFn = (weeks: WeeklyComparisonData[]) => string;
 type RunComparisonFn = (numWeeks: number, endMonday: Date, dataDir: string) => void;
+type AnalyzeWeekFn = (cliOptions?: AnalyzeOptions) => Promise<WeeklyAnalysis | void>;
 
 // Create test fixtures
 function createMockWellnessSummary(overrides: Partial<WellnessSummary> = {}): WellnessSummary {
   return {
-    week_start_date: '2025-01-06',
-    athlete_id: 'athlete-123',
     days_with_data: 7,
+    missing_days: [],
     avg_hrv_rmssd: 50,
     avg_resting_hr: 60,
     avg_sleep_hours: 7.5,
-    avg_sleep_quality: 8,
     avg_sleep_score: 75,
     avg_fatigue: 4,
     avg_soreness: 3,
     avg_mood: 8,
     avg_stress: 3,
     hrv_trend: 'stable',
-    sleep_debt_hours: 0,
     ...overrides,
   };
 }
 
 function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): TrainingSummary {
   return {
-    week_start_date: '2025-01-06',
     activities_count: 5,
     total_load_tss: 350,
     total_hours: 8.5,
@@ -84,9 +82,9 @@ function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): Tr
       moderate_intensity_percent: 18,
       high_intensity_percent: 6,
     },
-    discipline_breakdown: {
-      Run: { count: 3, hours: 4.5, distance_km: 50, tss: 200 },
-      Ride: { count: 2, hours: 4, distance_km: 35, tss: 150 },
+    by_discipline: {
+      Run: { count: 3, hours: 4.5, distance_km: 50, load_tss: 200 },
+      Ride: { count: 2, hours: 4, distance_km: 35, load_tss: 150 },
     },
     ctl: 45,
     atl: 40,
@@ -97,10 +95,10 @@ function createMockTrainingSummary(overrides: Partial<TrainingSummary> = {}): Tr
 
 function createMockRecoveryAnalysis(overrides: Partial<RecoveryAnalysis> = {}): RecoveryAnalysis {
   return {
-    overall_status: 'recovered',
-    hrv_status: 'normal',
+    overall_status: 'well_recovered',
+    hrv_status: 'good',
     sleep_status: 'good',
-    load_status: 'moderate',
+    readiness_status: 'moderate',
     red_flags: [],
     insights: {
       hrv_insight: 'HRV is stable',
@@ -114,7 +112,6 @@ function createMockRecoveryAnalysis(overrides: Partial<RecoveryAnalysis> = {}): 
 }
 
 function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): WeeklyAnalysis {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const recovery = createMockRecoveryAnalysis();
   return {
     source: 'intervals.icu',
@@ -126,9 +123,7 @@ function createMockWeeklyAnalysis(overrides: Partial<WeeklyAnalysis> = {}): Week
     training_summary: createMockTrainingSummary(),
     daily_wellness: [],
     activities: [],
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     recovery_analysis: recovery,
-    plan_comparison: null,
     tags: ['week-2025-01-06'],
     ...overrides,
   };
@@ -140,6 +135,7 @@ let getTrendIndicator: GetTrendIndicatorFn;
 let loadWeeklyAnalysis: LoadWeeklyAnalysisFn;
 let generateComparisonReport: GenerateComparisonReportFn;
 let runComparison: RunComparisonFn;
+let analyzeWeek: AnalyzeWeekFn;
 
 beforeEach(async () => {
   // Clear all mocks
@@ -152,6 +148,7 @@ beforeEach(async () => {
     loadWeeklyAnalysis: LoadWeeklyAnalysisFn;
     generateComparisonReport: GenerateComparisonReportFn;
     runComparison: RunComparisonFn;
+    analyzeWeek: AnalyzeWeekFn;
   };
 
   extractComparisonData = module.extractComparisonData;
@@ -159,6 +156,7 @@ beforeEach(async () => {
   loadWeeklyAnalysis = module.loadWeeklyAnalysis;
   generateComparisonReport = module.generateComparisonReport;
   runComparison = module.runComparison;
+  analyzeWeek = module.analyzeWeek;
 });
 
 describe('analyze-week', () => {
@@ -207,9 +205,8 @@ describe('analyze-week', () => {
 
   describe('extractComparisonData', () => {
     it('extracts all comparison data from weekly analysis', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const recoveryAnalysis = createMockRecoveryAnalysis({
-        overall_status: 'recovered',
+        overall_status: 'well_recovered',
       });
       const analysis = createMockWeeklyAnalysis({
         week_start_date: '2025-01-06',
@@ -228,7 +225,6 @@ describe('analyze-week', () => {
           atl: 45,
           tsb: 5,
         }),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         recovery_analysis: recoveryAnalysis,
       });
 
@@ -247,18 +243,19 @@ describe('analyze-week', () => {
         avg_sleep_hours: 7.8,
         avg_resting_hr: 58,
         rest_days: 1,
-        recovery_status: 'recovered',
+        recovery_status: 'well_recovered',
       });
     });
 
     it('handles null wellness metrics', () => {
-      const analysis = createMockWeeklyAnalysis({
-        wellness_summary: createMockWellnessSummary({
-          avg_hrv_rmssd: null,
-          avg_sleep_hours: null,
-          avg_resting_hr: null,
-        }),
+      const wellness = createMockWellnessSummary();
+      // Legacy JSON can contain null even though new summaries omit missing metrics.
+      Object.defineProperties(wellness, {
+        avg_hrv_rmssd: { value: null },
+        avg_sleep_hours: { value: null },
+        avg_resting_hr: { value: null },
       });
+      const analysis = createMockWeeklyAnalysis({ wellness_summary: wellness });
 
       const result = extractComparisonData(analysis);
 
@@ -554,9 +551,9 @@ describe('analyze-week', () => {
       consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       // Mock process.exit to prevent test from exiting
-      processExitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
+      processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
         throw new Error('process.exit called');
-      }) as unknown as (code?: number) => never);
+      });
 
       // Mock file system
       vi.mocked(mkdirSync).mockReturnValue(undefined);
@@ -719,6 +716,340 @@ describe('analyze-week', () => {
       expect(consoleLogSpy).toHaveBeenCalledWith(
         expect.stringContaining('2025-01-13_comparison-2w.md')
       );
+    });
+  });
+  describe('analyzeWeek orchestration (Ticket 04)', () => {
+    let consoleLogSpy: ReturnType<typeof vi.spyOn>;
+    let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+    let processExitSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
+        throw new Error('process.exit called');
+      });
+      vi.mocked(mkdirSync).mockReturnValue(undefined);
+      vi.mocked(writeFileSync).mockReturnValue(undefined);
+    });
+
+    afterEach(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      consoleLogSpy.mockRestore();
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      consoleErrorSpy.mockRestore();
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      processExitSpy.mockRestore();
+    });
+
+    const mockWellnessPayload = {
+      wellness: [
+        {
+          id: 'w1',
+          date: '2025-02-17',
+          athlete_id: 'ath-1',
+          hrv: 55,
+          hrv_sdnn: 55,
+          resting_hr: 58,
+          sleep_hours: 7.5,
+          sleep_quality: 8,
+          sleep_score: 80,
+          fatigue: 3,
+          soreness: 2,
+          stress: 2,
+          mood: 8,
+        },
+        {
+          id: 'w2',
+          date: '2025-02-18',
+          athlete_id: 'ath-1',
+          hrv: 56,
+          hrv_sdnn: 56,
+          resting_hr: 57,
+          sleep_hours: 8.0,
+          sleep_quality: 8,
+          sleep_score: 85,
+          fatigue: 3,
+          soreness: 2,
+          stress: 2,
+          mood: 8,
+        },
+        {
+          id: 'w3',
+          date: '2025-02-19',
+          athlete_id: 'ath-1',
+          hrv: 54,
+          hrv_sdnn: 54,
+          resting_hr: 59,
+          sleep_hours: 7.0,
+          sleep_quality: 7,
+          sleep_score: 75,
+          fatigue: 4,
+          soreness: 3,
+          stress: 3,
+          mood: 7,
+        },
+        {
+          id: 'w4',
+          date: '2025-02-20',
+          athlete_id: 'ath-1',
+          hrv: 52,
+          hrv_sdnn: 52,
+          resting_hr: 60,
+          sleep_hours: 7.5,
+          sleep_quality: 8,
+          sleep_score: 78,
+          fatigue: 4,
+          soreness: 3,
+          stress: 3,
+          mood: 7,
+        },
+        {
+          id: 'w5',
+          date: '2025-02-21',
+          athlete_id: 'ath-1',
+          hrv: 55,
+          hrv_sdnn: 55,
+          resting_hr: 58,
+          sleep_hours: 8.0,
+          sleep_quality: 8,
+          sleep_score: 82,
+          fatigue: 3,
+          soreness: 2,
+          stress: 2,
+          mood: 8,
+        },
+        {
+          id: 'w6',
+          date: '2025-02-22',
+          athlete_id: 'ath-1',
+          hrv: 57,
+          hrv_sdnn: 57,
+          resting_hr: 56,
+          sleep_hours: 8.5,
+          sleep_quality: 9,
+          sleep_score: 88,
+          fatigue: 2,
+          soreness: 2,
+          stress: 2,
+          mood: 9,
+        },
+        {
+          id: 'w7',
+          date: '2025-02-23',
+          athlete_id: 'ath-1',
+          hrv: 58,
+          hrv_sdnn: 58,
+          resting_hr: 55,
+          sleep_hours: 8.0,
+          sleep_quality: 8,
+          sleep_score: 85,
+          fatigue: 2,
+          soreness: 2,
+          stress: 2,
+          mood: 9,
+        },
+      ],
+    };
+
+    const mockTargetActivitiesPayload = {
+      activities: [
+        {
+          id: 't1',
+          athlete_id: 'ath-1',
+          start_date_local: '2025-02-18T10:00:00',
+          type: 'Run',
+          icu_training_load: 60,
+          moving_time: 3600,
+          distance: 10000,
+        },
+        {
+          id: 't2',
+          athlete_id: 'ath-1',
+          start_date_local: '2025-02-20T10:00:00',
+          type: 'Ride',
+          icu_training_load: 90,
+          moving_time: 7200,
+          distance: 40000,
+        },
+        {
+          id: 't3',
+          athlete_id: 'ath-1',
+          start_date_local: '2025-02-22T10:00:00',
+          type: 'Swim',
+          icu_training_load: 50,
+          moving_time: 3600,
+          distance: 2000,
+        },
+      ],
+    };
+
+    const mockPriorActivitiesPayload = {
+      activities: [
+        {
+          id: 'p1',
+          athlete_id: 'ath-1',
+          start_date_local: '2025-02-11T10:00:00',
+          type: 'Run',
+          icu_training_load: 50,
+          moving_time: 3600,
+          distance: 8000,
+        },
+        {
+          id: 'p2',
+          athlete_id: 'ath-1',
+          start_date_local: '2025-02-13T10:00:00',
+          type: 'Ride',
+          icu_training_load: 50,
+          moving_time: 5400,
+          distance: 30000,
+        },
+      ],
+    };
+
+    const mockHistoricalActivitiesPayload = (prefix: string, date: string) => ({
+      activities: [
+        {
+          id: `${prefix}1`,
+          athlete_id: 'ath-1',
+          start_date_local: `${date}T10:00:00`,
+          type: 'Run',
+          icu_training_load: 70,
+          moving_time: 3600,
+          distance: 10000,
+        },
+      ],
+    });
+
+    it('loads historical activities for fitness calculation, limits weekly totals to target week, and derives previous-week load', async () => {
+      const mockFiles: Record<string, string> = {
+        '2025-02-17_wellness.json': JSON.stringify(mockWellnessPayload),
+        '2025-02-17_activities.json': JSON.stringify(mockTargetActivitiesPayload),
+        '2025-02-10_activities.json': JSON.stringify(mockPriorActivitiesPayload),
+        '2025-02-03_activities.json': JSON.stringify(
+          mockHistoricalActivitiesPayload('h1_', '2025-02-05')
+        ),
+        '2025-01-27_activities.json': JSON.stringify(
+          mockHistoricalActivitiesPayload('h2_', '2025-01-29')
+        ),
+        '2025-01-20_activities.json': JSON.stringify(
+          mockHistoricalActivitiesPayload('h3_', '2025-01-22')
+        ),
+        '2025-01-13_activities.json': JSON.stringify(
+          mockHistoricalActivitiesPayload('h4_', '2025-01-15')
+        ),
+        '2025-01-06_activities.json': JSON.stringify(
+          mockHistoricalActivitiesPayload('h5_', '2025-01-08')
+        ),
+      };
+
+      vi.mocked(existsSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        return Object.keys(mockFiles).some((k) => normalized.endsWith(k));
+      });
+
+      vi.mocked(readFileSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        for (const [key, val] of Object.entries(mockFiles)) {
+          if (normalized.endsWith(key)) return val;
+        }
+        throw new Error(`File not found: ${normalized}`);
+      });
+
+      await analyzeWeek({ date: '2025-02-17', output: 'data/training/analysis' });
+
+      const analysisSaveCall = vi
+        .mocked(writeFileSync)
+        .mock.calls.find((call) =>
+          String(call[0]).replace(/\\/g, '/').endsWith('2025-02-17_weekly-analysis.json')
+        );
+      expect(analysisSaveCall).toBeDefined();
+
+      const analysis = JSON.parse(analysisSaveCall![1] as string) as WeeklyAnalysis;
+
+      // 1. Weekly totals strictly limited to target week (3 activities, 200 TSS, 4h, 52km)
+      expect(analysis.training_summary.activities_count).toBe(3);
+      expect(analysis.training_summary.total_load_tss).toBe(200);
+      expect(analysis.training_summary.total_hours).toBe(4);
+      expect(analysis.training_summary.total_distance_km).toBe(52);
+      expect(analysis.activities).toHaveLength(3);
+
+      // 2. Previous-week load derived from prior week activities (100 TSS, not 0)
+      expect(analysis.training_summary.previous_week_load).toBe(100);
+      // Load change: ((200 - 100) / 100) * 100 = +100%
+      expect(analysis.training_summary.load_change_from_previous_week).toBe(100);
+
+      // 3. Fitness calculation (CTL) receives full multi-week history
+      // With 6 weeks of history, CTL reaches 14.8 (if history is dropped, CTL is only ~8.1)
+      expect(analysis.training_summary.ctl).toBe(14.8);
+    });
+
+    it('distinguishes a confirmed zero-load prior week from missing history', async () => {
+      const mockFiles: Record<string, string> = {
+        '2025-02-17_wellness.json': JSON.stringify(mockWellnessPayload),
+        '2025-02-17_activities.json': JSON.stringify(mockTargetActivitiesPayload),
+        '2025-02-10_activities.json': JSON.stringify({ activities: [] }), // Confirmed zero-load week
+      };
+
+      vi.mocked(existsSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        return Object.keys(mockFiles).some((k) => normalized.endsWith(k));
+      });
+
+      vi.mocked(readFileSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        for (const [key, val] of Object.entries(mockFiles)) {
+          if (normalized.endsWith(key)) return val;
+        }
+        throw new Error(`File not found: ${normalized}`);
+      });
+
+      await analyzeWeek({ date: '2025-02-17', output: 'data/training/analysis' });
+
+      const analysisSaveCall = vi
+        .mocked(writeFileSync)
+        .mock.calls.find((call) =>
+          String(call[0]).replace(/\\/g, '/').endsWith('2025-02-17_weekly-analysis.json')
+        );
+      expect(analysisSaveCall).toBeDefined();
+      const analysis = JSON.parse(analysisSaveCall![1] as string) as WeeklyAnalysis;
+
+      expect(analysis.training_summary.previous_week_load).toBe(0);
+      expect(analysis.training_summary.load_change_from_previous_week).toBe(0);
+    });
+
+    it('distinguishes missing prior week history by setting previous_week_load to null', async () => {
+      const mockFiles: Record<string, string> = {
+        '2025-02-17_wellness.json': JSON.stringify(mockWellnessPayload),
+        '2025-02-17_activities.json': JSON.stringify(mockTargetActivitiesPayload),
+        // 2025-02-10_activities.json intentionally omitted (missing history)
+      };
+
+      vi.mocked(existsSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        return Object.keys(mockFiles).some((k) => normalized.endsWith(k));
+      });
+
+      vi.mocked(readFileSync).mockImplementation((filePath) => {
+        const normalized = String(filePath).replace(/\\/g, '/');
+        for (const [key, val] of Object.entries(mockFiles)) {
+          if (normalized.endsWith(key)) return val;
+        }
+        throw new Error(`File not found: ${normalized}`);
+      });
+
+      await analyzeWeek({ date: '2025-02-17', output: 'data/training/analysis' });
+
+      const analysisSaveCall = vi
+        .mocked(writeFileSync)
+        .mock.calls.find((call) =>
+          String(call[0]).replace(/\\/g, '/').endsWith('2025-02-17_weekly-analysis.json')
+        );
+      expect(analysisSaveCall).toBeDefined();
+      const analysis = JSON.parse(analysisSaveCall![1] as string) as WeeklyAnalysis;
+
+      expect(analysis.training_summary.previous_week_load).toBeNull();
+      expect(analysis.training_summary.load_change_from_previous_week).toBeNull();
     });
   });
 });

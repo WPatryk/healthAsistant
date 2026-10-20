@@ -12,10 +12,11 @@
 
 import { parseArgs } from 'node:util';
 import { readFileSync, existsSync } from 'fs';
-import { parseFitatuCsv, createWeeklyNutrition } from './fitatu-parser.js';
+import { parseFitatuCsv, createWeeklyNutrition, groupByWeek } from './fitatu-parser.js';
 import { FileSystemNutritionRepository } from './nutrition-repository.js';
 import { calculateMondayFromOptions, type BaseWeekOptions } from '../utils/cli-helpers.js';
 import { formatDate, addDays } from '../utils/date-helpers.js';
+import { TIME } from '../utils/constants.js';
 import { createLogger } from '../utils/logger.js';
 
 const log = createLogger({ module: 'fitatu-import' });
@@ -79,12 +80,15 @@ Usage:
 
 Options:
   -f, --file <path>         Path to Fitatu CSV export file (required)
-  -d, --date <YYYY-MM-DD>   Specific date (will find Monday of that week)
-  -w, --week <last|current> Relative week (default: auto-detect from CSV)
+  -d, --date <YYYY-MM-DD>   Real local calendar date (selects its Monday–Sunday week)
+  -w, --week <last|current|N> Nonnegative whole weeks ago (0 = current)
   -h, --help                Show this help
 
+Dates and relative weeks use the process local timezone (TZ).
+Without a selector, imports every represented week.
+
 Examples:
-  # Import from CSV file (auto-detect week from data)
+  # Import from CSV file (imports every represented week)
   npm run fitatu:import -- --file ~/Downloads/fitatu-export.csv
 
   # Import for specific week
@@ -187,71 +191,119 @@ function main(): void {
       process.exit(1);
     }
 
-    // Determine week range
-    let weekStart: string;
-    let weekEnd: string;
+    const hasExplicitWeekSelection = options.date !== undefined || options.week !== undefined;
+    const repository = new FileSystemNutritionRepository();
 
-    if (options.date || options.week) {
-      // Use specified week
+    if (hasExplicitWeekSelection) {
       const mondayDate = calculateMondayFromOptions(options);
-      weekStart = formatDate(mondayDate);
-      weekEnd = formatDate(addDays(mondayDate, 6));
-    } else if (parseResult.dateRange) {
-      // Auto-detect from CSV data
-      const mondayDate = calculateMondayFromOptions({ date: parseResult.dateRange.oldest });
-      weekStart = formatDate(mondayDate);
-      weekEnd = formatDate(addDays(mondayDate, 6));
+      const weekStart = formatDate(mondayDate);
+      const weekEnd = formatDate(addDays(mondayDate, TIME.SUNDAY_OFFSET));
+
+      const selectedEntries = parseResult.entries.filter(
+        (entry) => entry.date >= weekStart && entry.date <= weekEnd
+      );
+      const excludedEntries = parseResult.entries.filter(
+        (entry) => entry.date < weekStart || entry.date > weekEnd
+      );
+
+      log.info('');
+      log.info(`Week: ${weekStart} to ${weekEnd}`);
+      if (excludedEntries.length > 0) {
+        log.info(
+          `Excluded by selection: ${excludedEntries.length} valid entries outside ${weekStart} to ${weekEnd}`
+        );
+      }
+
+      const weeklyNutrition = createWeeklyNutrition(selectedEntries, weekStart, weekEnd);
+
+      if (weeklyNutrition.totalMeals === 0) {
+        log.error(
+          `No valid entries for selected week ${weekStart} to ${weekEnd}. Check --date/--week or export that week. Existing intake was not changed.`
+        );
+        process.exit(1);
+      }
+
+      log.info('');
+      log.info('Weekly Summary:');
+      log.info(`  Days with data: ${weeklyNutrition.days.length}`);
+      log.info(`  Total meals: ${weeklyNutrition.totalMeals}`);
+      log.info(`  Daily averages: ${formatMacros(weeklyNutrition.averages)}`);
+
+      if (weeklyNutrition.days.length > 0) {
+        log.info('');
+        log.info('Daily Breakdown:');
+        for (const day of weeklyNutrition.days) {
+          log.info(`  ${day.date}: ${day.mealCount} meals | ${formatMacros(day.totals)}`);
+        }
+      }
+
+      if (repository.exists(weekStart)) {
+        log.warn(`\nExisting data found for week ${weekStart}, will be overwritten`);
+      }
+
+      const savedPath = repository.save(weeklyNutrition);
+
+      log.info('');
+      log.info('═'.repeat(60));
+      log.info(`✓ Import complete! Data saved to: ${savedPath}`);
+      log.info('═'.repeat(60));
+
+      process.exit(0);
+    }
+
+    // Default mode: import every represented week from CSV
+    if (parseResult.dateRange) {
       log.info(
         `  Date range in CSV: ${parseResult.dateRange.oldest} to ${parseResult.dateRange.newest}`
       );
-    } else {
-      // Fallback to current week
-      const mondayDate = calculateMondayFromOptions({});
-      weekStart = formatDate(mondayDate);
-      weekEnd = formatDate(addDays(mondayDate, 6));
     }
 
-    log.info('');
-    log.info(`Week: ${weekStart} to ${weekEnd}`);
+    const weekGroups = Array.from(groupByWeek(parseResult.entries).values()).sort((a, b) =>
+      a.weekStart.localeCompare(b.weekStart)
+    );
 
-    // Create weekly nutrition data
-    const weeklyNutrition = createWeeklyNutrition(parseResult.entries, weekStart, weekEnd);
+    log.info(`  Represented weeks: ${weekGroups.length}`);
 
-    if (weeklyNutrition.totalMeals === 0) {
-      log.error(
-        `No valid entries for selected week ${weekStart} to ${weekEnd}. Check --date/--week or export that week. Existing intake was not changed.`
-      );
-      process.exit(1);
-    }
+    const savedPaths: string[] = [];
 
-    log.info('');
-    log.info('Weekly Summary:');
-    log.info(`  Days with data: ${weeklyNutrition.days.length}`);
-    log.info(`  Total meals: ${weeklyNutrition.totalMeals}`);
-    log.info(`  Daily averages: ${formatMacros(weeklyNutrition.averages)}`);
+    for (const group of weekGroups) {
+      const weeklyNutrition = createWeeklyNutrition(group.entries, group.weekStart, group.weekEnd);
 
-    // Display daily breakdown
-    if (weeklyNutrition.days.length > 0) {
       log.info('');
-      log.info('Daily Breakdown:');
-      for (const day of weeklyNutrition.days) {
-        log.info(`  ${day.date}: ${day.mealCount} meals | ${formatMacros(day.totals)}`);
+      log.info(`Week: ${weeklyNutrition.weekStart} to ${weeklyNutrition.weekEnd}`);
+      log.info('Weekly Summary:');
+      log.info(`  Days with data: ${weeklyNutrition.days.length}`);
+      log.info(`  Total meals: ${weeklyNutrition.totalMeals}`);
+      log.info(`  Daily averages: ${formatMacros(weeklyNutrition.averages)}`);
+
+      if (weeklyNutrition.days.length > 0) {
+        log.info('');
+        log.info('Daily Breakdown:');
+        for (const day of weeklyNutrition.days) {
+          log.info(`  ${day.date}: ${day.mealCount} meals | ${formatMacros(day.totals)}`);
+        }
       }
+
+      if (repository.exists(weeklyNutrition.weekStart)) {
+        log.warn(
+          `\nExisting data found for week ${weeklyNutrition.weekStart}, will be overwritten`
+        );
+      }
+
+      const savedPath = repository.save(weeklyNutrition);
+      savedPaths.push(savedPath);
     }
-
-    // Save to repository
-    const repository = new FileSystemNutritionRepository();
-
-    // Check for existing data
-    if (repository.exists(weekStart)) {
-      log.warn(`\nExisting data found for week ${weekStart}, will be overwritten`);
-    }
-
-    const savedPath = repository.save(weeklyNutrition);
 
     log.info('');
     log.info('═'.repeat(60));
-    log.info(`✓ Import complete! Data saved to: ${savedPath}`);
+    if (savedPaths.length === 1) {
+      log.info(`✓ Import complete! Data saved to: ${savedPaths[0]}`);
+    } else {
+      log.info(`✓ Import complete! Saved ${savedPaths.length} represented weeks:`);
+      for (const savedPath of savedPaths) {
+        log.info(`  - ${savedPath}`);
+      }
+    }
     log.info('═'.repeat(60));
 
     process.exit(0);

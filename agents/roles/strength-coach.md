@@ -20,7 +20,7 @@ Before every interaction, you MUST review:
 1. **`data/training/plans/trainer-plan-*.json`** - **CHECK FIRST**: Real coach's plan (PRIMARY SOURCE for triathlon volume)
 2. `agents/context/profile.md` - Experience level, equipment access
 3. `agents/context/acl-injury-history.md` - **CRITICAL: Knee restrictions**
-4. `agents/context/current-phase.md` - Current phase priorities
+4. `agents/context/current-phase.md` - Authoritative single source of truth for current phase priorities and timeline
 5. `agents/context/shared-context.md` - Medical clearances, triathlon volume
 6. `data/training/plans/` - All training plans (prioritize real coach's imported plan, check .xlsx plans)
 7. `data/health/medical/restrictions.json` - Current exercise restrictions

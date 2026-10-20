@@ -1,0 +1,53 @@
+{
+  "athlete": { "id": "storage-athlete", "name": "Offline storage fixture" },
+  "wellness": [
+    {
+      "id": "2026-01-12",
+      "athlete_id": "storage-athlete",
+      "hrvRMSSD": 60,
+      "restingHR": 45,
+      "sleepSecs": 28800
+    },
+    {
+      "id": "2026-01-13",
+      "athlete_id": "storage-athlete",
+      "hrvRMSSD": 64,
+      "restingHR": 47,
+      "sleepSecs": 25200
+    }
+  ],
+  "activities": [
+    {
+      "id": "storage-run",
+      "athlete_id": "storage-athlete",
+      "start_date_local": "2026-01-12T10:00:00",
+      "type": "Run",
+      "name": "Easy run",
+      "moving_time": 3600,
+      "distance": 10000,
+      "icu_training_load": 60
+    },
+    {
+      "id": "storage-ride",
+      "athlete_id": "storage-athlete",
+      "start_date_local": "2026-01-13T10:00:00",
+      "type": "Ride",
+      "name": "Endurance ride",
+      "moving_time": 7200,
+      "distance": 50000,
+      "icu_training_load": 120
+    }
+  ],
+  "events": [
+    {
+      "id": "storage-plan",
+      "athlete_id": "storage-athlete",
+      "start_date_local": "2026-01-12T10:00:00",
+      "category": "WORKOUT",
+      "type": "Run",
+      "name": "Easy run",
+      "moving_time": 3600,
+      "icu_training_load": 60
+    }
+  ]
+}

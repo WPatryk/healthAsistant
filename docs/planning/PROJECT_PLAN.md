@@ -1,7 +1,14 @@
 # Health Assistant - Project Plan & Status
 
+> [!IMPORTANT]
+> **SUPERSEDED / HISTORICAL PLANNING DOCUMENT**
+> This document is retained for historical context and architecture record. Active planning, implementation phases, and current delivery state are authoritatively tracked in:
+>
+> - [Hybrid Implementation Plan](HYBRID_IMPLEMENTATION_PLAN.md) — Current delivery strategy and iterative progress
+> - [Task Tracker](TASK_TRACKER.md) — Master implementation task tracker and dated maintenance log
+
 **Date**: December 29, 2025
-**Status**: Active Development
+**Status**: Superseded (Retained for Historical Context)
 
 ## 🟢 Current State
 

@@ -42,6 +42,8 @@ Ask the user which week to analyze:
 - Specific date
 
 **Step 2: Check for Existing Data**
+For raw-week completeness and interrupted refresh recovery, follow [weekly storage](../../docs/WEEKLY_STORAGE.md#complete-refresh-publication-and-recovery). Run fetch and analysis serially for the selected week/output; a raw filename or an older report alone does not establish that a refresh completed. If analysis reports incomplete publication, rerun fetch for that week and then analysis before interpreting it. Keep the publication record and use the same custom `--output` for both commands when supplied.
+
 Check if analysis files exist for the target week:
 - `data/training/analysis/YYYY-MM-DD_weekly-analysis.json`
 - `data/health/wellness/YYYY-MM-DD_wellness.json`

@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const fixtureDirectory = resolve('tests/fixtures/nutrition/validation');
+const nutritionFixtureDirectory = resolve('tests/fixtures/nutrition');
 const cli = resolve('src/nutrition/import-cli.ts');
 const tsx = resolve('node_modules/tsx/dist/cli.mjs');
 const previousIntake = '{"source":"previous synthetic intake","totalMeals":7}\n';
@@ -26,17 +27,17 @@ describe('nutrition import command', () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
-  function runImport(fixture: string) {
-    return spawnSync(
-      process.execPath,
-      [tsx, cli, '--file', resolve(fixtureDirectory, fixture), '--date', '2026-01-20'],
-      {
-        cwd: directory,
-        encoding: 'utf8',
-        timeout: subprocessTimeoutMs,
-        env: { ...process.env, NODE_ENV: 'development', VITEST: 'false' },
-      }
-    );
+  function runImport(fixture: string, extraArgs: string[] = ['--date', '2026-01-20']) {
+    const fixturePath =
+      fixture.includes('/') || fixture.includes('\\')
+        ? resolve(fixture)
+        : resolve(fixtureDirectory, fixture);
+    return spawnSync(process.execPath, [tsx, cli, '--file', fixturePath, ...extraArgs], {
+      cwd: directory,
+      encoding: 'utf8',
+      timeout: subprocessTimeoutMs,
+      env: { ...process.env, NODE_ENV: 'development', VITEST: 'false' },
+    });
   }
 
   it('preserves stored intake when the selected week is absent', () => {
@@ -127,5 +128,69 @@ describe('nutrition import command', () => {
     expect(result.stdout + result.stderr).toContain('Row 2: Invalid numeric value:');
     expect(result.stdout + result.stderr).toContain('Entries skipped: 1');
     expect(readFileSync(outputPath)).toEqual(Buffer.from(previousIntake));
+  });
+
+  it('imports every represented week by default and avoids empty gap files', () => {
+    const multiWeekFixture = join(nutritionFixtureDirectory, 'multi-week.csv');
+    const result = runImport(multiWeekFixture, []);
+
+    expect(result.status).toBe(0);
+
+    const logsDir = join(directory, 'data/nutrition/logs');
+    const weekOnePath = join(logsDir, '2026-01-19_nutrition.json');
+    const weekTwoPath = join(logsDir, '2026-02-09_nutrition.json');
+    const gapWeek1Path = join(logsDir, '2026-01-26_nutrition.json');
+    const gapWeek2Path = join(logsDir, '2026-02-02_nutrition.json');
+
+    // Both represented weeks must be saved
+    expect(existsSync(weekOnePath)).toBe(true);
+    expect(existsSync(weekTwoPath)).toBe(true);
+
+    // No empty gap files
+    expect(existsSync(gapWeek1Path)).toBe(false);
+    expect(existsSync(gapWeek2Path)).toBe(false);
+
+    // Verify pinned exact meals and values in week 1 (2026-01-19 to 2026-01-25)
+    const week1Data = JSON.parse(readFileSync(weekOnePath, 'utf8')) as Record<string, unknown>;
+    expect(week1Data['weekStart']).toBe('2026-01-19');
+    expect(week1Data['weekEnd']).toBe('2026-01-25');
+    expect(week1Data['totalMeals']).toBe(2);
+    const week1Days = week1Data['days'] as Array<{ date: string; meals: Array<{ name: string }> }>;
+    expect(week1Days).toHaveLength(2);
+    expect(week1Days[0].date).toBe('2026-01-20');
+    expect(week1Days[0].meals[0].name).toBe('Oatmeal');
+    expect(week1Days[1].date).toBe('2026-01-25');
+    expect(week1Days[1].meals[0].name).toBe('Sunday Salmon');
+
+    // Verify pinned exact meals and values in week 2 (2026-02-09 to 2026-02-15)
+    const week2Data = JSON.parse(readFileSync(weekTwoPath, 'utf8')) as Record<string, unknown>;
+    expect(week2Data['weekStart']).toBe('2026-02-09');
+    expect(week2Data['weekEnd']).toBe('2026-02-15');
+    expect(week2Data['totalMeals']).toBe(2);
+    const week2Days = week2Data['days'] as Array<{ date: string; meals: Array<{ name: string }> }>;
+    expect(week2Days).toHaveLength(2);
+    expect(week2Days[0].date).toBe('2026-02-09');
+    expect(week2Days[0].meals[0].name).toBe('Eggs and Toast');
+    expect(week2Days[1].date).toBe('2026-02-10');
+    expect(week2Days[1].meals[0].name).toBe('Chicken and Rice');
+  });
+
+  it('limits explicit week selection to the requested week and reports excluded valid entries', () => {
+    const multiWeekFixture = join(nutritionFixtureDirectory, 'multi-week.csv');
+    const result = runImport(multiWeekFixture, ['--date', '2026-01-20']);
+
+    expect(result.status).toBe(0);
+
+    const logsDir = join(directory, 'data/nutrition/logs');
+    const weekOnePath = join(logsDir, '2026-01-19_nutrition.json');
+    const weekTwoPath = join(logsDir, '2026-02-09_nutrition.json');
+
+    // Only selected week must be saved
+    expect(existsSync(weekOnePath)).toBe(true);
+    expect(existsSync(weekTwoPath)).toBe(false);
+
+    // Must clearly report valid entries excluded by selection
+    const output = result.stdout + result.stderr;
+    expect(output).toContain('Excluded by selection: 2');
   });
 });

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group 03: Keep the coach’s week accurate — ELI5 Summary Report</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme-preference');
+    var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch(e) {}
+})();
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme-preference', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+</script>
+<style>
+:root {
+  --bg: var(--background, #F8FAFC);
+  --surface: var(--card, #FFFFFF);
+  --surface-subtle: var(--muted, #F1F5F9);
+  --line: var(--border, #E2E8F0);
+  --text: var(--foreground, #0F172A);
+  --text-muted: var(--muted-foreground, #64748B);
+  --accent: #0284C7;
+  --accent-soft: var(--accent-surface, #E0F2FE);
+  --accent-text: var(--accent-foreground, #0369A1);
+  --ok: var(--success, #16A34A);
+  --ok-bg: var(--success-surface, #DCFCE7);
+  --ok-text: var(--success-foreground, #15803D);
+  --warn: var(--warning, #D97706);
+  --warn-bg: var(--warning-surface, #FEF3C7);
+  --warn-text: var(--warning-foreground, #B45309);
+  --bad: var(--destructive, #DC2626);
+  --bad-bg: var(--destructive-surface, #FEE2E2);
+  --bad-text: var(--destructive-foreground, #B91C1C);
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+}
+html.dark {
+  --bg: var(--background, #0B0F17);
+  --surface: var(--card, #131B26);
+  --surface-subtle: var(--muted, #1C2636);
+  --line: var(--border, #26354A);
+  --text: var(--foreground, #F1F5F9);
+  --text-muted: var(--muted-foreground, #94A3B8);
+  --accent: #38BDF8;
+  --accent-soft: var(--accent-surface, #0C4A6E);
+  --accent-text: var(--accent-foreground, #BAE6FD);
+  --ok: var(--success, #4ADE80);
+  --ok-bg: var(--success-surface, #14532D);
+  --ok-text: var(--success-foreground, #BBF7D0);
+  --warn: var(--warning, #FBBF24);
+  --warn-bg: var(--warning-surface, #78350F);
+  --warn-text: var(--warning-foreground, #FDE68A);
+  --bad: var(--destructive, #F87171);
+  --bad-bg: var(--destructive-surface, #7F1D1D);
+  --bad-text: var(--destructive-foreground, #FECACA);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 32px 20px 80px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 28px;
+  position: relative;
+}
+.theme-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-info { background: var(--accent-soft); color: var(--accent-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* Stat Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tile-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section styling */
+section {
+  margin-top: 32px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Story Card */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.story-role {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.story-benefit {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Before & After Grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+@media (max-width: 650px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+.comp-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.comp-card.before {
+  border-top: 4px solid var(--bad);
+}
+.comp-card.after {
+  border-top: 4px solid var(--ok);
+}
+.comp-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.before .comp-badge { background: var(--bad-bg); color: var(--bad-text); }
+.after .comp-badge { background: var(--ok-bg); color: var(--ok-text); }
+.comp-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.comp-list {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 18px;
+}
+.comp-list li { margin-bottom: 6px; }
+
+/* Visual Flow / Pipeline Strip */
+.flow-strip {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.flow-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.flow-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Callout Box */
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.callout strong { color: var(--text); }
+
+/* Technical Appendix */
+details.technical-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+details.technical-details summary {
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  user-select: none;
+  font-size: 14px;
+}
+.tech-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+}
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tech-table th, .tech-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tech-table th {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+body{background:transparent}.container{padding:0;max-width:none}header{background:none;border:0}.flow-strip{flex-wrap:wrap}.flow-step{min-width:150px}code{overflow-wrap:anywhere}.tech-table{table-layout:fixed}.tech-table td{overflow-wrap:anywhere}@media(max-width:500px){.theme-btn{position:static;float:none;display:block;margin:0 0 12px auto}.tag-row{padding-right:0}}</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐ Toggle Theme</button>
+    <div class="tag-row">
+      <span class="badge badge-info">Group 03</span>
+      <span class="badge badge-ok">CHECKS PASS · MERGE PENDING</span>
+      <span class="badge badge-info">2026-10-18</span>
+    </div>
+    <h1>Keep the coach’s week accurate</h1>
+    <p class="subtitle">Rest days stay empty, failed reads stop safely, and long sessions keep their full time.</p>
+  </header>
+
+  <!-- Key Outcome Tiles -->
+  <div class="tiles">
+    <div class="tile">
+      <div class="tile-val">2</div>
+      <div class="tile-label">Tickets Implemented</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val" style="color:var(--ok);">228</div>
+      <div class="tile-label">Tests Passing</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val">0</div>
+      <div class="tile-label">Changed files in rejected local imports</div>
+    </div>
+    <div class="tile">
+      <div class="tile-val">CLEAR</div>
+      <div class="tile-label">Independent Review</div>
+    </div>
+  </div>
+
+  <!-- Section 1: The Human Story -->
+  <section>
+    <h2><span class="num">01</span> The Human Story</h2>
+    <div class="story-card">
+      <div class="story-role">User Story</div>
+      <div class="story-text">"As an athlete / user, I want my imported week to match my coach’s plan, so that I can trust my calendar and session times."</div>
+      <div class="story-benefit"><strong>Why this matters:</strong> A failed page read should never turn into a workout or replace a plan you already saved.</div>
+    </div>
+
+    <!-- Before & After Comparison -->
+    <div class="comparison-grid">
+      <div class="comp-card before">
+        <span class="comp-badge">The Problem Before</span>
+        <div class="comp-title">Missing information looked like training</div>
+        <ul class="comp-list">
+          <li>A rest week could become seven invented workouts.</li><li>A failed calendar read could replace the saved week.</li><li>“1h 30min” became just 30 minutes.</li>
+        </ul>
+      </div>
+      <div class="comp-card after">
+        <span class="comp-badge">How It Works Now</span>
+        <div class="comp-title">Only confirmed sessions are saved</div>
+        <ul class="comp-list">
+          <li>Rest days add no workouts.</li><li>Failed reads stop before saving or syncing.</li><li>“1h 30min” stays 90 minutes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Implementation in Plain English -->
+  <section>
+    <h2><span class="num">02</span> What Changed (No Jargon)</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      The importer checks the week, reads every day, and saves only when the complete read succeeds.
+    </p>
+
+    <!-- Visual 3-Step Flow -->
+    <div class="flow-strip">
+      <div class="flow-step">
+        <div class="flow-num">Step 1: Check</div>
+        <div class="flow-title">Check the week</div>
+        <div class="flow-desc">Make sure the requested date is visible and every day can be read.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 2: Compare</div>
+        <div class="flow-title">Read real sessions</div>
+        <div class="flow-desc">Skip confirmed rest days and count both hours and minutes.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 3: Preserve</div>
+        <div class="flow-title">Keep the old plan safe</div>
+        <div class="flow-desc">If any day cannot be read, stop before replacing the saved plan.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Real-World Metaphor:</strong> Like copying a timetable: a blank day is fine, but a missing page means stop and keep the old copy.
+    </div>
+  </section>
+
+  <!-- Section 3: How We Proved It Works -->
+  <section>
+    <h2><span class="num">03</span> How We Proved It Works</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      Automated checks and actual browser runs tested the changes with synthetic local data:
+    </p>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        <li>228 focused tests pass; normal commit checks pass all 907 tests.</li><li>Five actual browser runs used local pages and temporary plans.</li><li>Three failed imports preserved the exact old file and stopped before calendar sync.</li><li>Live TrainingPeaks pages were not accessed. An entirely empty week is saved but sync still rejects it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 4: Technical Deep-Dive & Artifacts (Collapsible) -->
+  <section>
+    <details class="technical-details">
+      <summary>Technical Details &amp; Engineering Artifacts (Expand for Audit)</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr>
+            <th>Item</th>
+            <th>Reference / Detail</th>
+          </tr>
+          <tr>
+            <td><strong>Branch</strong></td>
+            <td><code>fix/group-03-coach-workout-parsing</code></td>
+          </tr>
+          <tr>
+            <td><strong>Pull Request</strong></td>
+            <td><a href="https://github.com/WPatryk/healthAsistant/pull/23" target="_blank">https://github.com/WPatryk/healthAsistant/pull/23</a></td>
+          </tr>
+          <tr>
+            <td><strong>Commit SHA</strong></td>
+            <td><code>c2165eb5cc254a93f286bb8414a6440c7a7e3d9a (implementation)</code></td>
+          </tr>
+          <tr>
+            <td><strong>Tickets Implemented</strong></td>
+            <td><code>Local 03 and 16; issue closure not requested</code></td>
+          </tr>
+          <tr>
+            <td><strong>Independent Reviewer</strong></td>
+            <td>Fresh Codex GPT 6.1 Sol / medium / Standard (Verdict: <strong>CLEAR</strong>)</td>
+          </tr>
+          <tr>
+            <td><strong>Real-Run Evidence</strong></td>
+            <td><code>real-run.md and final-cli.json</code></td>
+          </tr>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>Health Assistant &bull; Generated via <code>ticket-group-executor</code> &bull; $eli5 edition</div>
+    <div>2026-10-18</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -5,7 +5,7 @@
  */
 
 import type { WellnessData, WellnessSummary } from '../types/intervals-types.js';
-import { formatDate, getWeekRange } from '../utils/date-helpers.js';
+import { formatDate, getWeekRange, parseDate } from '../utils/date-helpers.js';
 
 /**
  * Trend direction based on data analysis
@@ -87,7 +87,7 @@ function getMissingDays(wellnessData: WellnessData[], mondayDate: string): strin
   const existingDates = new Set(wellnessData.map((w) => w.id));
 
   const missingDays: string[] = [];
-  const mondayDateObj = new Date(monday);
+  const mondayDateObj = parseDate(monday);
 
   for (let i = 0; i < 7; i++) {
     const currentDate = new Date(mondayDateObj);
@@ -190,13 +190,4 @@ export function analyzeWellness(wellnessData: WellnessData[], mondayDate: string
       readiness: mapToQualitativeTrend(readinessTrend, true),
     },
   };
-}
-
-/**
- * Load wellness data from file
- */
-export async function loadWellnessData(filePath: string): Promise<WellnessData[]> {
-  const { readFileSync } = await import('fs');
-  const data = JSON.parse(readFileSync(filePath, 'utf-8')) as { wellness?: WellnessData[] };
-  return data.wellness || [];
 }

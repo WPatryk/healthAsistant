@@ -9,7 +9,7 @@ import {
   IntervalsApiClient,
   createClientFromConfig,
 } from '../../../src/clients/intervals-client.js';
-import { IntervalsApiError } from '../../../src/clients/api-error.js';
+import { IntervalsApiError, ValidationError } from '../../../src/clients/api-error.js';
 import type {
   IntervalsConfig,
   WellnessData,
@@ -53,7 +53,7 @@ describe('IntervalsApiClient', () => {
     it('should create proper Basic Auth header', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: () => Promise.resolve({ name: 'Test Athlete' }),
+        json: () => Promise.resolve({ id: 'test-athlete-id', name: 'Test Athlete' }),
       });
 
       await client.getAthlete();
@@ -138,11 +138,18 @@ describe('IntervalsApiClient', () => {
       );
     });
 
-    it('should wrap network errors in IntervalsApiError', async () => {
-      // Mock all 3 retry attempts
-      mockFetch.mockRejectedValue(new Error('Network error'));
-
-      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow('Network error');
+    it('preserves the network failure after exhausting retries', async () => {
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network error'));
+        const promise = client.getWellness('2025-11-20', '2025-11-21');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network error');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -187,15 +194,22 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should throw IntervalsApiError for non-404 errors', async () => {
-      // Server errors trigger retry logic, so mock all attempts
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error',
-        text: () => Promise.resolve('Server error'),
-      });
-
-      await expect(client.getWellnessForDate('2025-11-20')).rejects.toThrow(IntervalsApiError);
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockResolvedValue({
+          ok: false,
+          status: 500,
+          statusText: 'Internal Server Error',
+          text: () => Promise.resolve('Server error'),
+        });
+        const promise = client.getWellnessForDate('2025-11-20');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect(err).toBeInstanceOf(IntervalsApiError);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -429,9 +443,17 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should handle errors in parallel requests', async () => {
-      mockFetch.mockRejectedValue(new Error('Network error'));
-
-      await expect(client.getWeekData('2025-11-18')).rejects.toThrow();
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network error'));
+        const promise = client.getWeekData('2025-11-18');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network error');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -501,10 +523,17 @@ describe('IntervalsApiClient', () => {
     });
 
     it('should throw error on network failure', async () => {
-      // Mock all retry attempts
-      mockFetch.mockRejectedValue(new Error('Network timeout'));
-
-      await expect(client.testConnection()).rejects.toThrow();
+      vi.useFakeTimers();
+      try {
+        mockFetch.mockRejectedValue(new Error('Network timeout'));
+        const promise = client.testConnection();
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const err = await handled;
+        expect((err as Error).message).toBe('Network timeout');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -529,18 +558,303 @@ describe('IntervalsApiClient', () => {
       }
     });
 
-    it('should wrap non-IntervalsApiError in IntervalsApiError', async () => {
-      // Mock all retry attempts with the same error
-      mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
-
+    it('preserves the original transport error type', async () => {
+      vi.useFakeTimers();
       try {
-        await client.getWellness('2025-11-20', '2025-11-21');
-        expect.fail('Should have thrown');
-      } catch (error) {
-        // After retries, the error is just the original Error, not wrapped
+        mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+        const promise = client.getWellness('2025-11-20', '2025-11-21');
+        const handled = promise.catch((err: unknown) => err);
+        await vi.runAllTimersAsync();
+        const error = await handled;
         expect(error).toBeInstanceOf(TypeError);
         expect((error as TypeError).message).toContain('Failed to fetch');
+      } finally {
+        vi.useRealTimers();
       }
+    });
+  });
+
+  describe('bounded retry policy and rate limiting (Ticket 07)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('preserves the final rate-limit status after three attempts', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        text: () => Promise.resolve('Rate limit exceeded. Try again in 60s.'),
+      });
+
+      const promise = client.getAthlete();
+      const handled = promise.catch((err: unknown) => err);
+
+      await vi.runAllTimersAsync();
+
+      const error = await handled;
+      expect(error).toBeInstanceOf(IntervalsApiError);
+      const apiErr = error as IntervalsApiError;
+      expect(apiErr.status).toBe(429);
+      expect(apiErr.isRateLimited()).toBe(true);
+      expect(apiErr.message).toContain('Too Many Requests');
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('should recover on second attempt after transient 429 rate limit', async () => {
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 429,
+          statusText: 'Too Many Requests',
+          text: () => Promise.resolve('Rate limit exceeded'),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: () => Promise.resolve({ id: 'test-athlete-id', name: 'Test Athlete' }),
+        });
+
+      const promise = client.getAthlete();
+      await vi.advanceTimersByTimeAsync(60000);
+
+      const result = await promise;
+      expect(result).toEqual({ id: 'test-athlete-id', name: 'Test Athlete' });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('preserves the final server error after three attempts', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        text: () => Promise.resolve('Internal server error details'),
+      });
+
+      const promise = client.getAthlete();
+      const handled = promise.catch((err: unknown) => err);
+
+      await vi.runAllTimersAsync();
+
+      const error = await handled;
+      expect(error).toBeInstanceOf(IntervalsApiError);
+      const apiErr = error as IntervalsApiError;
+      expect(apiErr.status).toBe(500);
+      expect(apiErr.isServerError()).toBe(true);
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('should fail immediately without retrying on 401 unauthorized', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        statusText: 'Unauthorized',
+        text: () => Promise.resolve('Bad API key'),
+      });
+
+      await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fail immediately without retrying on 404 client error', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        text: () => Promise.resolve('Athlete not found'),
+      });
+
+      await expect(client.getAthlete()).rejects.toThrow(IntervalsApiError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('response validation and cache poisoning prevention (Ticket 06)', () => {
+    it('should reject malformed activity payload with ValidationError and not cache it', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-bad',
+              type: 'Run',
+              start_date_local: '2025-11-20T07:00:00',
+              icu_training_load: 'invalid-string-load', // Incompatible type
+            },
+          ]),
+      });
+
+      await expect(client.getActivities('2025-11-20', '2025-11-21')).rejects.toThrow(
+        ValidationError
+      );
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      // Subsequent call with valid data should make a second transport call and succeed
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-good',
+              type: 'Run',
+              start_date_local: '2025-11-20T07:00:00',
+              icu_training_load: 42,
+            },
+          ]),
+      });
+
+      const validResult = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(validResult).toHaveLength(1);
+      expect(validResult[0].id).toBe('activity-good');
+      expect(validResult[0].icu_training_load).toBe(42);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+
+      // Third call should hit cache and not call transport again
+      const cachedResult = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(cachedResult).toEqual(validResult);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject malformed wellness payload with ValidationError and not cache it', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 'not-a-number', // Incompatible type
+            },
+          ]),
+      });
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      // Verify second valid call succeeds and fetches anew
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 48,
+            },
+          ]),
+      });
+
+      const validWellness = await client.getWellness('2025-11-20', '2025-11-21');
+      expect(validWellness).toHaveLength(1);
+      expect(validWellness[0].restingHR).toBe(48);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject activity payload with missing or incompatible required fields without caching', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-missing-required',
+              // missing required start_date_local and type
+            },
+          ]),
+      });
+
+      await expect(client.getActivities('2025-11-20', '2025-11-21')).rejects.toThrow(
+        ValidationError
+      );
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'activity-valid-required',
+              start_date_local: '2025-11-20T09:00:00',
+              type: 'Run',
+            },
+          ]),
+      });
+
+      const valid = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(valid).toHaveLength(1);
+      expect(valid[0].id).toBe('activity-valid-required');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject wellness payload with missing or incompatible required id field without caching', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              // missing required id (date string)
+              restingHR: 50,
+            },
+          ]),
+      });
+
+      await expect(client.getWellness('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: '2025-11-20',
+              restingHR: 50,
+            },
+          ]),
+      });
+
+      const valid = await client.getWellness('2025-11-20', '2025-11-21');
+      expect(valid).toHaveLength(1);
+      expect(valid[0].id).toBe('2025-11-20');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('should reject malformed event payload with ValidationError', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              id: 'evt-bad',
+              athlete_id: 'test-athlete-123',
+              // missing start_date_local and category
+            },
+          ]),
+      });
+
+      await expect(client.getEvents('2025-11-20', '2025-11-21')).rejects.toThrow(ValidationError);
+    });
+
+    it('should preserve valid optional and unmodeled fields through passthrough', async () => {
+      const richActivity = {
+        id: 'act-rich',
+        type: 'Ride',
+        start_date_local: '2025-11-20T07:00:00',
+        calories: 650,
+        average_temp: 18.5,
+        trainer: true,
+        custom_extra_field: 'retained',
+      };
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve([richActivity]),
+      });
+
+      const result = await client.getActivities('2025-11-20', '2025-11-21');
+      expect(result).toHaveLength(1);
+      expect(result[0]).toHaveProperty('custom_extra_field', 'retained');
+      expect(result[0]).toHaveProperty('calories', 650);
+      expect(result[0]).toHaveProperty('trainer', true);
     });
   });
 });

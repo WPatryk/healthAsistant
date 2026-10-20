@@ -1,0 +1,54 @@
+docs/dev/test-coverage-analysis.md:28:| `src/scrapers` | 0% | 0% | 0% | 0% | 0% | 0% | 🚫 Skip (E2E) |
+docs/dev/test-coverage-analysis.md:244:- `src/scrapers/` (0%) - Playwright UI automation (needs E2E tests)
+docs/dev/PROJECT_ROADMAP.md:54:├── scrapers/          # TrainingPeaks scraper
+docs/dev/PROJECT_ROADMAP.md:55:│   ├── trainingpeaks-scraper.ts  # Week scraping + discipline inference
+docs/dev/PROJECT_ROADMAP.md:79:| `src/scrapers/` | 0% | ❌ None | Medium |
+docs/dev/PROJECT_ROADMAP.md:89:TrainingPeaks ──[scrape]──> JSON file ──[sync]──> intervals.icu
+docs/dev/PROJECT_ROADMAP.md:99:- `npm run scrape -- --date YYYY-MM-DD` - Scrape TrainingPeaks
+docs/dev/PROJECT_ROADMAP.md:139:  - Activity type tags: `run`, `bike`, `swim`, `gym`, `yoga`, `rest`, `other`
+docs/dev/PROJECT_ROADMAP.md:205:# Sync from existing scraped file
+docs/dev/PROJECT_ROADMAP.md:293:| `scrapers/trainingpeaks-scraper.ts` | 0% | 0% | 60% | ❌ Not Started |
+docs/dev/PROJECT_ROADMAP.md:309:3. **E2E Tests** (Playwright - for scrapers)
+docs/dev/PROJECT_ROADMAP.md:319:- [x] Removed duplicate `parseDuration` from trainingpeaks-scraper.ts
+docs/dev/PROJECT_ROADMAP.md:332:| Add checkpoint/resume to scraper | trainingpeaks-scraper.ts | 3h | Low |
+docs/dev/PROJECT_ROADMAP.md:413:- refactor: Code restructuring
+docs/dev/PROJECT_ROADMAP.md:455:- Add checkpoint/resume to scraper
+docs/dev/PROJECT_ROADMAP.md:516:**Current scraped format**:
+docs/dev/ITERATION_SCENARIOS.md:85:- Simple backup/restore
+docs/dev/ITERATION_SCENARIOS.md:109:**Status:** Available but restricted
+docs/dev/ITERATION_SCENARIOS.md:159:- Add checkpoint/resume for long scrapes
+docs/dev/ITERATION_SCENARIOS.md:217:- Commands: `npm run scrape`, `npm run intervals:sync`
+docs/dev/ITERATION_SCENARIOS.md:268:- [ ] Add scraper tests (mock browser)
+docs/dev/ITERATION_SCENARIOS.md:280:- [ ] Checkpoint/resume for TrainingPeaks scraper
+docs/dev/ITERATION_SCENARIOS.md:376:- [ ] Real-time progress for scraping/sync
+docs/dev/TECHNICAL_SPECS.md:571:│   │   └── scrapers/           # ENHANCED
+docs/PROJECT_ANALYSIS.md:30:- ✅ **Clean separation** of concerns (LoginPage, CalendarPage, scraper logic)
+docs/PROJECT_ANALYSIS.md:52:- ✅ **Fixed TrainingPeaks scraper** - Now extracts sport type from CSS classes (primary) with keyword fallback
+docs/PROJECT_ANALYSIS.md:53:- ✅ **Improved logging** - TrainingPeaks scraper now shows workout type in output
+docs/PROJECT_ANALYSIS.md:61:- ✅ Fixed TrainingPeaks scraper Windows path detection (pathToFileURL)
+docs/PROJECT_ANALYSIS.md:84:data/training/plans/   # For scraped weekly plans
+docs/PROJECT_ANALYSIS.md:97:Updated `scripts/scrapers/README.md`:
+docs/PROJECT_ANALYSIS.md:99:- ✅ Removed "placeholder logic" warnings
+docs/PROJECT_ANALYSIS.md:119:- `trainingpeaks-scraper.ts`
+docs/PROJECT_ANALYSIS.md:213:**Issue**: If scraper fails on day 4 of 7, all progress lost.
+docs/PROJECT_ANALYSIS.md:231:  // Skip already-scraped days
+docs/PROJECT_ANALYSIS.md:313:# tests/scrapers/CalendarPage.test.ts
+docs/PROJECT_ANALYSIS.md:314:# tests/scrapers/LoginPage.test.ts
+docs/PROJECT_ANALYSIS.md:315:# tests/scrapers/credentials.test.ts
+docs/PROJECT_ANALYSIS.md:354:- ✅ Update scraper README
+docs/PROJECT_ANALYSIS.md:376:5. Implement checkpoint/resume for scraper
+docs/PROJECT_ANALYSIS.md:387:9. Multi-week scraping (`--weeks 4`)
+docs/PROJECT_ANALYSIS.md:388:10. Diff detection (only scrape if changed)
+docs/PROJECT_ANALYSIS.md:434:- ✅ **Scalable structure** (easy to add new scrapers)
+docs/PROJECT_ANALYSIS.md:501:- [ ] Multi-week scraping
+docs/PROJECT_ANALYSIS.md:530:2. ✅ Update scraper README
+docs/PROJECT_ANALYSIS.md:557:The healthAssistant project is in **excellent shape** for a production system. The recent refactoring to TypeScript with Page Object Model was a great architectural decision. Performance optimizations have made the scraper fast and reliable.
+docs/PROJECT_ANALYSIS.md:605:- Playwright mocks for scraper testing
+docs/PROJECT_ANALYSIS.md:839:# Test scraper with --help (should not require credentials)
+docs/PROJECT_ANALYSIS.md:840:npx tsx src/scrapers/trainingpeaks-scraper.ts --help
+docs/PROJECT_ANALYSIS.md:846:Usage: npm run scrape <date> [options]
+docs/PROJECT_ANALYSIS.md:860:npx tsx src/scrapers/inspect-trainingpeaks.ts
+docs/PROJECT_ANALYSIS.md:894:# Test scraping a week (replace with a valid date)
+docs/PROJECT_ANALYSIS.md:895:npx tsx src/scrapers/trainingpeaks-scraper.ts 2025-12-23 --headless
+docs/PROJECT_ANALYSIS.md:1038:  - [ ] Full scraper run works (optional)
+docs/PROJECT_ANALYSIS.md:1089:- **Browser Tests**: Inspector and scraper tests will open a browser window
