@@ -18,10 +18,10 @@
   - *Quota Fallback*: If Codex quota is exhausted, delegate review to `antigravity:gemini-4-argon-high` or continue with the active thread model. Do not stall.
   - *Prohibited*: Do not use `gpt-6-astra` for routine worker edits to prevent quota drain.
 - **Git & Workspaces**:
-  - Base branch: Remote `{{BASE_BRANCH}}` (Verify latest commit before branching).
+  - Base branch: Remote `origin/dev` (All ongoing development features and fixes target `dev` before release to `master`).
   - Target branch: `feat/group-{{GROUP_ID}}-{{SLUG}}` in an isolated task branch or worktree.
   - Previous group status: `{{PREVIOUS_GROUP_STATUS}}`.
-  - Roadmap path resolution: Check whether master uses `docs/dev/` or `.planning/dev/` and update the authoritative files in the implementation base.
+  - Roadmap path resolution: Update the authoritative files in the implementation base (`docs/planning/`).
 
 ---
 
@@ -35,7 +35,7 @@
     - Relevant architecture review findings: `{{ARCHITECTURE_FINDINGS}}`
   - Trace code paths: `{{PRIMARY_SOURCE_PATHS}}`.
 - [ ] **A.2 Create Isolated Branch**
-  - Verify clean state off current `origin/{{BASE_BRANCH}}`.
+  - Verify clean state off current `origin/dev`.
   - Create feature branch `feat/group-{{GROUP_ID}}-{{SLUG}}`.
 
 ---
@@ -58,7 +58,8 @@
 ### Phase C: Implement Ticket {{TICKET_B_ID}} — {{TICKET_B_TITLE}}
 - [ ] **C.1 Write Offline Reproduction / Unit Tests**
   - Required test cases: `{{TICKET_B_KEY_TEST_CASES}}`.
-  - Verify interactions between Ticket {{TICKET_A_ID}} and Ticket {{TICKET_B_ID}}.\n- [ ] **C.2 Implement Minimal Fix for Ticket {{TICKET_B_ID}}**
+  - Verify interactions between Ticket {{TICKET_A_ID}} and Ticket {{TICKET_B_ID}}.
+- [ ] **C.2 Implement Minimal Fix for Ticket {{TICKET_B_ID}}**
   - Target files: `{{TICKET_B_TARGET_FILES}}`.
 - [ ] **C.3 Verify Ticket {{TICKET_B_ID}}**
   - Run: `npx --no-install vitest run {{TICKET_B_TEST_FILES}}`
@@ -85,7 +86,7 @@
   - Run: `npx --no-install prettier --check <changed-files>`
   - Run: `npx --no-install tsc --noEmit`
 - [ ] **E.2 Update Documentation**
-  - Update roadmap and tracker (`docs/dev/` or `.planning/dev/` matching branch).
+  - Update roadmap and tracker (`docs/planning/HYBRID_IMPLEMENTATION_PLAN.md` and `docs/planning/TASK_TRACKER.md`).
   - Prepare documentation-impact record: list documents checked, changes made, and justified no-changes.
 
 ---
@@ -97,14 +98,14 @@
   - Address substantive findings until verdict is **CLEAR**.
 - [ ] **F.2 Commit via Normal Hooks**
   - Single commit with a concise one-sentence message. Never bypass commit hooks (`--no-verify`).
-- [ ] **F.3 Push Branch & Open PR**
+- [ ] **F.3 Push Branch & Open PR against dev**
   - Push branch `feat/group-{{GROUP_ID}}-{{SLUG}}`.
-  - Open 1 PR with short Summary + Test plan body.
+  - Open 1 PR targeting `dev` (`gh pr create --base dev ...`) with short Summary + Test plan body.
   - Register PR immediately with T3 via `link_pull_request`.
 - [ ] **F.4 Generate ELI5 HTML Summary Report**
   - Create self-contained, jargon-free HTML summary at `.planning/feature-hybrid-iteration-1/group-{{GROUP_ID}}/summary.html` using the template `resources/summary-template.html` and following `$eli5` skill standards.
   - Cover the user story ("As a user, I want... so that..."), plain English before vs. after comparison, 3-step visual walkthrough with real-world analogies, and verification proof.
-  - In T3 Code environments, validate and display using `html_preview` / `html_render`.
+  - In T3 Code environments, validate and display using `html_preview` / `html_render` visual tools.
 - [ ] **F.5 Write Final Markdown Handoff**
   - Save completion summary (`SUMMARY.md`) and per-ticket handoffs in `.planning/feature-hybrid-iteration-1/group-{{GROUP_ID}}/`.
   - Link directly to `summary.html` in `SUMMARY.md`.
