@@ -4,6 +4,31 @@
 **Duration**: 6 weeks (3 iterations x 2 weeks)
 **Approach**: Foundation + Nutrition + UX Progressive Enhancement
 
+## Documentation publication and implementation kickoff — 2026-10-21
+
+The user authorized committing and pushing the design/preparation documentation and creating the [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md). Publication requires validation and fresh independent review before commit; results accompany the PR. No product task has started. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Each later group keeps its approval, decision and merged-dependency gates. Fitatu stays on CSV; the user deferred the optional email.
+
+## Next-batch design package — 2026-10-21
+
+The design session has run. The user confirmed decisions D1–D30, recorded in the [design package](next-batch-design/README.md) alongside the [contracts](next-batch-design/CONTRACTS.md), the [Nutrition Insights queue NI-01–NI-06](next-batch-design/IMPLEMENTATION-QUEUE.md), `GLOSSARY.md` and `docs/adr/0001`–`0005`. Independent review is **CLEAR** (round 4, 2026-10-21), and the [NI-01 prompt](next-batch-design/FIRST-IMPLEMENTATION-PROMPT.md) stays **inactive** until the user approves execution. Manual meal logs are no longer read (D31). Research track R1 on Fitatu integration closed on 2026-10-21: the CSV export stays and there is no automated access (D34–D36).
+
+The task definitions below are kept as originally written. Where they conflict with an accepted decision, the decision applies:
+
+- **2.1–2.2:** no 0–100 score and no generated recommendations. Results use per-nutrient status within a ±10% tolerance, plus factual observations (ADR 0003).
+- **Targets:** taken from the nutritionist weekly plan files rather than the "user profile" (ADR 0001).
+- **2.3:** shows planned against recorded training, with no energy, BMR or fueling-score estimates (ADR 0005).
+- **2.5:** `--date` prints to the terminal only. The saved report is weekly, at `reports/nutrition/<monday>_nutrition-week-report.md`.
+- **2.6:** menu items as listed in decision D18.
+- **3.4:** deferred, because the dashboard ships read-only first (ADR 0004).
+
+No product task has been implemented by this update.
+
+## Current position and next action — 2026-10-20
+
+All 18 architecture-repair groups / 25 tickets are merged. Product iteration 1 is complete in the task tracker; iterations 2 and 3 each retain ten unfinished product tasks. The next action is a separate architecture/domain/interaction design session, then daily nutrition analysis. Use the [current roadmap and queue](NEXT-BATCH-ROADMAP.md) and the prepared [architecture and design prompt](NEXT-BATCH-ARCHITECTURE-PROMPT.md). The prompt is prepared; no design decisions or new implementations are approved by this update.
+
+The current dev revision `a12f9348d7f0ce3947b04c7f825b7faa1e9445c6` contains merged master `bd74c5edd11b6d08125749e80f7a0007d9e795c0`. Older pending-merge/branch warnings and unchecked iteration-1 plan checklists below are historical; use the current roadmap/task tracker for delivery state. Evidence/review closure remains separate from shipped implementation. Preserve the original task definitions and dated history; the January six-week schedule is not a refreshed forecast.
+
 ---
 
 ## Training phase confirmation and role alignment — 2026-10-19
@@ -771,6 +796,8 @@ curl http://localhost:3001/api/health
 ---
 
 #### Day 3.4: Action Endpoints
+
+> **Deferred on 2026-10-20 by user decision D5 ([ADR 0004](../adr/0004-read-only-local-dashboard-first.md)).** The dashboard ships read-only first. This task will be revisited once the read-only dashboard is in use and the user wants to start imports from the browser. The original definition below is kept for history.
 
 **Task:** API endpoints for triggering operations
 

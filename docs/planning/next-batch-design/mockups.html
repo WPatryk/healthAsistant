@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:var(--font-sans);color:var(--foreground);margin:0}
+.wrap{display:flex;flex-direction:column;gap:22px}
+h2{font-size:15px;margin:0 0 6px}
+.sub{color:var(--muted-foreground);font-size:12.5px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--foreground);cursor:pointer}
+.tabs button.on{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.pane{display:none}.pane.on{display:block}
+.diagram{display:grid;gap:6px;font-size:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.box{border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);padding:6px 9px;background:var(--card);text-align:center;min-width:90px}
+.box small{display:block;color:var(--muted-foreground);font-size:10.5px;margin-top:2px}
+.consumer{border-color:var(--chart-2)}
+.core{border:2px solid var(--chart-1);flex:1;max-width:620px}
+.core code{font-size:11px}
+.internal{border-style:dashed}
+.port{border-color:var(--chart-4);border-width:2px}
+.file{border-color:var(--chart-3);font-family:var(--font-mono);font-size:10.5px}
+.arrow{text-align:center;color:var(--muted-foreground);font-size:11px;line-height:1}
+.label{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-foreground);text-align:center}
+pre{font-family:var(--font-mono);font-size:11.5px;background:var(--code-background);color:var(--code-foreground);border-radius:var(--radius);padding:12px 14px;margin:0;overflow-x:auto;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:600px){.grid2,.pc{grid-template-columns:1fr!important}.tiles{grid-template-columns:1fr 1fr!important}}
+.cap{font-size:11.5px;color:var(--muted-foreground);margin:10px 0 4px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;margin-top:10px}
+.pc div{border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);padding:8px 10px}
+.pc b{display:block;font-size:11px;margin-bottom:3px}
+.good b{color:var(--success)}.bad b{color:var(--warning)}
+.pc ul{margin:0;padding-left:16px}
+.term{background:#111418;color:#d7dde4;border-radius:var(--radius);padding:16px;font-family:var(--font-mono);font-size:11.5px;line-height:1.5;white-space:pre;overflow-x:auto}
+.g{color:#7ad48a}.y{color:#f0c35b}.r{color:#ff7b72}.d{color:#8b949e}.c{color:#79c0ff}.b{font-weight:bold;color:#fff}
+.dash{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--card)}
+.dash .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);padding:8px}
+.tile .k{font-size:10.5px;color:var(--muted-foreground)}.tile .v{font-size:17px;font-weight:600}
+.tile .s{font-size:10.5px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;font-size:10.5px;text-align:center}
+.day{border-radius:6px;padding:6px 2px;border:1px solid var(--border)}
+.day .bar{height:42px;display:flex;align-items:flex-end;justify-content:center}
+.day .bar i{display:block;width:14px;background:var(--chart-1);border-radius:3px 3px 0 0}
+.nl{color:var(--muted-foreground);font-style:italic;border-style:dashed!important}
+.note{font-size:11.5px;color:var(--muted-foreground)}
+</style></head><body><div class="wrap">
+
+<section>
+<h2>1 · Architecture mock-ups (Q21)</h2>
+<p class="sub">Each design gives the same output on screen. What differs is the code structure inside. Green boxes are consumers. Blue boxes are what the consumers call. Dashed boxes are hidden internals. Orange boxes are data files.</p>
+<div class="tabs" id="tabs">
+<button data-p="rec" class="on">Recommended: B + 4 parts of C</button>
+<button data-p="a">A · Smallest interface</button>
+<button data-p="b">B · Simplest common call</button>
+<button data-p="c">C · Flexible for deferred features</button>
+</div>
+
+<div class="pane on" id="p-rec"><div style="margin-top:12px" class="diagram">
+<div class="label">consumers (thin: no maths, no file access)</div>
+<div class="row"><div class="box consumer">nutrition:analyze<small>CLI</small></div><div class="box consumer">assistant<small>Ink menu</small></div><div class="box consumer">Express API<small>127.0.0.1, GET only</small></div><div class="box consumer">Dashboard<small>fetch + types only</small></div></div>
+<div class="arrow">▼ ▼ ▼ ▼</div>
+<div class="row"><div class="box core"><b>src/analysis/index.ts</b> (public entry point)<br><code>analyzeDay(date) · analyzeWeek(date) · compareTraining(date) · saveWeekReport(date) · listWeeks()</code><br><code>render(result,'text'|'markdown') · AnalysisError · exitCodeFor · httpStatusFor</code><small>The only option is { root }. Expected states come back as values; only bad input or a broken file throws.</small></div>
+<div class="box core" style="max-width:150px;flex:0 1 150px"><b>commands/</b><br><code>importFitatu()</code><small>from C: used by the menu now, by 3.4 later</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box internal">buildDay / buildWeek / buildTraining<small>pure functions, tested directly</small></div><div class="box internal">TOLERANCE per nutrient<small>from C: all set to 10%</small></div><div class="box internal">render text / markdown</div><div class="box internal">parseIsoDateStrict<small>from C</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box internal">sources.ts<small>load + validate · reason codes (from C)</small></div><div class="box internal">plan-repository<small>new zod schema</small></div><div class="box internal">nutrition-repository<small>+ validates on load</small></div><div class="box internal">atomic-write</div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box file">logs/&lt;mon&gt;_nutrition.json</div><div class="box file">plans/week-&lt;mon&gt;.json</div><div class="box file">analysis/&lt;mon&gt;_activities.json</div><div class="box file">reports/nutrition/…md</div></div>
+</div>
+<div class="grid2"><div><div class="cap">CLI handler</div><pre>const r = await analyzeDay(args.date);
+out(render(r, 'text'));   // not_logged → exit 0
+// catch (e) → exitCodeFor(e)
+//   2 bad date · 1 broken file</pre></div>
+<div><div class="cap">API route</div><pre>app.get('/api/nutrition/week/:date', async (q, s) =&gt; {
+  const w = await analyzeWeek(q.params.date);
+  if (w.reason === 'no_week_file') return s.sendStatus(404);
+  s.json(w);
+}); // errors → httpStatusFor(e): 400 | 500</pre></div></div>
+<div class="cap">Test at the public entry point (temporary folder, synthetic files)</div>
+<pre>writeFixture(tmp, 'data/nutrition/logs/2026-01-19_nutrition.json', weekWith3Meals);
+const r = await analyzeDay('2026-01-20', { root: tmp });
+expect(r.state).toBe('logged');
+expect(r.target).toEqual({ state: 'no_target', reason: 'no_plan_file' });</pre>
+<div class="pc"><div class="good"><b>Why</b><ul><li>Each consumer is about three lines</li><li>The CLI, menu, report and API all get the same data shape</li><li>The four parts taken from C cost almost nothing now and avoid rewrites later</li></ul></div><div class="bad"><b>Watch</b><ul><li>Keep the "only option is root" rule</li><li>Each call re-reads its files, which is fine for local data</li></ul></div></div>
+</div>
+
+<div class="pane" id="p-a"><div style="margin-top:12px" class="diagram">
+<div class="row"><div class="box consumer">CLI</div><div class="box consumer">Menu</div><div class="box consumer">API</div><div class="box consumer">Dashboard</div></div>
+<div class="arrow">▼ ▼ ▼ ▼</div>
+<div class="row"><div class="box core"><b>src/insights</b>: 3 exports<br><code>openWorkspace({root}) → ws.query({kind, date}) · ws.saveWeekReport(week)</code><br><code>render() · InsightError</code><small>one dispatcher handles every request type</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box internal">Query switch<small>day · week · training-comparison · training-week · wellness-week · weeks · reports · report</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box internal">sources/*</div><div class="box internal">analyze/*</div><div class="box internal">render/*</div><div class="box internal">atomic-write</div></div>
+</div>
+<div class="grid2"><div><div class="cap">CLI handler</div><pre>const ws = openWorkspace();
+const r = ws.query({ kind: 'day', date: args.date });
+out(render(r, 'text'));</pre></div><div><div class="cap">API: one generic route</div><pre>app.get('/api/:area/week/:date', (q, s) =&gt;
+  s.json(ws.query({ kind: areaToKind(q.params.area),
+                    date: q.params.date })));</pre></div></div>
+<div class="pc"><div class="good"><b>Strengths</b><ul><li>Smallest possible public interface</li><li>Internals can be refactored freely</li></ul></div><div class="bad"><b>Weaknesses</b><ul><li>The conditional <code>Answer&lt;Q&gt;</code> types are awkward to work with</li><li>The Query union grows into a catch-all</li><li>Individual loaders, such as the plan loader, can't be reused elsewhere</li></ul></div></div>
+</div>
+
+<div class="pane" id="p-b"><div style="margin-top:12px" class="diagram">
+<div class="row"><div class="box consumer">CLI</div><div class="box consumer">Menu</div><div class="box consumer">API</div><div class="box consumer">Dashboard</div></div>
+<div class="arrow">▼ ▼ ▼ ▼</div>
+<div class="row"><div class="box core"><b>src/analysis</b><br><code>analyzeDay · analyzeWeek · compareTraining · saveWeekReport · listWeeks · render</code><small>one named function per common task · the only option is root</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box internal">buildDay/Week/Training (pure)</div><div class="box internal">sources.ts</div><div class="box internal">plan-repository</div><div class="box internal">atomic-write</div></div>
+</div>
+<div class="grid2"><div><div class="cap">CLI handler</div><pre>out(render(await analyzeDay(args.date), 'text'));</pre></div><div><div class="cap">Report</div><pre>const { path, replaced } = await saveWeekReport('2026-01-19');</pre></div></div>
+<div class="pc"><div class="good"><b>Strengths</b><ul><li>The common case is a single obvious call</li><li>Easy to read and test</li></ul></div><div class="bad"><b>Weaknesses</b><ul><li>Options tend to creep in over time</li><li>Using different data sources means reaching into internals</li><li>A single flat tolerance and no reason codes, so some deferred features would need changes</li></ul></div></div>
+</div>
+
+<div class="pane" id="p-c"><div style="margin-top:12px" class="diagram">
+<div class="row"><div class="box consumer">CLI</div><div class="box consumer">Menu</div><div class="box consumer">API</div><div class="box consumer">Dashboard</div></div>
+<div class="arrow">▼ ▼ ▼ ▼</div>
+<div class="row"><div class="box core"><b>AnalysisService</b> (the shared analysis core)<br><code>createFileAnalysisService(root)</code> or <code>createAnalysisService({intake, targets, manualLogs, activities, tolerance})</code><small>returns Outcome&lt;T&gt; (ok or error); nothing throws</small></div><div class="box core" style="max-width:140px;flex:0 1 140px"><b>commands/</b><br>importFitatu</div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box port">IntakeSource<small>port</small></div><div class="box port">TargetSource<small>port</small></div><div class="box port">ManualLogProbe<small>port</small></div><div class="box port">ActivitySource<small>port</small></div><div class="box internal">TolerancePolicy</div></div>
+<div class="arrow">▼ one file adapter each today</div>
+<div class="row"><div class="box file">Fitatu adapter</div><div class="box file">Plan-file adapter</div><div class="box file">Manual-log probe</div><div class="box file">Activities adapter</div></div>
+</div>
+<div class="grid2"><div><div class="cap">CLI handler</div><pre>const o = service.analyzeDay(args.date);
+if (!o.ok) return toExitCode(o.error);
+out(renderText(o.value));</pre></div><div><div class="cap">Where deferred features go</div><pre>score (D3)        → scoreDay(analysis)
+logged zero (D4)  → DayIntake 'logged_zero'
+manual logs (D9)  → 2nd IntakeSource   (historical: superseded by D31)
+energy (D17)      → actual.energy?
+3.4 actions       → POST → commands/*</pre></div></div>
+<div class="pc"><div class="good"><b>Strengths</b><ul><li>Every deferred item has a planned place to go</li><li>The compiler flags any new state a consumer doesn't handle</li></ul></div><div class="bad"><b>Weaknesses</b><ul><li>Four ports that each have only one implementation</li><li>Every caller has to unwrap an Outcome</li><li>More code before the first slice ships</li></ul></div></div>
+</div>
+</section>
+
+<section>
+<h2>2 · What you'll see in the terminal (the same in every design)</h2>
+<p class="sub">All data is synthetic. Updated 2026-10-21: the manual-log notice and its monthly-log input were removed (D31).</p>
+<div class="term"><span class="d">$ npm run nutrition:analyze -- --date 2026-01-20</span>
+<span class="b">Nutrition · Tue 2026-01-20</span>   <span class="d">logged · 4 meals · source: Fitatu import</span>
+
+  Nutrient     Intake   Target   Δ        Status
+  Calories     2310     2400     −3.8%    <span class="g">● on target</span>
+  Protein      128 g    150 g    −14.7%   <span class="y">▼ under</span>
+  Carbs        295 g    300 g    −1.7%    <span class="g">● on target</span>
+  Fat          74 g     70 g     +5.7%    <span class="g">● on target</span>
+  Fiber        <span class="d">not recorded</span>
+
+  Macro energy share   P 22% · C 50% · F 28%   <span class="d">(share of 4P+4C+9F, not of total kcal)</span>
+  Tolerance ±10% · targets from plans/week-2026-01-19.json (day type: training)
+<span class="y">  ! stored daily calories 2300 ≠ meal sum 2310 · using meal sum</span>
+<span class="d">exit 0</span>
+
+<span class="d">$ npm run nutrition:analyze -- --date 2026-01-25</span>
+<span class="b">Nutrition · Sun 2026-01-25</span>   not logged <span class="d">(no Fitatu rows for this day · not treated as zero)</span>
+<span class="d">exit 0</span>
+
+<span class="d">$ npm run nutrition:analyze -- --date 2026-02-30</span>
+<span class="r">✖ Invalid calendar date "2026-02-30". Use a real YYYY-MM-DD date.</span>
+<span class="d">exit 2</span></div>
+
+<div class="term" style="margin-top:10px"><span class="d">$ npm run nutrition:analyze -- --week last</span>
+<span class="b">Nutrition week · 2026-01-19 → 2026-01-25</span>   <span class="b">5 of 7 days logged</span>
+
+  Averages (logged days)        2280 kcal · P 132 g · C 290 g · F 72 g
+  On target (days with target)  Calories 3/4 · Protein 1/4 · Carbs 4/4 · Fat 3/4
+  Daily calories                min 1890 · max 2650 · SD 253
+  Closest to target  Tue 2026-01-20     Furthest  Sat 2026-01-24
+  vs previous week (6 of 7 logged)   −70 kcal · P −8 g · C +5 g · F −2 g
+
+  Observations
+  - Protein under target on 3 of 4 days with a target
+  - Thu and Sun not logged
+<span class="g">✔ Saved reports/nutrition/2026-01-19_nutrition-week-report.md</span> <span class="d">(replaced the existing report)</span>
+<span class="d">exit 0</span></div>
+
+<div class="term" style="margin-top:10px"><span class="d">$ npm run assistant</span>
+<span class="b">Health Assistant</span>
+<span class="c">❯ Analyse a day</span>
+  Analyse a week (saves report)
+  Import Fitatu
+  View saved reports
+  Exit
+<span class="d">↑/↓ move · Enter select · q/Esc quit</span></div>
+</section>
+
+<section>
+<h2>3 · Dashboard nutrition view (read-only, localhost)</h2>
+<div class="dash">
+<div class="top"><b>Week 2026-01-19 → 2026-01-25</b><span class="note">‹ prev · next › · 5 of 7 days logged</span></div>
+<div class="tiles">
+<div class="tile"><div class="k">Avg calories</div><div class="v">2280</div><div class="s" style="color:var(--success)">on target 3/4</div></div>
+<div class="tile"><div class="k">Avg protein</div><div class="v">132 g</div><div class="s" style="color:var(--warning)">on target 1/4</div></div>
+<div class="tile"><div class="k">Avg carbs</div><div class="v">290 g</div><div class="s" style="color:var(--success)">on target 4/4</div></div>
+<div class="tile"><div class="k">vs previous week</div><div class="v">−70</div><div class="s note">kcal · prev 6/7 logged</div></div>
+</div>
+<div class="days">
+<div class="day"><div class="bar"><i style="height:36px"></i></div>Mon<br>2150</div>
+<div class="day"><div class="bar"><i style="height:39px"></i></div>Tue<br>2310</div>
+<div class="day"><div class="bar"><i style="height:32px"></i></div>Wed<br>1890</div>
+<div class="day nl"><div class="bar"></div>Thu<br>not logged</div>
+<div class="day"><div class="bar"><i style="height:38px"></i></div>Fri<br>2400</div>
+<div class="day"><div class="bar"><i style="height:42px;background:var(--warning)"></i></div>Sat<br>2650</div>
+<div class="day nl"><div class="bar"></div>Sun<br>not logged</div>
+</div>
+<div class="note" style="margin-top:8px">A day with no log shows as a gap, never as 0. There are no buttons that change data, because task 3.4 is deferred.</div>
+</div>
+</section>
+</div>
+<script>
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p)});};});
+</script></body></html>

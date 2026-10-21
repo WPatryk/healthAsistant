@@ -79,6 +79,11 @@ health-assistant/
 
 ## Documentation
 
+- **[Current roadmap and next queue](docs/planning/NEXT-BATCH-ROADMAP.md)** - Delivered work, remaining product tasks and the next batch
+- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; not yet implemented)
+- **[Implementation kickoff prompt](docs/planning/next-batch-design/ROADMAP-KICKOFF-PROMPT.md)** - Start NI-01 in a new conversation after these docs merge; later groups keep their approval gates
+- **[GLOSSARY.md](GLOSSARY.md)** - Domain terms such as logged day, nutrition target and tolerance
+
 - **[docs/README.md](docs/README.md)** - Complete project documentation
 - **[docs/CLAUDE.md](docs/CLAUDE.md)** - AI agent system guide
 - **[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)** - Quick start guide
