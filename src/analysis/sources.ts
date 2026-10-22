@@ -16,6 +16,8 @@ import {
   type NutritionDataFile,
   type NutritionPlanFile,
 } from '../types/nutrition-types.js';
+import { assertWeekPublication } from '../repositories/weekly-storage.js';
+import { validateActivitiesFile, type Activity } from './activities.js';
 import { AnalysisError } from './errors.js';
 
 /** Data-root-relative paths, also used by `render` to name the source files. */
@@ -24,11 +26,15 @@ export const nutritionLogPath = (weekStart: string): string =>
 export const nutritionPlanPath = (weekStart: string): string =>
   `data/nutrition/plans/week-${weekStart}.json`;
 
-type SourceFileType = 'nutrition_log' | 'nutrition_plan';
+export const activitiesPath = (weekStart: string): string =>
+  `data/training/analysis/${weekStart}_activities.json`;
+
+type SourceFileType = 'nutrition_log' | 'nutrition_plan' | 'activities';
 
 const LABELS: Record<SourceFileType, string> = {
   nutrition_log: 'nutrition log',
   nutrition_plan: 'nutrition plan',
+  activities: 'activities file',
 };
 
 async function loadJsonFile<T>(
@@ -84,4 +90,23 @@ export function loadNutritionPlan(
   return loadJsonFile(join(root, nutritionPlanPath(weekStart)), 'nutrition_plan', (data) =>
     validateNutritionPlanFile(data, weekStart)
   );
+}
+
+/**
+ * Load the stored activities for the week starting `weekStart`. Returns null when there is
+ * no file and no publication marker. A pending marker, a hash mismatch or a marker without
+ * its file raise `invalid_file` (CONTRACTS §1.4); an unmarked legacy file is read normally.
+ */
+export async function loadActivities(root: string, weekStart: string): Promise<Activity[] | null> {
+  const path = join(root, activitiesPath(weekStart));
+  try {
+    assertWeekPublication(weekStart, undefined, { root });
+  } catch (error) {
+    throw new AnalysisError(
+      'invalid_file',
+      `Invalid ${LABELS.activities} ${path}: ${error instanceof Error ? error.message : String(error)}`,
+      { fileType: 'activities', path }
+    );
+  }
+  return loadJsonFile(path, 'activities', (data) => validateActivitiesFile(data, weekStart));
 }

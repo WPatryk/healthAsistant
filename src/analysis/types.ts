@@ -126,3 +126,56 @@ export interface SavedReport {
   /** False for a week with no logged days (D23). */
   saved: boolean;
 }
+
+/** Sum over the activities that supplied a number, and how many supplied one (O5). */
+export interface Coverage {
+  sum: number;
+  known: number;
+}
+
+/** The nutritionist plan's training for a date. `null` means unknown, never 0 (O5, G1). */
+export type PlannedTraining =
+  | { kind: 'no_plan_entry'; reason: 'no_plan_file' | 'no_plan_entry' }
+  | {
+      kind: 'planned';
+      sessions: number | null;
+      durationMin: number | null;
+      dayType?: string;
+    };
+
+/** Stored activities of one date. Zero activities is a known zero: sums 0 from 0 known. */
+export interface RecordedTraining {
+  count: number;
+  movingTimeMin: Coverage;
+  trainingLoad: Coverage;
+}
+
+export type TrainingMismatch =
+  | 'none'
+  | 'recorded_not_planned'
+  | 'planned_not_recorded'
+  /** The plan entry exists but states no sessions (G1). */
+  | 'unknown';
+
+export interface TrainingDay {
+  date: string;
+  intake: DayAnalysis;
+  planned: PlannedTraining;
+  recorded: RecordedTraining;
+  mismatch: TrainingMismatch;
+}
+
+/** Planned versus recorded training beside the week's nutrition (ADR 0005, no energy estimates). */
+export type TrainingComparison = { weekStart: string; nutrition: WeekAnalysis } & (
+  | { kind: 'no_training_data' }
+  | { kind: 'compared'; days: TrainingDay[] }
+);
+
+export interface SavedTrainingReport {
+  comparison: TrainingComparison;
+  /** Data-root-relative path of the report; the path it would have, when not saved. */
+  path: string;
+  replaced: boolean;
+  /** False for a week with no logged nutrition days (D23). */
+  saved: boolean;
+}

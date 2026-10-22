@@ -19,6 +19,7 @@ This system provides you with **7 specialized health agents** that work together
 ### Prerequisites
 
 Before using the system, ensure you have:
+
 - **Node.js** v18+ installed (for TrainingPeaks scraper)
 - **npm** (comes with Node.js)
 
@@ -27,11 +28,13 @@ Before using the system, ensure you have:
 **Step 1: Initialize Project Structure**
 
 Run the initialization script to create required directories:
+
 ```bash
 ./scripts/init-directories.sh
 ```
 
 This creates:
+
 - `data/training/plans/` - For imported training plans
 - `data/nutrition/` - For meal plans
 - `data/screenshots/` - For scraper debug output
@@ -39,6 +42,7 @@ This creates:
 **Step 2: Install Dependencies (Optional - for TrainingPeaks scraper)**
 
 If you want to automatically import training plans from TrainingPeaks:
+
 ```bash
 npm install
 npx playwright install chromium
@@ -47,6 +51,7 @@ npx playwright install chromium
 **Step 3: Configure TrainingPeaks (Optional)**
 
 If using automatic import:
+
 ```bash
 cp config/trainingpeaks.json.template config/trainingpeaks.json
 # Edit config/trainingpeaks.json with your credentials
@@ -61,6 +66,7 @@ See `scripts/scrapers/README.md` for detailed setup instructions.
 ### 1. Set Up Your Profile (5 minutes)
 
 Edit these files with your information:
+
 ```bash
 .claude/context/user/profile.md              # Your stats, goals, preferences
 .claude/context/user/acl-injury-history.md   # Injury details and status
@@ -70,6 +76,7 @@ Edit these files with your information:
 ### 2. Try Your First Agent
 
 Talk to an agent:
+
 ```bash
 /nutritionist - "Can you explain my nutritional needs for triathlon training?"
 /medical-trainer - "What's my current ACL status?"
@@ -79,6 +86,7 @@ Talk to an agent:
 ### 3. Use a Workflow
 
 For integrated planning:
+
 ```bash
 /plan-week - Creates comprehensive weekly plan (training + nutrition + health)
 /health-review - Monthly progress check across all areas
@@ -88,6 +96,7 @@ For integrated planning:
 ### 4. Log Your Data
 
 Quick logging commands:
+
 ```bash
 /log-workout - Log completed training sessions
 /log-meal - Track nutrition
@@ -97,6 +106,7 @@ Quick logging commands:
 ## Commands at a Glance
 
 ### Agents (Individual Specialists)
+
 - `/medical-trainer` - ACL injury specialist, activity clearance, recovery protocols
 - `/triathlon-coach` - Swim/bike/run training plans (comparison mode with real coach)
 - `/strength-coach` - Strength training, injury prevention, ACL rehab exercises
@@ -106,12 +116,14 @@ Quick logging commands:
 - `/training-analyst` - intervals.icu data analysis, fitness/form insights, overtraining detection
 
 ### Workflows (Multi-Agent Coordination)
+
 - `/plan-week` - Comprehensive weekly planning (training + nutrition + health)
 - `/injury-check` - Medical assessment with automatic training modifications
 - `/health-review` - Complete monthly progress review across all areas
 - `/intervals-weekly-review` - Complete intervals.icu weekly analysis (fetch → analyze → AI insights)
 
 ### Tools (Quick Actions)
+
 - `/import-trainer-plan` - Import weekly plan from TrainingPeaks (automatic or manual)
 - `/log-workout` - Log completed training sessions
 - `/log-meal` - Track nutrition and meals
@@ -126,9 +138,11 @@ The system includes automated scraping to import your real coach's training plan
 The import verifies the requested week and readable content for every day. Confirmed rest days produce no workout entries; missing days or unreadable content abort before saving, preserving the existing plan and preventing the combined workflow from reaching calendar sync. Compound durations such as `1h 30min` are stored as 90 minutes. A completely empty week stores an empty workout list, which sync rejects without calendar writes.
 
 ### Why This Matters
+
 If you work with a human coach who provides plans via TrainingPeaks, their plan becomes the **PRIMARY** training source. The AI triathlon coach shifts to analysis/comparison mode, and all other agents (nutritionist, strength coach, cook) coordinate around your coach's actual plan.
 
 ### How It Works
+
 1. Run `/import-trainer-plan` and choose "Automatic" mode
 2. Provide any date from the week you want to import
 3. Scraper logs into TrainingPeaks and extracts the full week (Monday-Sunday)
@@ -136,6 +150,7 @@ If you work with a human coach who provides plans via TrainingPeaks, their plan 
 5. All agents read this plan and coordinate around it
 
 ### Features
+
 - **Automated scraping** using Playwright (TypeScript, Page Object Model)
 - **Fast & reliable**: 4x-5x faster than typical scrapers, race-condition safe
 - **Cookie consent handling**: Automatically accepts TrainingPeaks cookies
@@ -144,6 +159,7 @@ If you work with a human coach who provides plans via TrainingPeaks, their plan 
 - **Fallback mode**: Manual copy-paste if automatic fails
 
 ### Quick Setup
+
 ```bash
 # 1. Initialize directories
 ./scripts/init-directories.sh
@@ -169,7 +185,9 @@ See `scripts/scrapers/README.md` for detailed documentation.
 The system includes comprehensive integration with intervals.icu for automated wellness and training data analysis.
 
 ### Why intervals.icu?
+
 intervals.icu is a powerful training platform that tracks:
+
 - **Wellness metrics**: HRV, resting HR, sleep, readiness, subjective scores
 - **Training data**: Activities, power, heart rate, pace, training load (TSS)
 - **Fitness metrics**: CTL (fitness), ATL (fatigue), TSB (form)
@@ -177,6 +195,7 @@ intervals.icu is a powerful training platform that tracks:
 ### What You Get
 
 **Automated Data Fetching**
+
 - Fetch wellness and activity data for any week or date range
 - The API client owns one retry budget per request: three total attempts by default; fetch callers do not restart it.
 - Rate limits (429) wait 60 seconds between attempts. Server and network failures wait 2 then 4 seconds by default. Authentication and other client errors stop immediately.
@@ -188,6 +207,7 @@ intervals.icu is a powerful training platform that tracks:
 - Smart caching to avoid redundant fetches
 
 **Comprehensive Analysis**
+
 - **Wellness Summaries**: HRV trends, sleep patterns, readiness insights
 - **Training Summaries**: Load distribution, intensity analysis, discipline breakdowns
 - **Fitness Calculations**: CTL/ATL/TSB using exponentially weighted moving averages
@@ -195,6 +215,7 @@ intervals.icu is a powerful training platform that tracks:
 - **Plan vs Actual Comparison**: Training plan adherence, missed/unplanned workouts, load matching
 
 **AI-Powered Insights**
+
 - **Training Analyst Agent**: Expert interpretation of your data
 - **Context-Aware**: Considers ACL recovery, triathlon goals, training phase
 - **Actionable Recommendations**: Specific guidance for next week
@@ -206,12 +227,14 @@ intervals.icu is a powerful training platform that tracks:
 The integration uses a two-layer approach:
 
 **Layer 1: Automated Data Processing (Free, Fast)**
+
 - Scripts fetch data from intervals.icu API
 - Calculate metrics, averages, trends
 - Generate structured JSON files
 - No AI costs, runs in seconds
 
 **Layer 2: AI-Powered Analysis (On-Demand)**
+
 - Training Analyst agent reads the JSON data
 - Provides deep, contextual insights
 - Makes actionable recommendations
@@ -219,6 +242,7 @@ The integration uses a two-layer approach:
 - Only runs when you request it
 
 **This gives you:**
+
 - ✅ Quick metrics anytime (no cost)
 - ✅ Deep analysis when needed (AI-powered)
 - ✅ Best of both worlds
@@ -226,12 +250,14 @@ The integration uses a two-layer approach:
 ### Quick Start
 
 **1. Configure intervals.icu**
+
 ```bash
 cp config/intervals.json.template config/intervals.json
 # Edit config/intervals.json with your API key and athlete ID
 ```
 
 **2. Fetch Week Data**
+
 ```bash
 # Current week
 npm run intervals:fetch
@@ -249,6 +275,7 @@ npm run intervals:fetch -- --from 2023-01-01 --to 2025-11-22
 Historical ranges report fetched, skipped and failed weeks separately, including the Monday dates of failed weeks. A successfully fetched week with no records still counts as fetched. If any week fails, the command finishes processing the range, prints an incomplete summary and exits with status 1. Successfully saved weeks stay on disk. After correcting the reported problem, rerun the same range and output directory without `--force`: existing weeks are skipped and missing weeks are fetched. A range with no failures exits with status 0.
 
 **3. Analyze Week Data**
+
 ```bash
 # Current week
 npm run intervals:analyze
@@ -261,6 +288,7 @@ npm run intervals:analyze -- --week last
 ```
 
 **4. Get AI-Powered Insights**
+
 ```bash
 # Use the Training Analyst agent
 /training-analyst
@@ -275,6 +303,7 @@ npm run intervals:analyze -- --week last
 Generates structured metrics and calculations saved to JSON files.
 
 **Wellness Summary**
+
 - Average HRV (rMSSD, SDNN) with trend detection
 - Resting and sleeping heart rate patterns
 - Sleep quantity and quality metrics
@@ -282,6 +311,7 @@ Generates structured metrics and calculations saved to JSON files.
 - Missing data identification
 
 **Training Summary**
+
 - Total training load (TSS), hours, and distance
 - Breakdown by discipline (Ride, Run, Swim, WeightTraining)
 - Intensity distribution (low/moderate/high)
@@ -290,6 +320,7 @@ Generates structured metrics and calculations saved to JSON files.
 - Rest, easy, and hard day counts
 
 **Fitness Metrics**
+
 - **CTL (Chronic Training Load)**: 42-day fitness trend
 - **ATL (Acute Training Load)**: 7-day fatigue level
 - **TSB (Training Stress Balance)**: Form/freshness indicator
@@ -298,29 +329,34 @@ Generates structured metrics and calculations saved to JSON files.
 Provides expert interpretation and actionable insights.
 
 **Wellness Interpretation**
+
 - HRV context: What does your HRV mean given your training load?
 - Sleep assessment: Is your sleep sufficient for recovery?
 - Readiness insights: Are you ready for hard training?
 - Red flag detection: Overtraining or underrecovery warnings
 
 **Training Load Analysis**
+
 - Load context: Is this week's TSS appropriate?
 - Intensity distribution: Are you training smart (polarized approach)?
 - Discipline balance: Proper swim/bike/run distribution?
 - Recovery adequacy: Enough rest days?
 
 **Fitness & Form Insights**
+
 - CTL trajectory: Is your fitness building appropriately?
 - ATL assessment: Is fatigue manageable or concerning?
 - TSB interpretation: Are you fresh, fatigued, or overreaching?
 - Predictions: Form forecast for upcoming events
 
 **ACL-Specific Assessment**
+
 - Training load safety for current recovery phase
 - Risk flagging: Does load increase risk re-injury?
 - Coordination: When to consult Medical Trainer
 
 **Actionable Recommendations**
+
 - Immediate actions (next 1-3 days)
 - Next week guidance (load targets, intensity, focus)
 - Specific workout modifications
@@ -331,6 +367,7 @@ Provides expert interpretation and actionable insights.
 Fetch and analysis use the [shared weekly storage contract](WEEKLY_STORAGE.md). It documents unchanged raw envelopes and paths, the completion record, interrupted-refresh recovery, compatible legacy reads, custom output directories, required-file errors, optional plan behavior and actual disk tests.
 
 **Automated Data (Scripts):**
+
 ```
 data/health/wellness/YYYY-MM-DD_wellness.json           # Raw wellness data
 data/training/analysis/YYYY-MM-DD_activities.json       # Raw activity data
@@ -339,12 +376,14 @@ data/training/analysis/YYYY-MM-DD_weekly-analysis.json  # Calculated metrics + p
 ```
 
 **Auto-Generated Summaries (Created by `npm run intervals:analyze`):**
+
 ```
 reports/training/YYYY-MM-DD_recovery-summary.md         # Quick recovery summary
 reports/training/YYYY-MM-DD_plan-comparison-summary.md  # Plan adherence summary
 ```
 
 **AI Insights (Training Analyst - Saved Automatically):**
+
 ```
 data/training/analysis/YYYY-MM-DD_ai-insights.json   # Structured analysis (machine-readable)
 reports/weekly/YYYY-MM-DD_weekly-report.md            # Human-readable full report
@@ -355,6 +394,7 @@ reports/weekly/YYYY-MM-DD_weekly-report.md            # Human-readable full repo
 Every weekly analysis automatically generates a quick recovery summary markdown file (`YYYY-MM-DD_recovery-summary.md`) providing at-a-glance recovery status:
 
 **Includes:**
+
 - Overall recovery status with emoji indicator (🟢🟡🟠🔴)
 - Quick stats (HRV, sleep, readiness)
 - Red flags list
@@ -363,6 +403,7 @@ Every weekly analysis automatically generates a quick recovery summary markdown 
 - Fitness metrics (CTL, ATL, TSB)
 
 **Perfect for:**
+
 - Quick morning check before deciding on today's workout
 - Weekly review without full AI analysis
 - Sharing with coaches or training partners
@@ -373,6 +414,7 @@ Every weekly analysis automatically generates a quick recovery summary markdown 
 Every weekly analysis automatically generates a plan vs actual comparison summary (`YYYY-MM-DD_plan-comparison-summary.md`) when planned workouts exist:
 
 **Includes:**
+
 - Adherence scorecard with color-coded status (🟢🟡🟠🔴)
 - Workout completion percentage and load adherence percentage
 - Daily breakdown table (matched/missed/over/under for each day)
@@ -384,6 +426,7 @@ Every weekly analysis automatically generates a plan vs actual comparison summar
 - Plan adjustment guidance when adherence <80% or load deviation >20%
 
 **Perfect for:**
+
 - Weekly plan adherence review
 - Identifying patterns in missed workouts
 - Detecting load drift (consistently over/under planned load)
@@ -396,6 +439,7 @@ The system now supports **lifestyle context tracking** to distinguish training-i
 
 **Lifestyle Context Flags:**
 Track factors that impact recovery outside of training:
+
 - Alcohol consumption
 - Late nights / social events / parties
 - Elevated work or personal stress
@@ -408,6 +452,7 @@ Track factors that impact recovery outside of training:
 - Non-training related pain or injury
 
 **How It Works:**
+
 1. **Wellness Data with Context**: Each daily wellness record can include `context_flags` and `context_notes`
 2. **Automated Detection**: Recovery analysis detects and reports lifestyle factors
 3. **AI Interpretation**: Training Analyst distinguishes:
@@ -418,10 +463,12 @@ Track factors that impact recovery outside of training:
 
 **Contextual Questioning:**
 When poor metrics are detected (low HRV, poor sleep) and context is missing, the Training Analyst asks clarifying questions:
+
 - "Your HRV dropped to 42ms on Thursday. Were there any lifestyle factors that might explain this?"
 - Prompts for specific context to provide accurate recovery recommendations
 
 **Benefits:**
+
 - More accurate recovery recommendations
 - Avoids unnecessary training cutbacks for lifestyle-induced fatigue
 - Identifies patterns (e.g., poor sleep always after social events)
@@ -432,6 +479,7 @@ When poor metrics are detected (low HRV, poor sleep) and context is missing, the
 Automatically compares your planned workouts (from intervals.icu calendar) against actual completed activities to track training plan adherence:
 
 **What Gets Compared:**
+
 - **Matched Workouts**: Compatible sports on the same day, with each activity used once (exact/close/loose match quality)
 - **Missed Workouts**: Planned sessions that weren't completed (impact assessment: high/medium/low)
 - **Unplanned Workouts**: Activities done outside the plan (categorized: recovery/make-up/spontaneous)
@@ -445,20 +493,22 @@ Per-sport load uses the planned event's `type` and the actual activity's `type` 
 For the synthetic [two-sport fixture](../tests/fixtures/intervals/plan-sports.json), the saved comparison and summary contain:
 
 | Sport | Planned load (TSS) | Actual load (TSS) |
-| --- | --- | --- |
-| Ride | 100 | 90 |
-| Swim | 60 | 100 |
-| Total | 160 | 190 |
+| ----- | ------------------ | ----------------- |
+| Ride  | 100                | 90                |
+| Swim  | 60                 | 100               |
+| Total | 160                | 190               |
 
 The compatible ride completes the ride plan. A ride cannot complete the swim plan, even with its exact duration and load; that swim stays missed and the incompatible activities stay unplanned.
 
 **Adherence Metrics:**
+
 - **Adherence Rate**: Percentage of planned workouts completed (target: >80%)
 - **Load Adherence**: Actual load vs planned load percentage (target: ±10%)
 - **Match Quality**: How well completed workouts match the plan
 - **Workout Deviations**: Duration, load, intensity differences from plan
 
 **Insights Generated:**
+
 - Identifies patterns in missed workouts (e.g., always skips Tuesday intervals)
 - Detects load drift (consistently over or under planned load)
 - Flags unplanned workouts that disrupt recovery
@@ -466,6 +516,7 @@ The compatible ride completes the ride plan. A ride cannot complete the swim pla
 - Recommends plan adjustments when adherence <80% or load deviation >20%
 
 **Example Insights:**
+
 ```
 Adherence: 71% (5/7 workouts completed)
 Load Adherence: 115% (460 vs 400 planned TSS)
@@ -480,6 +531,7 @@ Consider reducing weekly volume by 20% and consolidating key sessions.
 ```
 
 **How It Works:**
+
 1. Fetch planned workouts: `npm run intervals:fetch` now includes events data
 2. Analyze with comparison: `npm run intervals:analyze` automatically compares plan vs actual
 3. AI interpretation: Training Analyst provides context-aware adherence guidance
@@ -489,12 +541,14 @@ Consider reducing weekly volume by 20% and consolidating key sessions.
 The Training Analyst **automatically saves** every analysis in two formats:
 
 **1. Structured JSON (`ai-insights.json`)**
+
 - Machine-readable format for programmatic comparison
 - Enables trend analysis across weeks
 - Tracks recommendation adherence
 - Identifies recurring patterns
 
 **2. Markdown Report (`weekly-report.md`)**
+
 - Human-readable weekly report
 - Complete narrative of your training week
 - Easy to review and share
@@ -503,6 +557,7 @@ The Training Analyst **automatically saves** every analysis in two formats:
 **What This Enables:**
 
 📊 **Week-over-Week Comparison**
+
 ```
 vs Previous Week:
 - TSS: 595 (+50%, +200 TSS)
@@ -512,6 +567,7 @@ Trend: Unsustainable load spike
 ```
 
 📈 **Fitness Trajectory (4-Week Average)**
+
 ```
 CTL Progression: 18 → 20 → 22 → 24.2
 Trend: Building steadily (+2 TSS/week)
@@ -519,6 +575,7 @@ But: ATL spiking in weeks 2 & 4 (pattern detected)
 ```
 
 🎯 **Recommendation Tracking**
+
 ```
 Last Week Recommended: 350 TSS, 2 rest days
 This Week Actual: 595 TSS, 1 rest day
@@ -526,6 +583,7 @@ Status: Not followed → worsening fatigue
 ```
 
 🔍 **Pattern Recognition**
+
 ```
 Historical Analysis (8 weeks):
 - You crash every 3rd week of builds
@@ -535,6 +593,7 @@ Historical Analysis (8 weeks):
 ```
 
 **Usage:**
+
 ```bash
 # Automatic comparison (last 4 weeks)
 /training-analyst
@@ -621,7 +680,7 @@ The output shows all seven dates (a day without meal rows is _not logged_, never
 
 Without `--no-save`, the same analysis is saved as markdown to `reports/nutrition/<monday>_nutrition-week-report.md` (gitignored) and the command prints `Saved <path>` or `Replaced existing report <path>`. The report is rendered completely before anything is written, then written atomically (a temporary `<path>.<pid>.tmp` in the same directory, renamed over the report). `--no-save` writes nothing, not even directories. A week with no logged days prints "no logged days", saves nothing and exits `0`. A broken nutrition log or plan (including the previous week's log) exits `1` and leaves the existing report untouched; so does a report that cannot be written (an existing report is kept and no temporary file remains).
 
-Exit codes: `0` analysed or no logged days · `1` broken log or plan, or the report cannot be written · `2` missing, invalid, contradictory or unknown arguments. The training comparison is planned for NI-03 ([queue](planning/next-batch-design/IMPLEMENTATION-QUEUE.md)).
+Exit codes: `0` analysed or no logged days · `1` broken log or plan, or the report cannot be written · `2` missing, invalid, contradictory or unknown arguments. The optional training comparison is described below.
 
 ### Integration with Agents
 
@@ -667,6 +726,7 @@ scripts/                  # Utility scripts (backup, etc.)
 Agents share context through `.claude/context/agents/shared-context.md`:
 
 **Example scenario**: Medical Trainer clears you for running
+
 1. Medical Trainer updates shared context with clearance
 2. Triathlon Coach sees it and adds running to plan
 3. Strength Coach adjusts exercises accordingly
@@ -678,30 +738,35 @@ See [AGENT-COMMUNICATION.md](AGENT-COMMUNICATION.md) for detailed communication 
 ## Key Features
 
 ### ACL Injury Management
+
 - Medical Trainer has veto power for safety
 - All coaches respect activity restrictions
 - Progressive return-to-activity protocols
 - Continuous monitoring and adjustment
 
 ### Training Periodization
+
 - Triathlon and Strength coaches coordinate volume/intensity
 - Training phases align with nutrition
 - Recovery integrated into all plans
 - Flexible adaptation to your schedule
 
 ### Nutrition Integration
+
 - Calories/macros match training load
 - Meal timing around workouts
 - Practical recipes from Cook
 - Dietary restrictions respected (vegetarian, lactose-free, etc.)
 
 ### Data Tracking
+
 - Training logs build performance history
 - Biomarker trends tracked over time
 - Meal adherence monitored
 - All data informs agent recommendations
 
 ### Privacy & Local Storage
+
 - All data stored locally in this repository
 - No external services required
 - You control all your health information
@@ -710,33 +775,43 @@ See [AGENT-COMMUNICATION.md](AGENT-COMMUNICATION.md) for detailed communication 
 ## Daily Usage Patterns
 
 ### Sunday Evening - Plan the Week
+
 ```bash
 /plan-week
 ```
+
 Get integrated plan for training, nutrition, and health.
 
 ### After Each Workout
+
 ```bash
 /log-workout
 ```
+
 Track completion, how you felt, knee status.
 
 ### Throughout Day (Optional)
+
 ```bash
 /log-meal
 ```
+
 Track nutrition adherence if testing new meal plan.
 
 ### When Issues Arise
+
 ```bash
 /injury-check
 ```
+
 Immediate assessment and plan modification.
 
 ### Monthly
+
 ```bash
 /health-review
 ```
+
 Comprehensive progress review and next-phase planning.
 
 ## Tips for Success
@@ -751,20 +826,25 @@ Comprehensive progress review and next-phase planning.
 ## Customization
 
 ### Adding New Agents
+
 Create new `.md` files in `.claude/commands/agents/`
 
 ### Modifying Agent Behavior
+
 Edit agent prompt files to adjust expertise or communication style
 
 ### Data Structure
+
 Modify `templates/` files to track additional metrics
 
 ### Workflows
+
 Create custom workflows in `.claude/commands/workflows/`
 
 ## Data Backup
 
 Regular backups recommended:
+
 ```bash
 ./scripts/backup-data.sh
 ```
@@ -772,6 +852,7 @@ Regular backups recommended:
 Creates timestamped archive in `backups/` directory.
 
 **Backup locations**:
+
 - Cloud storage (encrypted)
 - External drive
 - Version control (Git) - be mindful of sensitive health data
@@ -779,18 +860,22 @@ Creates timestamped archive in `backups/` directory.
 ## Troubleshooting
 
 **Agent doesn't remember past conversations?**
+
 - Check if `.claude/context/agents/shared-context.md` is up to date
 - Agents read context files at each interaction
 
 **Plans conflict (e.g., too much training)?**
+
 - Use `/health-review` to identify conflicts
 - Agents should coordinate through shared context
 
 **ACL restrictions unclear?**
+
 - Check `.claude/context/user/acl-injury-history.md`
 - Use `/medical-trainer` to get current status
 
 **Nutrition not matching training?**
+
 - Nutritionist reads training plans - ensure they're up to date
 - Use `/plan-week` for integrated planning
 
@@ -821,3 +906,9 @@ This system is designed around three principles:
 **Remember**: This is YOUR health management system. Customize it, use what works, skip what doesn't. The agents are here to support you, not control you.
 
 Good luck with your training and recovery! 🏊‍♂️🚴‍♂️🏃‍♂️
+
+### Training comparison
+
+Run `npm run nutrition:analyze -- --week last --training` to print and save planned sessions/minutes beside recorded activities, moving minutes and training load in the weekly nutrition report. Add `--no-save` to prevent all writes. Without `--training`, activities are not read. The flag requires `--week` (usage errors exit 2).
+
+Missing planned duration is unknown; recorded sums say how many activities supplied a value. Missing activities means "no training data"; an empty valid file means known zero. A plan entry without sessions is unknown and gets no presence mismatch. Malformed activities, wrong week, duplicate ids or incomplete publication exit 1 and preserve an existing report. No logged nutrition days means nothing saved. Existing dietary calorie lines remain; the comparison adds no energy estimates, scores or advice. See [the contract](planning/next-batch-design/CONTRACTS.md).

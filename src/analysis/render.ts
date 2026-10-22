@@ -7,7 +7,12 @@ import { getDayName, parseIsoDate } from '../utils/date-helpers.js';
 import { nutritionLogPath, nutritionPlanPath } from './sources.js';
 import { LABEL, STATUS, amount, difference, integer, table, warningText } from './format.js';
 import { renderWeek } from './render-week.js';
-import { NUTRIENTS, type DayAnalysis, type WeekAnalysis } from './types.js';
+import {
+  NUTRIENTS,
+  type DayAnalysis,
+  type TrainingComparison,
+  type WeekAnalysis,
+} from './types.js';
 
 function renderDay(day: DayAnalysis): string {
   const heading = `Nutrition · ${getDayName(parseIsoDate(day.date)).slice(0, 3)} ${day.date}`;
@@ -83,21 +88,25 @@ export interface RenderOptions {
 
 /**
  * Render an analysis result: a day or a week as text for a terminal, or a week as the
- * markdown report. A day has no markdown format.
+ * markdown report. A training comparison is the week followed by its training section.
+ * A day has no markdown format.
  */
 export function render(result: DayAnalysis, format?: 'text'): string;
 export function render(
-  result: WeekAnalysis,
+  result: WeekAnalysis | TrainingComparison,
   format?: 'text' | 'markdown',
   options?: RenderOptions
 ): string;
 export function render(
-  result: DayAnalysis | WeekAnalysis,
+  result: DayAnalysis | WeekAnalysis | TrainingComparison,
   format: 'text' | 'markdown' = 'text',
   options: RenderOptions = {}
 ): string {
   if (format !== 'text' && format !== 'markdown') {
     throw new Error(`Unsupported render format: ${String(format)}`);
+  }
+  if ('nutrition' in result) {
+    return renderWeek(result.nutrition, format, options.generatedAt ?? new Date(), result);
   }
   if ('days' in result) {
     return renderWeek(result, format, options.generatedAt ?? new Date());

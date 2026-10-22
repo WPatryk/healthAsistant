@@ -40,10 +40,7 @@ export function createLogger(options: LoggerOptions): winston.Logger {
         maxSize: '10m',
       }),
       new winston.transports.Console({
-        format: winston.format.combine(
-          winston.format.colorize(),
-          winston.format.simple()
-        ),
+        format: winston.format.combine(winston.format.colorize(), winston.format.simple()),
         silent: process.env.NODE_ENV === 'test',
       }),
     ],
@@ -67,12 +64,12 @@ log.error('API request failed', { status: 500, endpoint: '/wellness' });
 
 ### 1.3 Log Levels
 
-| Level | Use Case |
-|-------|----------|
+| Level   | Use Case                                               |
+| ------- | ------------------------------------------------------ |
 | `debug` | Detailed troubleshooting (API payloads, parsing steps) |
-| `info` | Normal operations (started, completed, counts) |
-| `warn` | Recoverable issues (retry, fallback used) |
-| `error` | Failures requiring attention |
+| `info`  | Normal operations (started, completed, counts)         |
+| `warn`  | Recoverable issues (retry, fallback used)              |
+| `error` | Failures requiring attention                           |
 
 ---
 
@@ -110,11 +107,11 @@ import { z } from 'zod';
 
 // Meal type enum
 export const MealTypeSchema = z.enum([
-  'breakfast',   // Śniadanie
+  'breakfast', // Śniadanie
   'second_breakfast', // II Śniadanie
-  'lunch',       // Obiad
-  'snack',       // Przekąska
-  'dinner',      // Kolacja
+  'lunch', // Obiad
+  'snack', // Przekąska
+  'dinner', // Kolacja
 ]);
 export type MealType = z.infer<typeof MealTypeSchema>;
 
@@ -289,36 +286,11 @@ interface WeeklyNutritionAnalysis {
 }
 ```
 
-### 3.3 Training Correlation Output
+### 3.3 Planned versus recorded training (NI-03)
 
-```typescript
-interface TrainingNutritionCorrelation {
-  weekStart: string;
-  trainingLoad: {
-    totalTSS: number;
-    totalDuration: number;
-    estimatedCaloriesBurned: number;
-  };
-  nutritionIntake: {
-    totalCalories: number;
-    avgDailyCalories: number;
-  };
-  balance: {
-    netCalories: number; // intake - burned - BMR
-    status: 'deficit' | 'surplus' | 'maintenance';
-    percentage: number; // vs target
-  };
-  fuelingScore: number; // 0-100
-  dayByDay: Array<{
-    date: string;
-    trainingCalories: number;
-    intakeCalories: number;
-    balance: number;
-    isFueledProperly: boolean;
-  }>;
-  recommendations: string[];
-}
-```
+The unused `TrainingNutritionCorrelationSchema` and its inferred type are removed in NI-03. Their earlier energy-balance interface is superseded by ADR 0003 and ADR 0005. The current contract is [CONTRACTS §2.1](next-batch-design/CONTRACTS.md#21-result-types): `TrainingComparison` carries the week's nutrition and either `no_training_data` or seven compared days. Planned sessions/duration can be null (unknown); recorded moving minutes/load each carry `{ sum, known }` alongside activity count. Presence alone determines mismatch, with G1 unknown sessions producing unknown mismatch.
+
+`compareTraining(weekRef, { root })` reads only. `saveTrainingWeekReport` saves the same weekly report path as `saveWeekReport`, using the same atomic-write order and io mapping. The command is `npm run nutrition:analyze -- --week <ref> --training [--no-save]`. Without the flag, activities are not read. See [recorded input validation](next-batch-design/CONTRACTS.md#14-recorded-training-slice-3). NI-03 is pending verification, review and publication, not merged.
 
 ---
 
@@ -388,21 +360,22 @@ interface ProgressProps {
 
 ### 5.1 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/health` | Server health check |
-| GET | `/api/weeks` | List available weeks |
-| GET | `/api/training/week/:date` | Training data for week |
-| GET | `/api/nutrition/week/:date` | Nutrition data for week |
-| GET | `/api/wellness/week/:date` | Wellness data for week |
-| GET | `/api/analysis/week/:date` | Combined analysis |
-| POST | `/api/sync/trainingpeaks` | Trigger TP sync |
-| POST | `/api/import/fitatu` | Upload Fitatu CSV |
-| GET | `/api/jobs/:id` | Check job status |
+| Method | Endpoint                    | Description             |
+| ------ | --------------------------- | ----------------------- |
+| GET    | `/api/health`               | Server health check     |
+| GET    | `/api/weeks`                | List available weeks    |
+| GET    | `/api/training/week/:date`  | Training data for week  |
+| GET    | `/api/nutrition/week/:date` | Nutrition data for week |
+| GET    | `/api/wellness/week/:date`  | Wellness data for week  |
+| GET    | `/api/analysis/week/:date`  | Combined analysis       |
+| POST   | `/api/sync/trainingpeaks`   | Trigger TP sync         |
+| POST   | `/api/import/fitatu`        | Upload Fitatu CSV       |
+| GET    | `/api/jobs/:id`             | Check job status        |
 
 ### 5.2 Response Formats
 
 **GET /api/training/week/:date**
+
 ```json
 {
   "weekStart": "2026-01-20",
@@ -421,6 +394,7 @@ interface ProgressProps {
 ```
 
 **POST /api/sync/trainingpeaks**
+
 ```json
 // Request
 { "date": "2026-01-20" }
@@ -434,6 +408,7 @@ interface ProgressProps {
 ```
 
 **GET /api/jobs/:id**
+
 ```json
 {
   "jobId": "job_abc123",
@@ -475,14 +450,14 @@ interface ProgressProps {
 
 ### 6.1 Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Framework | React 18 + TypeScript |
-| Build | Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router v6 |
-| Charts | Recharts |
-| HTTP | fetch / SWR for caching |
+| Layer     | Technology              |
+| --------- | ----------------------- |
+| Framework | React 18 + TypeScript   |
+| Build     | Vite                    |
+| Styling   | Tailwind CSS            |
+| Routing   | React Router v6         |
+| Charts    | Recharts                |
+| HTTP      | fetch / SWR for caching |
 
 ### 6.2 Page Structure
 
@@ -522,22 +497,22 @@ dashboard/src/
 
 ### 6.3 Color Scheme
 
-| Element | Color | Hex |
-|---------|-------|-----|
-| Primary | Blue | #3B82F6 |
-| Success | Green | #10B981 |
-| Warning | Yellow | #F59E0B |
-| Error | Red | #EF4444 |
-| Background | Gray | #F3F4F6 |
-| Card | White | #FFFFFF |
+| Element    | Color  | Hex     |
+| ---------- | ------ | ------- |
+| Primary    | Blue   | #3B82F6 |
+| Success    | Green  | #10B981 |
+| Warning    | Yellow | #F59E0B |
+| Error      | Red    | #EF4444 |
+| Background | Gray   | #F3F4F6 |
+| Card       | White  | #FFFFFF |
 
 ### 6.4 Responsive Breakpoints
 
-| Breakpoint | Width | Layout |
-|------------|-------|--------|
-| Mobile | < 640px | Single column, bottom nav |
-| Tablet | 640-1024px | Collapsible sidebar |
-| Desktop | > 1024px | Full sidebar |
+| Breakpoint | Width      | Layout                    |
+| ---------- | ---------- | ------------------------- |
+| Mobile     | < 640px    | Single column, bottom nav |
+| Tablet     | 640-1024px | Collapsible sidebar       |
+| Desktop    | > 1024px   | Full sidebar              |
 
 ---
 
@@ -591,5 +566,5 @@ healthAssistant/
 
 ---
 
-*Document version: 1.0*
-*Last updated: January 26, 2026*
+_Document version: 1.0_
+_Last updated: January 26, 2026_

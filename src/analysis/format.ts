@@ -3,7 +3,14 @@
  * here only (A1): kcal as integers, grams to 1 decimal place, percentages as integers.
  */
 
-import type { Nutrient, NutrientComparison, Warning } from './types.js';
+import { getDayName, parseIsoDate } from '../utils/date-helpers.js';
+import {
+  NUTRIENTS,
+  type DayAnalysis,
+  type Nutrient,
+  type NutrientComparison,
+  type Warning,
+} from './types.js';
 
 export const LABEL: Record<Nutrient | 'fiber_g', string> = {
   calories: 'Calories',
@@ -60,4 +67,24 @@ export function warningText(warning: Warning): string {
   }
   const label = LABEL[warning.field].toLowerCase();
   return `Stored ${label} ${amount(warning.field, warning.stored)} differs from the meal sum ${amount(warning.field, warning.recomputed)}; using the meal sum`;
+}
+
+/** "Mon 2026-03-23" */
+export const dayLabel = (date: string): string =>
+  `${getDayName(parseIsoDate(date)).slice(0, 3)} ${date}`;
+
+/** The day's nutrition state in one table cell. */
+export function statusCell(day: DayAnalysis): string {
+  if (day.kind === 'not_logged') {
+    return day.reason === 'no_week_file'
+      ? 'not logged (no nutrition log)'
+      : 'not logged (no meal rows)';
+  }
+  if (day.target.kind === 'no_target') {
+    return 'no target set';
+  }
+  const comparisons = day.target.comparisons;
+  return NUTRIENTS.map(
+    (nutrient) => `${LABEL[nutrient].toLowerCase()} ${STATUS[comparisons[nutrient].status]}`
+  ).join(', ');
 }

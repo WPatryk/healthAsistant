@@ -415,53 +415,6 @@ export const MacroRatiosSchema = z.object({
 export type MacroRatios = z.infer<typeof MacroRatiosSchema>;
 
 // ============================================================================
-// Training-Nutrition Correlation
-// ============================================================================
-
-/**
- * Correlation between training load and nutrition intake
- */
-export const TrainingNutritionCorrelationSchema = z.object({
-  /** Monday of the week */
-  weekStart: z.string(),
-  /** Training load metrics */
-  trainingLoad: z.object({
-    totalTSS: z.number(),
-    totalDuration: z.number(), // minutes
-    estimatedCaloriesBurned: z.number(),
-  }),
-  /** Nutrition intake metrics */
-  nutritionIntake: z.object({
-    totalCalories: z.number(),
-    avgDailyCalories: z.number(),
-  }),
-  /** Energy balance */
-  balance: z.object({
-    /** Net calories (intake - burned - BMR) */
-    netCalories: z.number(),
-    /** Status indicator */
-    status: z.enum(['deficit', 'surplus', 'maintenance']),
-    /** Percentage vs target */
-    percentage: z.number(),
-  }),
-  /** Fueling quality score (0-100) */
-  fuelingScore: z.number().min(0).max(100),
-  /** Day-by-day breakdown */
-  dayByDay: z.array(
-    z.object({
-      date: z.string(),
-      trainingCalories: z.number(),
-      intakeCalories: z.number(),
-      balance: z.number(),
-      isFueledProperly: z.boolean(),
-    })
-  ),
-  /** Actionable recommendations */
-  recommendations: z.array(z.string()),
-});
-export type TrainingNutritionCorrelation = z.infer<typeof TrainingNutritionCorrelationSchema>;
-
-// ============================================================================
 // CSV Parsing Types
 // ============================================================================
 

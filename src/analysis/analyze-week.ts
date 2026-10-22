@@ -24,6 +24,14 @@ export async function analyzeWeek(
   weekRef: string,
   options: CoreOptions = {}
 ): Promise<WeekAnalysis> {
+  return (await analyzeWeekWithPlan(weekRef, options)).analysis;
+}
+
+/** {@link analyzeWeek} that also returns the week's plan, so training comparison reads it once. */
+export async function analyzeWeekWithPlan(
+  weekRef: string,
+  options: CoreOptions = {}
+): Promise<{ analysis: WeekAnalysis; plan: NutritionPlanFile | null }> {
   let monday: Date;
   try {
     monday = resolveWeekReference(weekRef);
@@ -52,8 +60,9 @@ export async function analyzeWeek(
       buildDay(formatDate(addDays(start, offset)), startText, weekLog, weekPlan)
     );
 
-  return buildWeek(weekStart, daysOf(monday, weekStart, log, plan), {
+  const analysis = buildWeek(weekStart, daysOf(monday, weekStart, log, plan), {
     weekStart: previousStart,
     days: daysOf(previousMonday, previousStart, previousLog, null),
   });
+  return { analysis, plan };
 }

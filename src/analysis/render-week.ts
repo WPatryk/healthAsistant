@@ -3,64 +3,23 @@
  * observations are factual; no scores or advice (ADR 0003).
  */
 
-import { getDayName, parseIsoDate } from '../utils/date-helpers.js';
-import { LABEL, STATUS, amount, integer, table, warningText, withSign } from './format.js';
-import { nutritionLogPath, nutritionPlanPath } from './sources.js';
+import { LABEL, amount, dayLabel, integer, statusCell, warningText, withSign } from './format.js';
+import { markdownLayout, textLayout, type Layout } from './layout.js';
+import { renderTrainingSection } from './render-training.js';
+import { activitiesPath, nutritionLogPath, nutritionPlanPath } from './sources.js';
 import {
   NUTRIENTS,
   type DayAnalysis,
   type Nutrient,
   type Observation,
   type PreviousWeek,
+  type TrainingComparison,
   type WeekAnalysis,
 } from './types.js';
 
 export type WeekFormat = 'text' | 'markdown';
 
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
-
-const dayLabel = (date: string): string => `${getDayName(parseIsoDate(date)).slice(0, 3)} ${date}`;
-
-/** Output primitives that differ between a terminal and a markdown file. */
-interface Layout {
-  title(text: string): string[];
-  section(text: string): string[];
-  table(rows: string[][]): string[];
-  bullet(text: string): string;
-}
-
-const textLayout: Layout = {
-  title: (text) => [text, ''],
-  section: (text) => ['', text],
-  table,
-  bullet: (text) => `  - ${text}`,
-};
-
-const markdownLayout: Layout = {
-  title: (text) => [`# ${text}`, ''],
-  section: (text) => ['', `## ${text}`, ''],
-  table: ([header, ...body]) => [
-    `| ${header.join(' | ')} |`,
-    `| ${header.map(() => '---').join(' | ')} |`,
-    ...body.map((row) => `| ${row.join(' | ')} |`),
-  ],
-  bullet: (text) => `- ${text}`,
-};
-
-function statusCell(day: DayAnalysis): string {
-  if (day.kind === 'not_logged') {
-    return day.reason === 'no_week_file'
-      ? 'not logged (no nutrition log)'
-      : 'not logged (no meal rows)';
-  }
-  if (day.target.kind === 'no_target') {
-    return 'no target set';
-  }
-  const comparisons = day.target.comparisons;
-  return NUTRIENTS.map(
-    (nutrient) => `${LABEL[nutrient].toLowerCase()} ${STATUS[comparisons[nutrient].status]}`
-  ).join(', ');
-}
 
 function dayRow(day: DayAnalysis): string[] {
   const date = dayLabel(day.date);
@@ -163,10 +122,16 @@ function analysedSections(layout: Layout, week: WeekAnalysis & { kind: 'analysed
 }
 
 /**
- * Render a week analysis. Markdown is the saved-report format and ends with a footer
- * naming the source files, the tolerance and the generation timestamp (CONTRACTS §4).
+ * Render a week analysis, followed by its training comparison when given. Markdown is the
+ * saved-report format and ends with a footer naming the source files, the tolerance and the
+ * generation timestamp (CONTRACTS §4).
  */
-export function renderWeek(week: WeekAnalysis, format: WeekFormat, generatedAt: Date): string {
+export function renderWeek(
+  week: WeekAnalysis,
+  format: WeekFormat,
+  generatedAt: Date,
+  training?: TrainingComparison
+): string {
   const layout = format === 'markdown' ? markdownLayout : textLayout;
   const heading = `Nutrition week ${week.weekStart} to ${week.weekEnd}`;
 
@@ -199,6 +164,11 @@ export function renderWeek(week: WeekAnalysis, format: WeekFormat, generatedAt: 
       ...layout.section('Warnings'),
       ...week.warnings.map((warning) => layout.bullet(`${warning.date}: ${warningText(warning)}`))
     );
+  }
+
+  if (training !== undefined) {
+    lines.push(...renderTrainingSection(layout, training));
+    sources.push(activitiesPath(week.weekStart));
   }
 
   const footer = [
