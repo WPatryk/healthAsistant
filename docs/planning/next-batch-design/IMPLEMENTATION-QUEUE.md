@@ -2,7 +2,7 @@
 
 **Batch name:** Nutrition Insights (group IDs `NI-01` to `NI-06`). The architecture-repair IDs Group01–Group18 are historical and are not reused.
 
-**Status (2026-10-22):** the user approved NI-01, which is implemented with independent review CLEAR; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` awaits merge. NI-02 to NI-06 are not approved and not started. (2026-10-21: the queue was designed; nothing was approved or implemented.) A group starts only when all three of these are true:
+**Status (2026-10-22):** NI-01 is **merged** ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`)). NI-02 is next in order; it and NI-03 to NI-06 are not approved and not started. (2026-10-21: the queue was designed; nothing was approved or implemented.) A group starts only when all three of these are true:
 1. Every group it depends on is **merged**. An open PR is not enough.
 2. Its open decisions below are resolved.
 3. The user explicitly approves running it.

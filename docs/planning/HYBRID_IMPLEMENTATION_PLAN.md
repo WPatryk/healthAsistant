@@ -6,7 +6,7 @@
 
 ## NI-01 daily nutrition analysis — 2026-10-22
 
-The design documentation (PR #44) merged into `dev` on 2026-10-22 and the user approved NI-01. It is implemented and locally verified (tests and real runs) on `feature/ni-01-daily-nutrition-analysis`, independent review is CLEAR (Codex gpt-6.1-sol), and [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` is **open, awaiting the user's merge**. It delivers task 2.1 as `analyzeDay` in `src/analysis/` and `npm run nutrition:analyze -- --date YYYY-MM-DD`, plus the daily parts of 2.4 (tests) and 2.5 (command). 2.4 and 2.5 stay partial until NI-02 and NI-03. The Day 2.1 and 2.5 task text below is kept as originally written; the accepted decisions listed under the next-batch design package apply (no score, targets from plan files, `--date` prints only). Current status is in [TASK_TRACKER.md](TASK_TRACKER.md).
+The design documentation (PR #44) merged into `dev` on 2026-10-22 and the user approved NI-01. It was implemented and verified (tests and real runs), its independent review was CLEAR (Codex gpt-6.1-sol), and **[PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`)**. It delivers task 2.1 as `analyzeDay` in `src/analysis/` and `npm run nutrition:analyze -- --date YYYY-MM-DD`, plus the daily parts of 2.4 (tests) and 2.5 (command). 2.4 and 2.5 stay partial until NI-02 and NI-03. The Day 2.1 and 2.5 task text below is kept as originally written; the accepted decisions listed under the next-batch design package apply (no score, targets from plan files, `--date` prints only). Current status is in [TASK_TRACKER.md](TASK_TRACKER.md).
 
 ## Documentation publication and implementation kickoff — 2026-10-21
 

@@ -2,7 +2,7 @@
 
 **Status (2026-10-21):** the user confirmed decisions D1–D33 and assumptions A1–A4, A6 and A7. A5 was withdrawn. **Independent review is CLEAR** (round 4, Codex gpt-6.1-sol, which also covers the D31–D33 changes; see [Review status](#review-status)). Research track R1 is closed (D34–D36).
 
-**Implementation status (2026-10-22):** NI-01 (daily nutrition analysis) is implemented on `feature/ni-01-daily-nutrition-analysis` following [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md); its independent review is CLEAR and [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` awaits the user's merge. NI-02 to NI-06 have not started.
+**Implementation status (2026-10-22):** NI-01 (daily nutrition analysis), implemented following [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md) with independent review CLEAR, is **merged**: [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`). NI-02 to NI-06 have not started.
 
 **Design session:** 2026-10-20 to 2026-10-21, run from [NEXT-BATCH-ARCHITECTURE-PROMPT.md](../NEXT-BATCH-ARCHITECTURE-PROMPT.md). It was design-only: no changes to source, tests, config or personal data, and no commits, pushes or PRs.
 
@@ -19,7 +19,7 @@
 |---|---|
 | [CONTRACTS.md](CONTRACTS.md) | Inputs, result types, calculations, CLI/report/menu/API/dashboard contracts, changes to existing code |
 | [IMPLEMENTATION-QUEUE.md](IMPLEMENTATION-QUEUE.md) | The six Nutrition Insights groups NI-01 to NI-06, their gates, open per-group decisions and deferrals |
-| [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md) | NI-01 prompt (executed 2026-10-22 through the kickoff; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) awaiting merge) |
+| [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md) | NI-01 prompt (executed 2026-10-22 through the kickoff; merged via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45)) |
 | [ROADMAP-KICKOFF-PROMPT.md](ROADMAP-KICKOFF-PROMPT.md) | New-conversation entry point for implementing the roadmap one approved group at a time |
 | [DOCUMENTATION-IMPACT.md](DOCUMENTATION-IMPACT.md) | What was checked and updated in this session |
 | [R1-FITATU-INTEGRATION.md](R1-FITATU-INTEGRATION.md) | Research on Fitatu integration routes and unofficial MCP servers, plus the user's decision (D34–D36) |
