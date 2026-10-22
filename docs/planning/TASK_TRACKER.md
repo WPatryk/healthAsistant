@@ -3,6 +3,32 @@
 **Started**: January 26, 2026
 **Status**: Iteration 1 Complete
 
+## Current queue — 2026-10-20
+
+Architecture-repair batch delivered: all 18 groups / 25 tickets merged. Product task counts remain iteration 1: 10/10, iteration 2: 0/10, iteration 3: 0/10. Existing nutrition schemas and aggregation helpers are groundwork, not completed analyzer tasks. Dated “pending review/publication/merge” entries below retain their historical meaning; they are not the current remote delivery state.
+
+**Next action (updated 2026-10-21): publish the completed design documentation and [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md).** The user authorized documentation commit/push; fresh publication validation and independent review are required before commit; results accompany the PR. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Later groups retain their separate approval and merge gates. The optional Fitatu email is deferred. No implementation has started.
+
+As of 2026-10-21, the design session has run. The user has confirmed decisions D1–D30. The [design package](next-batch-design/README.md) contains:
+- [contracts](next-batch-design/CONTRACTS.md)
+- the [Nutrition Insights queue NI-01 to NI-06](next-batch-design/IMPLEMENTATION-QUEUE.md)
+- the root `GLOSSARY.md`
+- `docs/adr/0001` to `0005`
+- an **inactive** [NI-01 prompt](next-batch-design/FIRST-IMPLEMENTATION-PROMPT.md)
+
+Status:
+- The independent review is **CLEAR**: round 4, Codex gpt-6.1-sol, 2026-10-21. It includes D31–D33.
+- Assumptions A1–A4, A6 and A7 are confirmed. A5 was withdrawn on 2026-10-21 (D31: manual logs are not read).
+- Decisions D31–D33 (manual logs dropped, research track R1 on Fitatu integration, targets stay with the nutritionist plan) were made after review round 2 and were reviewed CLEAR in round 4.
+
+NI-01 (daily analysis: 2.1, plus part of 2.4 and 2.5) starts only after the user explicitly approves it. The review is already CLEAR.
+
+R1 closed on 2026-10-21: the CSV export stays and there is no automated Fitatu access (D34–D36).
+
+Task 3.4 is **deferred**. The user decided on 2026-10-20 that the dashboard ships read-only first (ADR 0004). The full queue is in [NEXT-BATCH-ROADMAP.md](NEXT-BATCH-ROADMAP.md).
+
+This preparation is not an additional product milestone and completes none of tasks 2.1–3.10. Saved evidence/review closure for the delivered repair batch remains a separate follow-up. Current dev contains the integrated repair batch; earlier branch warnings are superseded.
+
 ---
 
 ## Training phase confirmation and role alignment — 2026-10-19
@@ -170,6 +196,15 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ## **Iteration 2 Notes**:
 
+- 2026-10-21 (design session): tasks 2.1–2.10 are mapped to the Nutrition Insights groups NI-01 to NI-04 ([queue](next-batch-design/IMPLEMENTATION-QUEUE.md)). Five accepted decisions differ from the original task text:
+  - There is no 0–100 score and no generated recommendations (ADR 0003).
+  - Targets come from the nutritionist plan files (ADR 0001).
+  - The saved report is weekly, `reports/nutrition/<monday>_nutrition-week-report.md`, not daily.
+  - The training comparison makes no energy estimates (ADR 0005).
+  - The menu items are those in D18.
+
+  None of these tasks has started.
+
 ---
 
 ## Iteration 3: Web Dashboard MVP
@@ -181,7 +216,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 | 3.1 | Express Server Setup | [ ] Not Started |              |                |       |
 | 3.2 | Data API Endpoints   | [ ] Not Started |              |                |       |
 | 3.3 | API Tests            | [ ] Not Started |              |                |       |
-| 3.4 | Action Endpoints     | [ ] Not Started |              |                |       |
+| 3.4 | Action Endpoints     | [ ] Deferred    |              |                | Deferred 2026-10-20: dashboard ships read-only first (ADR 0004); revisit once the read-only dashboard is in use and imports are wanted from the browser |
 | 3.5 | Static File Serving  | [ ] Not Started |              |                |       |
 
 ### Week 6: Frontend Dashboard
@@ -197,6 +232,8 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 **Iteration 3 Blockers**: Requires Iteration 2 completion
 
 ## **Iteration 3 Notes**:
+
+- 2026-10-21 (design session): tasks 3.1–3.3 belong to group NI-05. NI-05 also starts 3.5 with a placeholder static route, which NI-06 completes by serving the built dashboard. Tasks 3.6–3.10 belong to NI-06. Task 3.4 is deferred. The API is GET-only, binds to `127.0.0.1` and has no login (ADR 0004, [contracts §6–7](next-batch-design/CONTRACTS.md)). None of these tasks has started.
 
 ---
 

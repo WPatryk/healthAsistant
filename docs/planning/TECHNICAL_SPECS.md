@@ -169,7 +169,7 @@ The current parser returns `FitatuParseResult` (entries, parsed/skipped counts, 
 
 Fiber remains absent when its column or cell is empty. Supplied malformed fiber rejects the row. Numeric prefixes with units, exponent notation, negative values and multiple decimal separators are rejected. Supported header aliases remain in `src/nutrition/fitatu-parser.ts`.
 
-The CLI selects one Monday–Sunday week (the oldest valid entry's week by default). It rejects a selected week without valid entries before constructing the repository or saving. Valid rows in a mixed export still save and replace that selected week's file. See [the import guide](../README.md#nutrition-tracking-fitatu-integration) for commands and storage.
+With no explicit selector, the CLI groups valid entries into Monday–Sunday weeks and saves every represented week, without creating empty gap files. An explicit `--date` or `--week` selector limits import to that week and reports excluded valid entries. A selected week without valid entries rejects before saving and preserves existing intake. Valid rows in a mixed export still save and replace the represented or explicitly selected weeks' files. See [the import guide](../README.md#nutrition-tracking-fitatu-integration) for commands and storage.
 
 ```typescript
 import { parseFitatuCsv, createWeeklyNutrition } from '../../src/nutrition/fitatu-parser.js';
@@ -228,6 +228,8 @@ const weekly = createWeeklyNutrition(result.entries, '2026-01-19', '2026-01-25')
 ---
 
 ## 3. Nutrition Analysis
+
+The output contracts below were inputs to the next-batch design. They do not show that the analyzers exist. **Since 2026-10-21, [next-batch-design/CONTRACTS.md](next-batch-design/CONTRACTS.md) replaces them** for the analysis results, targets, missing-data states, CLI, report and API. The user confirmed that contract and its independent review was CLEAR on 2026-10-21. It is not implemented. In particular, the `score`, `flags`, `recommendations`, `fuelingScore` and `netCalories` fields below are not part of the accepted design (ADR 0003, ADR 0005). The original interfaces are kept for history. Update this section to point at the delivered types as each Nutrition Insights group merges.
 
 ### 3.1 Daily Analysis Output
 
