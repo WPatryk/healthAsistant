@@ -1,0 +1,38 @@
+{
+  "weekStart": "2025-12-22",
+  "weekEnd": "2025-12-28",
+  "importedAt": "2025-12-29T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2025-12-24",
+      "meals": [
+        {
+          "date": "2025-12-24",
+          "mealType": "breakfast",
+          "name": "Synthetic roast",
+          "calories": 800,
+          "protein_g": 40,
+          "carbs_g": 90,
+          "fat_g": 30
+        }
+      ],
+      "totals": {
+        "calories": 800,
+        "protein_g": 40,
+        "carbs_g": 90,
+        "fat_g": 30,
+        "fiber_g": 0
+      },
+      "mealCount": 1
+    }
+  ],
+  "averages": {
+    "calories": 800,
+    "protein_g": 40,
+    "carbs_g": 90,
+    "fat_g": 30,
+    "fiber_g": 0
+  },
+  "totalMeals": 1
+}

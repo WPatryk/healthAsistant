@@ -2,7 +2,7 @@
 
 **Batch name:** Nutrition Insights (group IDs `NI-01` to `NI-06`). The architecture-repair IDs Group01–Group18 are historical and are not reused.
 
-**Status (2026-10-22):** NI-01 is **merged** ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`)). NI-02 is next in order; it and NI-03 to NI-06 are not approved and not started. (2026-10-21: the queue was designed; nothing was approved or implemented.) A group starts only when all three of these are true:
+**Status (2026-10-22):** NI-01 is **merged** ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`)). NI-02 was approved on 2026-10-22 and is **implemented on `feature/ni-02-weekly-nutrition-analysis`** with review, publication and merge pending (not delivered until its pull request to `dev` merges); NI-03 to NI-06 are not approved and not started. (2026-10-21: the queue was designed; nothing was approved or implemented.) A group starts only when all three of these are true:
 1. Every group it depends on is **merged**. An open PR is not enough.
 2. Its open decisions below are resolved.
 3. The user explicitly approves running it.
@@ -63,7 +63,7 @@ Each implementation prompt must restate or link these gates. [FIRST-IMPLEMENTATI
 | Group | Outcome | Original tasks | Depends on | Open decisions before start |
 |---|---|---|---|---|
 | **NI-01** | Daily nutrition analysis plus `nutrition:analyze --date` | 2.1; part of 2.4 and 2.5 | None (base: `origin/dev`) | None. A1–A4, A6 and A7 are confirmed; A5 was withdrawn (D31). |
-| NI-02 | Weekly analysis plus saved weekly report | 2.2; part of 2.4 and 2.5 | NI-01 merged | None (A7 confirmed) |
+| NI-02 | Weekly analysis plus saved weekly report | 2.2; part of 2.4 and 2.5 | NI-01 merged (met) | None (A7 confirmed). **Status:** implemented, review/publication/merge pending |
 | NI-03 | Training comparison | 2.3; remainder of 2.4 and 2.5 | NI-02 merged | **O1:** how the user sees the comparison; **O5:** missing values and alignment (CONTRACTS §1.4) |
 | NI-04 | Terminal menu (2.6–2.9), then the iteration-2 release (2.10) | 2.6–2.10 | Menu: NI-02 merged. Release step (2.10): NI-03 also merged, because iteration 2 is not complete without the training comparison. | **O2:** 2.7 progress scope; **O3:** release tag and demo GIF |
 | NI-05 | Local read-only API | 3.1–3.3, 3.5 (3.4 deferred) | NI-02 merged | None |

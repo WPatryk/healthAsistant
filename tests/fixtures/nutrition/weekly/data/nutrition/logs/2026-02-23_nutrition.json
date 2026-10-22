@@ -1,0 +1,38 @@
+{
+  "weekStart": "2026-02-23",
+  "weekEnd": "2026-03-01",
+  "importedAt": "2026-03-02T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-02-25",
+      "meals": [
+        {
+          "date": "2026-02-25",
+          "mealType": "breakfast",
+          "name": "Synthetic soup",
+          "calories": 1000,
+          "protein_g": 50,
+          "carbs_g": 100,
+          "fat_g": 40
+        }
+      ],
+      "totals": {
+        "calories": 1000,
+        "protein_g": 50,
+        "carbs_g": 100,
+        "fat_g": 40,
+        "fiber_g": 0
+      },
+      "mealCount": 1
+    }
+  ],
+  "averages": {
+    "calories": 1000,
+    "protein_g": 50,
+    "carbs_g": 100,
+    "fat_g": 40,
+    "fiber_g": 0
+  },
+  "totalMeals": 1
+}

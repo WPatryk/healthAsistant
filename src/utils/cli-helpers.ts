@@ -4,7 +4,7 @@
  * Shared utilities for parsing CLI arguments and calculating week dates.
  */
 
-import { getMondayOfWeek, addDays, parseDate } from './date-helpers.js';
+import { getMondayOfWeek, addDays, isIsoDate, parseDate, parseIsoDate } from './date-helpers.js';
 import { TIME } from './constants.js';
 
 /**
@@ -65,4 +65,40 @@ export function calculateMondayFromOptions(options: BaseWeekOptions): Date {
 
   // Default: current week
   return getMondayOfWeek(new Date());
+}
+
+/**
+ * Resolve a strict week reference to the Monday (local midnight) of that week.
+ *
+ * Unlike {@link calculateMondayFromOptions}, nothing is guessed: `ref` must be a real
+ * `YYYY-MM-DD` date (any day of the week; timestamps are rejected), `current`, `last`,
+ * or a non-negative whole number of weeks ago (`0` is the current week).
+ *
+ * @param ref - The week reference
+ * @param now - The clock used for `current`, `last` and numbers; injectable for tests
+ * @throws Error `Invalid week reference ...` for anything else
+ */
+export function resolveWeekReference(ref: string, now: Date = new Date()): Date {
+  const invalid = (): Error =>
+    new Error(
+      `Invalid week reference "${ref}". Use a real YYYY-MM-DD date, "current", "last", or a whole number of weeks ago.`
+    );
+
+  let monday: Date;
+  if (isIsoDate(ref)) {
+    monday = getMondayOfWeek(parseIsoDate(ref));
+  } else if (ref === 'current') {
+    monday = getMondayOfWeek(now);
+  } else if (ref === 'last') {
+    monday = addDays(getMondayOfWeek(now), -TIME.DAYS_IN_WEEK);
+  } else if (/^\d+$/.test(ref) && Number.isSafeInteger(Number(ref))) {
+    monday = addDays(getMondayOfWeek(now), -TIME.DAYS_IN_WEEK * Number(ref));
+  } else {
+    throw invalid();
+  }
+
+  if (isNaN(monday.getTime()) || monday.getFullYear() < 1) {
+    throw invalid();
+  }
+  return monday;
 }

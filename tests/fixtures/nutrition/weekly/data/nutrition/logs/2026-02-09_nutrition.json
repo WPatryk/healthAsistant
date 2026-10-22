@@ -1,0 +1,186 @@
+{
+  "weekStart": "2026-02-09",
+  "weekEnd": "2026-02-15",
+  "importedAt": "2026-02-16T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-02-09",
+      "meals": [
+        {
+          "date": "2026-02-09",
+          "mealType": "breakfast",
+          "name": "Synthetic oats",
+          "calories": 800,
+          "protein_g": 60,
+          "carbs_g": 80,
+          "fat_g": 20,
+          "fiber_g": 8
+        },
+        {
+          "date": "2026-02-09",
+          "mealType": "lunch",
+          "name": "Synthetic rice bowl",
+          "calories": 1200,
+          "protein_g": 90,
+          "carbs_g": 120,
+          "fat_g": 40
+        }
+      ],
+      "totals": {
+        "calories": 2000,
+        "protein_g": 150,
+        "carbs_g": 200,
+        "fat_g": 60,
+        "fiber_g": 8
+      },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-02-10",
+      "meals": [
+        {
+          "date": "2026-02-10",
+          "mealType": "breakfast",
+          "name": "Synthetic wrap",
+          "calories": 600,
+          "protein_g": 40,
+          "carbs_g": 60,
+          "fat_g": 20
+        },
+        {
+          "date": "2026-02-10",
+          "mealType": "lunch",
+          "name": "Synthetic pasta",
+          "calories": 900,
+          "protein_g": 60,
+          "carbs_g": 90,
+          "fat_g": 30
+        }
+      ],
+      "totals": {
+        "calories": 1500,
+        "protein_g": 100,
+        "carbs_g": 150,
+        "fat_g": 50,
+        "fiber_g": 0
+      },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-02-11",
+      "meals": [
+        {
+          "date": "2026-02-11",
+          "mealType": "breakfast",
+          "name": "Synthetic burrito",
+          "calories": 1000,
+          "protein_g": 60,
+          "carbs_g": 120,
+          "fat_g": 30,
+          "fiber_g": 12
+        },
+        {
+          "date": "2026-02-11",
+          "mealType": "lunch",
+          "name": "Synthetic curry",
+          "calories": 1400,
+          "protein_g": 90,
+          "carbs_g": 180,
+          "fat_g": 50
+        }
+      ],
+      "totals": {
+        "calories": 2400,
+        "protein_g": 150,
+        "carbs_g": 300,
+        "fat_g": 80,
+        "fiber_g": 12
+      },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-02-12",
+      "meals": [],
+      "totals": {
+        "calories": 0,
+        "protein_g": 0,
+        "carbs_g": 0,
+        "fat_g": 0,
+        "fiber_g": 0
+      },
+      "mealCount": 0
+    },
+    {
+      "date": "2026-02-13",
+      "meals": [
+        {
+          "date": "2026-02-13",
+          "mealType": "breakfast",
+          "name": "Synthetic stew",
+          "calories": 1100,
+          "protein_g": 60,
+          "carbs_g": 130,
+          "fat_g": 40
+        },
+        {
+          "date": "2026-02-13",
+          "mealType": "lunch",
+          "name": "Synthetic pizza",
+          "calories": 1000,
+          "protein_g": 60,
+          "carbs_g": 120,
+          "fat_g": 30
+        }
+      ],
+      "totals": {
+        "calories": 2110,
+        "protein_g": 120,
+        "carbs_g": 250,
+        "fat_g": 70,
+        "fiber_g": 0
+      },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-02-15",
+      "meals": [
+        {
+          "date": "2026-02-15",
+          "mealType": "breakfast",
+          "name": "Synthetic porridge",
+          "calories": 900,
+          "protein_g": 40,
+          "carbs_g": 100,
+          "fat_g": 30,
+          "fiber_g": 5
+        },
+        {
+          "date": "2026-02-15",
+          "mealType": "lunch",
+          "name": "Synthetic risotto",
+          "calories": 900,
+          "protein_g": 50,
+          "carbs_g": 100,
+          "fat_g": 30
+        }
+      ],
+      "totals": {
+        "calories": 1800,
+        "protein_g": 90,
+        "carbs_g": 200,
+        "fat_g": 60,
+        "fiber_g": 5
+      },
+      "mealCount": 2
+    }
+  ],
+  "averages": {
+    "calories": 1962,
+    "protein_g": 122,
+    "carbs_g": 220,
+    "fat_g": 64,
+    "fiber_g": 5
+  },
+  "totalMeals": 10
+}

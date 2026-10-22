@@ -606,7 +606,22 @@ Prints one day's imported intake compared with that date's targets in the nutrit
 
 For a **logged** day it shows the meal count, calories and macros summed from the meals, fiber (or "not recorded"), and the share of macro energy (4P+4C+9F, not of total kcal). With a target, each nutrient gets a status of under, on target or over, using a ±10% tolerance where the boundary counts as on target; a 0 g macro target is on target only at 0 g. Without a plan file or a plan entry for the date it says **no target set**. Stored daily totals that differ from the meal sum by more than 1 kcal or 0.5 g, and a stored meal count that differs from the meals, are reported as warnings and the meals are used. A day with no imported meal rows is **not logged**: intake is unknown, never zero. Manual monthly logs (`YYYY-MM.json`) are not read. There is no score and no advice ([ADR 0003](adr/0003-status-and-observations-instead-of-score-and-advice.md)).
 
-`--date` must be a real `YYYY-MM-DD` date; timestamps are rejected. Exit codes: `0` analysed or not logged · `1` broken nutrition log or plan (the error names the file and field; nothing is written) · `2` missing, invalid or unknown arguments. Weekly analysis and saved reports are planned for NI-02 ([queue](planning/next-batch-design/IMPLEMENTATION-QUEUE.md)).
+`--date` must be a real `YYYY-MM-DD` date; timestamps are rejected. Exit codes: `0` analysed or not logged · `1` broken nutrition log or plan (the error names the file and field; nothing is written) · `2` missing, invalid or unknown arguments. Weekly analysis and the saved weekly report are described below.
+
+### Weekly nutrition analysis and saved report
+
+```bash
+npm run nutrition:analyze -- --week last
+npm run nutrition:analyze -- --week 2026-01-20 --no-save
+```
+
+Analyses one Monday–Sunday week from the same two files as the daily analysis. `--week <ref>` takes a real `YYYY-MM-DD` date (any day of the week), `current`, `last`, or a whole number of weeks ago (`0` is this week); anything else, including timestamps, exits `2`. Use either `--date` or `--week`; `--no-save` is valid only with `--week`.
+
+The output shows all seven dates (a day without meal rows is _not logged_, never zero), then, over the **logged days only**: averages, the pooled share of macro energy, on how many logged days fiber was recorded, status counts over the logged days that also have a target, the calorie minimum, maximum and population standard deviation, and the best and worst day (smallest and largest calorie difference from target; ties go to the earliest date). It compares with the previous week (both logged-day counts and the changes in the averages, or _unavailable_ with the reason) and lists factual observations and warnings. There is no score and no advice.
+
+Without `--no-save`, the same analysis is saved as markdown to `reports/nutrition/<monday>_nutrition-week-report.md` (gitignored) and the command prints `Saved <path>` or `Replaced existing report <path>`. The report is rendered completely before anything is written, then written atomically (a temporary `<path>.<pid>.tmp` in the same directory, renamed over the report). `--no-save` writes nothing, not even directories. A week with no logged days prints "no logged days", saves nothing and exits `0`. A broken nutrition log or plan (including the previous week's log) exits `1` and leaves the existing report untouched; so does a report that cannot be written (an existing report is kept and no temporary file remains).
+
+Exit codes: `0` analysed or no logged days · `1` broken log or plan, or the report cannot be written · `2` missing, invalid, contradictory or unknown arguments. The training comparison is planned for NI-03 ([queue](planning/next-batch-design/IMPLEMENTATION-QUEUE.md)).
 
 ### Integration with Agents
 

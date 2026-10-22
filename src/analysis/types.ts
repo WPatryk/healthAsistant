@@ -64,3 +64,65 @@ export type DayAnalysis = { date: string; weekStart: string; warnings: Warning[]
       target: TargetState;
     }
 );
+
+export type PreviousWeek =
+  | { kind: 'unavailable'; weekStart: string; reason: 'no_week_file' | 'no_logged_days' }
+  | {
+      kind: 'available';
+      weekStart: string;
+      loggedDays: number;
+      /** The previous week's averages over its logged days. */
+      averages: Record<Nutrient, number>;
+      /** This week's average − the previous week's average. */
+      deltas: Record<Nutrient, number>;
+    };
+
+export type Observation =
+  | { code: 'nutrient_under'; nutrient: Nutrient; days: number; compared: number }
+  | { code: 'nutrient_over'; nutrient: Nutrient; days: number; compared: number }
+  | { code: 'days_not_logged'; dates: string[] }
+  | { code: 'stored_totals_mismatch'; dates: string[] };
+
+export interface StatusCount {
+  /** Logged days that also have a target. */
+  compared: number;
+  under: number;
+  on_target: number;
+  over: number;
+}
+
+/** `days` always holds the seven dates of the week, Monday to Sunday. */
+export type WeekAnalysis = {
+  weekStart: string;
+  weekEnd: string;
+  days: DayAnalysis[];
+  warnings: Warning[];
+} & (
+  | { kind: 'no_logged_days'; reason: 'no_week_file' | 'no_rows' }
+  | {
+      kind: 'analysed';
+      /** "N of 7 days logged" */
+      loggedDays: number;
+      /** Mean over logged days only. */
+      averages: Record<Nutrient, number>;
+      /** Pooled over all logged days (A7), not an average of daily shares. */
+      macroEnergyShare: MacroEnergyShare;
+      /** Logged days on which at least one meal recorded fiber (A7). */
+      fiberRecordedDays: number;
+      statusCounts: Record<Nutrient, StatusCount>;
+      /** Population standard deviation (divides by n) of daily calories. */
+      calorieSpread: { min: number; max: number; sd: number };
+      extremes: { kind: 'available'; best: string; worst: string } | { kind: 'no_targets' };
+      previous: PreviousWeek;
+      observations: Observation[];
+    }
+);
+
+export interface SavedReport {
+  analysis: WeekAnalysis;
+  /** Data-root-relative path of the report; the path it would have, when not saved. */
+  path: string;
+  replaced: boolean;
+  /** False for a week with no logged days (D23). */
+  saved: boolean;
+}

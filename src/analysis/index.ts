@@ -7,9 +7,12 @@
  */
 
 export { analyzeDay } from './analyze-day.js';
+export { analyzeWeek } from './analyze-week.js';
+export { saveWeekReport } from './save-week-report.js';
 export { render } from './render.js';
 export { AnalysisError, exitCodeFor, httpStatusFor } from './errors.js';
 
+export type { RenderOptions } from './render.js';
 export type { CoreOptions } from './analyze-day.js';
 export type { AnalysisErrorCode, AnalysisFileType } from './errors.js';
 export type {
@@ -18,6 +21,11 @@ export type {
   MacroEnergyShare,
   Nutrient,
   NutrientComparison,
+  Observation,
+  PreviousWeek,
+  SavedReport,
+  StatusCount,
   TargetState,
   Warning,
+  WeekAnalysis,
 } from './types.js';

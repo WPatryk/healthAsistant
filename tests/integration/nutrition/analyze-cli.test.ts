@@ -111,9 +111,8 @@ describe('nutrition:analyze command', () => {
     [['--date', '2026-02-30'], 'Invalid calendar date "2026-02-30"'],
     [['--date', 'foo'], 'Invalid calendar date "foo"'],
     [['--date', '2026-01-20T10:00Z'], 'Invalid calendar date "2026-01-20T10:00Z"'],
-    [[], '--date is required'],
+    [[], '--date or --week is required'],
     [['--date'], '--date'],
-    [['--week', 'last'], '--week'],
     [['--date', '2026-01-20', '--week', 'last'], '--week'],
     [['--date', '2026-01-20', 'extra'], 'extra'],
   ])('rejects %j with a usage error and exit 2 (S6)', (args, diagnostic) => {

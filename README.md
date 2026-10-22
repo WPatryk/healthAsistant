@@ -80,7 +80,7 @@ health-assistant/
 ## Documentation
 
 - **[Current roadmap and next queue](docs/planning/NEXT-BATCH-ROADMAP.md)** - Delivered work, remaining product tasks and the next batch
-- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; NI-01 daily analysis merged into `dev` via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45); later groups not started)
+- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; NI-01 daily analysis merged into `dev` via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45); NI-02 weekly analysis and saved report implemented, awaiting merge; later groups not started)
 - **[Implementation kickoff prompt](docs/planning/next-batch-design/ROADMAP-KICKOFF-PROMPT.md)** - Starts each Nutrition Insights group in a new conversation; each group keeps its approval and merge gates
 - **[GLOSSARY.md](GLOSSARY.md)** - Domain terms such as logged day, nutrition target and tolerance
 
@@ -103,6 +103,7 @@ health-assistant/
 
 - `npm run fitatu:import -- --file <export.csv>` - Import a Fitatu CSV export into weekly logs
 - `npm run nutrition:analyze -- --date YYYY-MM-DD` - Print one day's imported intake against the nutrition plan's targets (writes nothing; see [nutrition analysis](docs/README.md#daily-nutrition-analysis))
+- `npm run nutrition:analyze -- --week <ref> [--no-save]` - Print a week's analysis (`<ref>` is a `YYYY-MM-DD` date, `current`, `last` or N weeks ago) and save it to `reports/nutrition/<monday>_nutrition-week-report.md`; `--no-save` prints only (see [weekly nutrition analysis](docs/README.md#weekly-nutrition-analysis-and-saved-report))
 
 **TrainingPeaks → intervals.icu Sync:**
 
@@ -182,7 +183,7 @@ See [docs/CLAUDE.md](docs/CLAUDE.md) for complete agent documentation.
 
 ### Testing & Quality
 
-- **Vitest** - Fast unit testing with 605 passing tests (17 test files)
+- **Vitest** - Fast unit and integration testing with 1269 passing tests (48 test files)
 - **ESLint** - Code linting with TypeScript rules
 - **Prettier** - Code formatting
 - **Husky** - Git hooks for code quality

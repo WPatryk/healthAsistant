@@ -1,0 +1,112 @@
+{
+  "weekStart": "2026-01-19",
+  "weekEnd": "2026-01-25",
+  "importedAt": "2026-01-26T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-01-20",
+      "meals": [
+        {
+          "date": "2026-01-20",
+          "mealType": "breakfast",
+          "name": "Synthetic oats",
+          "calories": 500,
+          "protein_g": 30,
+          "carbs_g": 60,
+          "fat_g": 15,
+          "fiber_g": 8
+        },
+        {
+          "date": "2026-01-20",
+          "mealType": "lunch",
+          "name": "Synthetic rice bowl",
+          "calories": 700,
+          "protein_g": 50,
+          "carbs_g": 70,
+          "fat_g": 20
+        },
+        {
+          "date": "2026-01-20",
+          "mealType": "dinner",
+          "name": "Synthetic pasta",
+          "calories": 800,
+          "protein_g": 40,
+          "carbs_g": 90,
+          "fat_g": 30,
+          "fiber_g": 6
+        }
+      ],
+      "totals": { "calories": 2000, "protein_g": 120, "carbs_g": 220, "fat_g": 65, "fiber_g": 14 },
+      "mealCount": 3
+    },
+    {
+      "date": "2026-01-21",
+      "meals": [
+        {
+          "date": "2026-01-21",
+          "mealType": "breakfast",
+          "name": "Synthetic yoghurt",
+          "calories": 400,
+          "protein_g": 20,
+          "carbs_g": 50,
+          "fat_g": 10
+        },
+        {
+          "date": "2026-01-21",
+          "mealType": "lunch",
+          "name": "Synthetic soup",
+          "calories": 600,
+          "protein_g": 40,
+          "carbs_g": 60,
+          "fat_g": 20
+        },
+        {
+          "date": "2026-01-21",
+          "mealType": "dinner",
+          "name": "Synthetic fish",
+          "calories": 500,
+          "protein_g": 30,
+          "carbs_g": 40,
+          "fat_g": 20
+        }
+      ],
+      "totals": { "calories": 1505, "protein_g": 90, "carbs_g": 150, "fat_g": 50, "fiber_g": 0 },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-01-22",
+      "meals": [
+        {
+          "date": "2026-01-22",
+          "mealType": "breakfast",
+          "name": "Synthetic bread",
+          "calories": 300,
+          "protein_g": 20.5,
+          "carbs_g": 30,
+          "fat_g": 10,
+          "fiber_g": 6
+        },
+        {
+          "date": "2026-01-22",
+          "mealType": "dinner",
+          "name": "Synthetic stew",
+          "calories": 700,
+          "protein_g": 40,
+          "carbs_g": 80,
+          "fat_g": 25
+        }
+      ],
+      "totals": { "calories": 1001, "protein_g": 61, "carbs_g": 110, "fat_g": 34.5, "fiber_g": 6 },
+      "mealCount": 2
+    },
+    {
+      "date": "2026-01-23",
+      "meals": [],
+      "totals": { "calories": 0, "protein_g": 0, "carbs_g": 0, "fat_g": 0, "fiber_g": 0 },
+      "mealCount": 0
+    }
+  ],
+  "averages": { "calories": 1126, "protein_g": 68, "carbs_g": 120, "fat_g": 38, "fiber_g": 5 },
+  "totalMeals": 8
+}
