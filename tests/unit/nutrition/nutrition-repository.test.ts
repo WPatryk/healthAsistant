@@ -202,6 +202,62 @@ describe('nutrition-repository', () => {
       expect(() => repository.load('2026-01-20')).toThrow('Failed to load nutrition data');
     });
 
+    it.each([
+      [
+        'a weekStart that differs from the file name',
+        { weekStart: '2026-01-13', weekEnd: '2026-01-19' },
+        'invalid field weekStart',
+      ],
+      [
+        'a weekEnd that is not weekStart + 6 days',
+        { weekEnd: '2026-01-27' },
+        'invalid field weekEnd',
+      ],
+      [
+        'a day outside the week',
+        { days: [{ ...validWeeklyNutrition.days[0], date: '2026-01-27' }] },
+        'invalid field days[0].date',
+      ],
+      [
+        'a meal dated differently from its day',
+        {
+          days: [
+            {
+              ...validWeeklyNutrition.days[0],
+              meals: [
+                {
+                  date: '2026-01-21',
+                  mealType: 'lunch',
+                  name: 'x',
+                  calories: 1,
+                  protein_g: 0,
+                  carbs_g: 0,
+                  fat_g: 0,
+                },
+              ],
+            },
+          ],
+        },
+        'invalid field days[0].meals[0].date',
+      ],
+      ['a missing source', { source: undefined }, 'invalid field source'],
+    ])('rejects a stored file with %s, naming the field', (_label, patch, diagnostic) => {
+      mkdirSync(testBasePath, { recursive: true });
+      const filePath = repository.getFilePath('2026-01-20');
+      writeFileSync(
+        filePath,
+        JSON.stringify({
+          ...validWeeklyNutrition,
+          importedAt: '2026-01-27T00:00:00.000Z',
+          source: 'fitatu-csv',
+          ...patch,
+        })
+      );
+
+      expect(() => repository.load('2026-01-20')).toThrow(diagnostic);
+      expect(() => repository.load('2026-01-20')).toThrow(filePath);
+    });
+
     it('loads data with correct meal structure', () => {
       const nutritionWithMeals: WeeklyNutrition = {
         weekStart: '2026-01-20',

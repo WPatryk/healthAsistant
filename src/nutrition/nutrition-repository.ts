@@ -7,7 +7,11 @@
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'fs';
 import { join, dirname } from 'path';
-import type { WeeklyNutrition, NutritionDataFile } from '../types/nutrition-types.js';
+import {
+  validateNutritionDataFile,
+  type WeeklyNutrition,
+  type NutritionDataFile,
+} from '../types/nutrition-types.js';
 import { createLogger } from '../utils/logger.js';
 import { FILE } from '../utils/constants.js';
 
@@ -112,8 +116,12 @@ export class FileSystemNutritionRepository implements NutritionRepository {
    * Load nutrition data for a week
    *
    * @param weekStart - Week start date (YYYY-MM-DD format)
+   * Validates the file on load: schema, `weekStart` matching the file name,
+   * `weekEnd` = `weekStart` + 6 days, real and unique day dates inside the week,
+   * and meal dates matching their day (see `validateNutritionDataFile`).
+   *
    * @returns Weekly nutrition data, or null if file doesn't exist
-   * @throws Error if file is corrupted
+   * @throws Error naming the file and the first failing field if the file is unreadable or invalid
    */
   public load(weekStart: string): WeeklyNutrition | null {
     const filePath = this.getFilePath(weekStart);
@@ -125,7 +133,11 @@ export class FileSystemNutritionRepository implements NutritionRepository {
 
     try {
       const content = readFileSync(filePath, 'utf-8');
-      const data = JSON.parse(content) as NutritionDataFile;
+      const validation = validateNutritionDataFile(JSON.parse(content), weekStart);
+      if (!validation.ok) {
+        throw new Error(`invalid field ${validation.issue.field}: ${validation.issue.message}`);
+      }
+      const data: NutritionDataFile = validation.data;
 
       log.debug(`Loaded nutrition data from ${filePath}`);
 

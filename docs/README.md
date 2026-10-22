@@ -591,6 +591,23 @@ Fiber is optional: a missing column or blank cell stays absent; a supplied value
 
 Imported data is saved to `data/nutrition/logs/YYYY-MM-DD_nutrition.json` where the date is the Monday of each week.
 
+Each stored week is validated when it is read (by the analysis below and by `FileSystemNutritionRepository.load`): the schema, `weekStart` matching the file name, `weekEnd` = `weekStart` + 6 days, real and unique day dates inside the week, and meal dates matching their day. A file that breaks a rule is rejected with an error naming the file and the first failing field.
+
+### Daily nutrition analysis
+
+```bash
+npm run nutrition:analyze -- --date 2026-01-20
+```
+
+Prints one day's imported intake compared with that date's targets in the nutritionist plan. It reads only, relative to the current directory, and writes nothing:
+
+- intake: `data/nutrition/logs/<monday>_nutrition.json` (the week containing the date)
+- targets: `data/nutrition/plans/week-<monday>.json` (fields in the [nutritionist plan file contract](../agents/roles/nutritionist.md#nutrition-plan-file-week-mondayjson))
+
+For a **logged** day it shows the meal count, calories and macros summed from the meals, fiber (or "not recorded"), and the share of macro energy (4P+4C+9F, not of total kcal). With a target, each nutrient gets a status of under, on target or over, using a ±10% tolerance where the boundary counts as on target; a 0 g macro target is on target only at 0 g. Without a plan file or a plan entry for the date it says **no target set**. Stored daily totals that differ from the meal sum by more than 1 kcal or 0.5 g, and a stored meal count that differs from the meals, are reported as warnings and the meals are used. A day with no imported meal rows is **not logged**: intake is unknown, never zero. Manual monthly logs (`YYYY-MM.json`) are not read. There is no score and no advice ([ADR 0003](adr/0003-status-and-observations-instead-of-score-and-advice.md)).
+
+`--date` must be a real `YYYY-MM-DD` date; timestamps are rejected. Exit codes: `0` analysed or not logged · `1` broken nutrition log or plan (the error names the file and field; nothing is written) · `2` missing, invalid or unknown arguments. Weekly analysis and saved reports are planned for NI-02 ([queue](planning/next-batch-design/IMPLEMENTATION-QUEUE.md)).
+
 ### Integration with Agents
 
 - **Nutritionist** reads imported data to assess actual vs. planned intake

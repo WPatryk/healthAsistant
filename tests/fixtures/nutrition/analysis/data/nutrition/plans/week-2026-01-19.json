@@ -1,0 +1,23 @@
+{
+  "week_start_date": "2026-01-19",
+  "notes": "Synthetic plan for analysis tests",
+  "daily_plans": [
+    {
+      "date": "2026-01-20",
+      "day": "Tuesday",
+      "training": { "sessions": [{ "type": "run" }, { "type": "swim" }], "total_duration_min": 90 },
+      "nutrition": { "target_kcal": 2100, "protein_g": 150, "carbs_g": 200, "fat_g": 55, "day_type": "training" },
+      "meals": [{ "name": "Synthetic planned breakfast" }],
+      "hydration": "2.5 l"
+    },
+    {
+      "date": "2026-01-22",
+      "nutrition": { "target_kcal": 1100, "protein_g": 66, "carbs_g": 100, "fat_g": 35 }
+    },
+    {
+      "date": "2026-01-24",
+      "day": "Saturday",
+      "nutrition": { "target_kcal": 2500, "protein_g": 140, "carbs_g": 300, "fat_g": 70, "day_type": "long ride" }
+    }
+  ]
+}

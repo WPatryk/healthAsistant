@@ -1,6 +1,8 @@
 # Next-batch design package: Nutrition Insights
 
-**Status (2026-10-21):** the user confirmed decisions D1–D33 and assumptions A1–A4, A6 and A7. A5 was withdrawn. **Independent review is CLEAR** (round 4, Codex gpt-6.1-sol, which also covers the D31–D33 changes; see [Review status](#review-status)). Research track R1 is closed (D34–D36). Nothing is implemented, and the first implementation prompt is **inactive**.
+**Status (2026-10-21):** the user confirmed decisions D1–D33 and assumptions A1–A4, A6 and A7. A5 was withdrawn. **Independent review is CLEAR** (round 4, Codex gpt-6.1-sol, which also covers the D31–D33 changes; see [Review status](#review-status)). Research track R1 is closed (D34–D36).
+
+**Implementation status (2026-10-22):** NI-01 (daily nutrition analysis) is implemented on `feature/ni-01-daily-nutrition-analysis` following [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md); its independent review is CLEAR and [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` awaits the user's merge. NI-02 to NI-06 have not started.
 
 **Design session:** 2026-10-20 to 2026-10-21, run from [NEXT-BATCH-ARCHITECTURE-PROMPT.md](../NEXT-BATCH-ARCHITECTURE-PROMPT.md). It was design-only: no changes to source, tests, config or personal data, and no commits, pushes or PRs.
 
@@ -17,7 +19,7 @@
 |---|---|
 | [CONTRACTS.md](CONTRACTS.md) | Inputs, result types, calculations, CLI/report/menu/API/dashboard contracts, changes to existing code |
 | [IMPLEMENTATION-QUEUE.md](IMPLEMENTATION-QUEUE.md) | The six Nutrition Insights groups NI-01 to NI-06, their gates, open per-group decisions and deferrals |
-| [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md) | NI-01 prompt (**inactive**) |
+| [FIRST-IMPLEMENTATION-PROMPT.md](FIRST-IMPLEMENTATION-PROMPT.md) | NI-01 prompt (executed 2026-10-22 through the kickoff; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) awaiting merge) |
 | [ROADMAP-KICKOFF-PROMPT.md](ROADMAP-KICKOFF-PROMPT.md) | New-conversation entry point for implementing the roadmap one approved group at a time |
 | [DOCUMENTATION-IMPACT.md](DOCUMENTATION-IMPACT.md) | What was checked and updated in this session |
 | [R1-FITATU-INTEGRATION.md](R1-FITATU-INTEGRATION.md) | Research on Fitatu integration routes and unofficial MCP servers, plus the user's decision (D34–D36) |
@@ -257,7 +259,9 @@ The reviewer confirmed both round 3 fixes. A final check of the whole package fo
 
 ## Next action
 
+Both steps below are done (2026-10-22): PR #44 merged into `dev` and NI-01 was invoked. They are kept as the 2026-10-21 plan.
+
 1. Complete the authorized documentation publication and ask the user to merge its PR into `dev`.
 2. Use [ROADMAP-KICKOFF-PROMPT.md](ROADMAP-KICKOFF-PROMPT.md) in a new implementation conversation with an explicit NI-01 invocation. Later groups retain their own approval and dependency gates.
 
-The 2026-10-21 publication authorization covers documentation only; no implementation has started.
+The 2026-10-21 publication authorization covers documentation only; no implementation had started then. NI-01 status: see the implementation status at the top of this file.

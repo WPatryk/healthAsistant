@@ -3,11 +3,22 @@
 **Started**: January 26, 2026
 **Status**: Iteration 1 Complete
 
+## NI-01 daily nutrition analysis — 2026-10-22
+
+NI-01 is implemented on `feature/ni-01-daily-nutrition-analysis` (base `origin/dev` `2c0c2dd`, the PR #44 merge) and verified locally with tests and real runs. Independent review is CLEAR (Codex gpt-6.1-sol). [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` is **open, awaiting the user's merge**. Until that merge, nothing below counts as delivered.
+
+- Delivered scope: `npm run nutrition:analyze -- --date YYYY-MM-DD` and the `src/analysis/` core (`analyzeDay`, `render` text, `AnalysisError`, `exitCodeFor`, `httpStatusFor`), the nutrition plan schema and loader, validation on load in `FileSystemNutritionRepository.load`, and a strict ISO date parser. See [CONTRACTS](next-batch-design/CONTRACTS.md) and [docs/README.md](../README.md#daily-nutrition-analysis).
+- Tracker effect: task 2.1 is implemented, pending the merge of [PR #45](https://github.com/WPatryk/healthAsistant/pull/45). Tasks 2.4 and 2.5 are **partial**: the daily tests and the `--date` command exist; weekly, training-comparison and report parts remain for NI-02 and NI-03. Iteration 2 still counts 0/10 done until merge.
+- Evidence: facade, builder and CLI subprocess tests, real runs against synthetic data in a temporary directory, the documentation-impact record and the independent review rounds are listed in the [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) test plan.
+- Next: the user merges [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) into `dev`. NI-02 (weekly analysis and saved report) then needs its own explicit approval.
+
 ## Current queue — 2026-10-20
 
 Architecture-repair batch delivered: all 18 groups / 25 tickets merged. Product task counts remain iteration 1: 10/10, iteration 2: 0/10, iteration 3: 0/10. Existing nutrition schemas and aggregation helpers are groundwork, not completed analyzer tasks. Dated “pending review/publication/merge” entries below retain their historical meaning; they are not the current remote delivery state.
 
-**Next action (updated 2026-10-21): publish the completed design documentation and [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md).** The user authorized documentation commit/push; fresh publication validation and independent review are required before commit; results accompany the PR. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Later groups retain their separate approval and merge gates. The optional Fitatu email is deferred. No implementation has started.
+**Superseded 2026-10-22:** the documentation PR #44 merged into `dev` and NI-01 started; see the NI-01 section above.
+
+**Next action (updated 2026-10-21): publish the completed design documentation and [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md).** The user authorized documentation commit/push; fresh publication validation and independent review are required before commit; results accompany the PR. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Later groups retain their separate approval and merge gates. The optional Fitatu email is deferred. No implementation had started at that point (2026-10-21).
 
 As of 2026-10-21, the design session has run. The user has confirmed decisions D1–D30. The [design package](next-batch-design/README.md) contains:
 - [contracts](next-batch-design/CONTRACTS.md)
@@ -130,10 +141,11 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 | Iteration               | Status      | Progress | Tasks Done |
 | ----------------------- | ----------- | -------- | ---------- |
 | 1 - Foundation + Fitatu | Complete    | 100%     | 10/10      |
-| 2 - Nutrition + CLI     | Not Started | 0%       | 0/10       |
+| 2 - Nutrition + CLI     | In Progress | 0%       | 0/10       |
 | 3 - Dashboard           | Not Started | 0%       | 0/10       |
 
-**Overall Progress**: 10/30 tasks (33%)
+**Overall Progress**: 10/30 tasks (33%). Iteration 2: task 2.1 implemented by NI-01 ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45), awaiting merge); 2.4 and 2.5 partial.
+
 
 ---
 
@@ -176,11 +188,11 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 | #   | Task                           | Status          | Date Started | Date Completed | Notes |
 | --- | ------------------------------ | --------------- | ------------ | -------------- | ----- |
-| 2.1 | Daily Nutrition Analyzer       | [ ] Not Started |              |                |       |
+| 2.1 | Daily Nutrition Analyzer       | [~] Implemented, merge pending | 2026-10-22 |  | NI-01: `analyzeDay` + `nutrition:analyze --date`; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) open; complete once it merges into `dev` |
 | 2.2 | Weekly Nutrition Analyzer      | [ ] Not Started |              |                |       |
 | 2.3 | Training-Nutrition Correlation | [ ] Not Started |              |                |       |
-| 2.4 | Nutrition Analysis Tests       | [ ] Not Started |              |                |       |
-| 2.5 | Nutrition CLI & Reports        | [ ] Not Started |              |                |       |
+| 2.4 | Nutrition Analysis Tests       | [~] Partial     | 2026-10-22   |                | NI-01 daily facade, builder and CLI tests (merge pending); weekly and training parts remain (NI-02, NI-03) |
+| 2.5 | Nutrition CLI & Reports        | [~] Partial     | 2026-10-22   |                | NI-01 `--date` command (merge pending); `--week` and the saved weekly report remain (NI-02), training comparison (NI-03) |
 
 ### Week 4: Enhanced CLI
 
@@ -203,7 +215,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
   - The training comparison makes no energy estimates (ADR 0005).
   - The menu items are those in D18.
 
-  None of these tasks has started.
+  As of 2026-10-22, NI-01 implements 2.1 and the daily parts of 2.4 and 2.5; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` awaits merge. The other tasks have not started.
 
 ---
 

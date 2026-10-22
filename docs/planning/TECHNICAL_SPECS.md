@@ -183,6 +183,8 @@ const weekly = createWeeklyNutrition(result.entries, '2026-01-19', '2026-01-25')
 
 **Location**: `data/nutrition/logs/YYYY-MM-DD_nutrition.json`
 
+**Validated on load (NI-01, 2026-10-22):** `FileSystemNutritionRepository.load` and the analysis core share `validateNutritionDataFile` in `src/types/nutrition-types.ts`. A file is rejected, with an error naming the file and the first failing field, when the schema fails, `weekStart` differs from the date in the file name, `weekEnd` is not `weekStart` + 6 days, a day date is not a real date, falls outside the week or repeats, or a meal's `date` differs from its day's `date`. Any non-finite number in a day's meals, stored `totals` or `mealCount`, or a meal sum that overflows, is also rejected. Finite stored `totals` or `mealCount` values that disagree with the meals are not rejected: analysis recomputes them from the meals and warns. The importer's write path is unchanged.
+
 ```json
 {
   "weekStart": "2026-01-20",
@@ -229,9 +231,13 @@ const weekly = createWeeklyNutrition(result.entries, '2026-01-19', '2026-01-25')
 
 ## 3. Nutrition Analysis
 
-The output contracts below were inputs to the next-batch design. They do not show that the analyzers exist. **Since 2026-10-21, [next-batch-design/CONTRACTS.md](next-batch-design/CONTRACTS.md) replaces them** for the analysis results, targets, missing-data states, CLI, report and API. The user confirmed that contract and its independent review was CLEAR on 2026-10-21. It is not implemented. In particular, the `score`, `flags`, `recommendations`, `fuelingScore` and `netCalories` fields below are not part of the accepted design (ADR 0003, ADR 0005). The original interfaces are kept for history. Update this section to point at the delivered types as each Nutrition Insights group merges.
+The output contracts below were inputs to the next-batch design. They do not show that the analyzers exist. **Since 2026-10-21, [next-batch-design/CONTRACTS.md](next-batch-design/CONTRACTS.md) replaces them** for the analysis results, targets, missing-data states, CLI, report and API. The user confirmed that contract and its independent review was CLEAR on 2026-10-21. In particular, the `score`, `flags`, `recommendations`, `fuelingScore` and `netCalories` fields below are not part of the accepted design (ADR 0003, ADR 0005). The original interfaces are kept for history. Update this section to point at the delivered types as each Nutrition Insights group merges.
 
 ### 3.1 Daily Analysis Output
+
+**Implemented contract (NI-01, 2026-10-22; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev`, awaiting merge):** daily analysis is `analyzeDay(date, { root })` in `src/analysis/index.ts`, returning the `DayAnalysis` type in `src/analysis/types.ts` ([CONTRACTS §2.1](next-batch-design/CONTRACTS.md#21-result-types), day parts). A logged day carries the meal-sum `intake`, `mealCount`, `macroEnergyShare` (percent of 4P+4C+9F energy), `fiber` (`recorded` grams or `not_recorded`), stored-value `warnings` and a `target` that is either per-nutrient comparisons (`actual`, `target`, `delta`, `deltaPct`, `tolerancePct`, `status: under | on_target | over`) or `no_target` (`no_plan_file` / `no_plan_entry`). A day without meal rows is `not_logged` (`no_week_file` / `no_rows`). Targets come from `data/nutrition/plans/week-<monday>.json`, validated by `NutritionPlanFileSchema` in `src/types/nutrition-types.ts` ([CONTRACTS §1.2](next-batch-design/CONTRACTS.md#12-nutrition-targets-nutrition-plan-existing-agent-written-format-new-schema-adr-0001)). The command is `npm run nutrition:analyze -- --date YYYY-MM-DD` (prints only; exit 0/1/2 per [CONTRACTS §3](next-batch-design/CONTRACTS.md#3-command-npm-run-nutritionanalyze)). The unused `DailyNutritionAnalysisSchema` below remains in `nutrition-types.ts` until NI-02 removes it together with the weekly schema.
+
+Original interface (historical, not produced):
 
 ```typescript
 interface DailyNutritionAnalysis {
