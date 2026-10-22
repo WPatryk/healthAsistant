@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { addDays, formatDate, isIsoDate, parseIsoDate } from '../utils/date-helpers.js';
 
 // ============================================================================
 // Meal Types
@@ -147,6 +148,254 @@ export const NutritionDataFileSchema = z.object({
   totalMeals: z.number(),
 });
 export type NutritionDataFile = z.infer<typeof NutritionDataFileSchema>;
+
+// ============================================================================
+// Nutrition Data File Validation (on load)
+// ============================================================================
+
+/** The first problem found in a stored file: a field path such as `days[0].meals[1].date`. */
+export interface FileIssue {
+  field: string;
+  message: string;
+}
+
+export type FileValidation<T> = { ok: true; data: T } | { ok: false; issue: FileIssue };
+
+/** Format a zod/JSON path as `days[0].meals[1].date`. */
+export function formatFieldPath(path: ReadonlyArray<string | number>): string {
+  return path
+    .map((part, index) =>
+      typeof part === 'number' ? `[${part}]` : index === 0 ? part : `.${part}`
+    )
+    .join('');
+}
+
+function firstZodIssue(error: z.ZodError): FileIssue {
+  const issue = error.issues[0];
+  return {
+    field: issue.path.length > 0 ? formatFieldPath(issue.path) : '(root)',
+    message: issue.message,
+  };
+}
+
+function isoDatePlus(date: string, days: number): string {
+  return formatDate(addDays(parseIsoDate(date), days));
+}
+
+const DAY_NUMBER_FIELDS = ['calories', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'] as const;
+
+/**
+ * JSON numbers that overflow (e.g. `1e400`) parse as Infinity and pass `z.number()`.
+ * Returns the path of the first non-finite value analysis consumes, or of a meal sum that
+ * overflows, if any.
+ */
+function firstNonFiniteValue(day: DailyNutrition, path: string): string | undefined {
+  if (!Number.isFinite(day.mealCount)) return `${path}.mealCount`;
+  for (const field of DAY_NUMBER_FIELDS) {
+    const value = day.totals[field];
+    if (value !== undefined && !Number.isFinite(value)) return `${path}.totals.${field}`;
+  }
+  for (const [mealIndex, meal] of day.meals.entries()) {
+    for (const field of DAY_NUMBER_FIELDS) {
+      const value = meal[field];
+      if (value !== undefined && !Number.isFinite(value)) {
+        return `${path}.meals[${mealIndex}].${field}`;
+      }
+    }
+  }
+  // Each value can be finite while the day's meal sum overflows.
+  for (const field of DAY_NUMBER_FIELDS) {
+    const sum = day.meals.reduce((total, meal) => total + (meal[field] ?? 0), 0);
+    if (!Number.isFinite(sum)) return `${path}.meals (sum of ${field})`;
+  }
+  return undefined;
+}
+
+/**
+ * Validate a stored weekly nutrition log (`<weekStart>_nutrition.json`).
+ *
+ * Rejects: a schema failure; a `weekStart` that is not a real date or differs from
+ * `expectedWeekStart` (the date in the file name); a `weekEnd` other than `weekStart` + 6 days;
+ * a non-finite number in a day's meals, totals or meal count, or a meal sum that overflows; a day date that is not a real
+ * date, falls outside the week or repeats; a meal whose `date` differs from its day's `date`.
+ * Stored totals and `mealCount` are not compared with the meals here: analysis recomputes
+ * them from the meals and warns.
+ *
+ * Kept free of logging and file access so every reader can share it without side effects.
+ */
+export function validateNutritionDataFile(
+  data: unknown,
+  expectedWeekStart: string
+): FileValidation<NutritionDataFile> {
+  const parsed = NutritionDataFileSchema.safeParse(data);
+  if (!parsed.success) {
+    return { ok: false, issue: firstZodIssue(parsed.error) };
+  }
+  const file = parsed.data;
+
+  if (!isIsoDate(file.weekStart) || file.weekStart !== expectedWeekStart) {
+    return {
+      ok: false,
+      issue: {
+        field: 'weekStart',
+        message: `expected ${expectedWeekStart} (from the file name), found "${file.weekStart}"`,
+      },
+    };
+  }
+
+  const weekEnd = isoDatePlus(file.weekStart, 6);
+  if (file.weekEnd !== weekEnd) {
+    return {
+      ok: false,
+      issue: {
+        field: 'weekEnd',
+        message: `expected ${weekEnd} (weekStart + 6 days), found "${file.weekEnd}"`,
+      },
+    };
+  }
+
+  const seen = new Set<string>();
+  for (const [dayIndex, day] of file.days.entries()) {
+    const nonFinite = firstNonFiniteValue(day, `days[${dayIndex}]`);
+    if (nonFinite !== undefined) {
+      return { ok: false, issue: { field: nonFinite, message: 'must be a finite number' } };
+    }
+    const field = `days[${dayIndex}].date`;
+    if (!isIsoDate(day.date)) {
+      return {
+        ok: false,
+        issue: { field, message: `"${day.date}" is not a real YYYY-MM-DD date` },
+      };
+    }
+    if (day.date < file.weekStart || day.date > weekEnd) {
+      return {
+        ok: false,
+        issue: {
+          field,
+          message: `${day.date} is outside the week ${file.weekStart} to ${weekEnd}`,
+        },
+      };
+    }
+    if (seen.has(day.date)) {
+      return { ok: false, issue: { field, message: `${day.date} appears more than once` } };
+    }
+    seen.add(day.date);
+
+    for (const [mealIndex, meal] of day.meals.entries()) {
+      if (meal.date !== day.date) {
+        return {
+          ok: false,
+          issue: {
+            field: `days[${dayIndex}].meals[${mealIndex}].date`,
+            message: `meal date ${meal.date} differs from its day ${day.date}`,
+          },
+        };
+      }
+    }
+  }
+
+  return { ok: true, data: file };
+}
+
+// ============================================================================
+// Nutrition Plan File (nutritionist-written targets)
+// ============================================================================
+
+const IsoDateSchema = z.string().refine(isIsoDate, 'must be a real YYYY-MM-DD date');
+
+/**
+ * Daily nutrition targets in a plan entry. Unknown keys pass through.
+ */
+export const NutritionPlanTargetsSchema = z
+  .object({
+    target_kcal: z.number().finite().positive(),
+    protein_g: z.number().finite().nonnegative(),
+    carbs_g: z.number().finite().nonnegative(),
+    fat_g: z.number().finite().nonnegative(),
+    day_type: z.string().optional(),
+  })
+  .passthrough();
+
+/**
+ * One date in a nutrition plan. `day` is informational only; entries match by `date`.
+ * `training` is read only by the training comparison. Unknown keys pass through.
+ */
+export const NutritionPlanDaySchema = z
+  .object({
+    date: IsoDateSchema,
+    day: z.string().optional(),
+    nutrition: NutritionPlanTargetsSchema,
+    training: z
+      .object({
+        sessions: z.array(z.unknown()).optional(),
+        total_duration_min: z.number().finite().nonnegative().optional(),
+      })
+      .passthrough()
+      .optional(),
+  })
+  .passthrough();
+
+/**
+ * Nutrition plan file `data/nutrition/plans/week-<monday>.json`, written by the
+ * nutritionist agent. Only the fields analysis reads are required; meals, notes,
+ * hydration and other keys pass through.
+ */
+export const NutritionPlanFileSchema = z
+  .object({
+    week_start_date: IsoDateSchema,
+    daily_plans: z.array(NutritionPlanDaySchema),
+  })
+  .passthrough();
+export type NutritionPlanFile = z.infer<typeof NutritionPlanFileSchema>;
+export type NutritionPlanDay = z.infer<typeof NutritionPlanDaySchema>;
+
+/**
+ * Validate a nutrition plan file for the week starting `expectedWeekStart`.
+ * Rejects a schema failure (including an entry without `nutrition`), a
+ * `week_start_date` other than the Monday in the file name, and entry dates that
+ * fall outside the week or repeat.
+ */
+export function validateNutritionPlanFile(
+  data: unknown,
+  expectedWeekStart: string
+): FileValidation<NutritionPlanFile> {
+  const parsed = NutritionPlanFileSchema.safeParse(data);
+  if (!parsed.success) {
+    return { ok: false, issue: firstZodIssue(parsed.error) };
+  }
+  const plan = parsed.data;
+
+  if (plan.week_start_date !== expectedWeekStart) {
+    return {
+      ok: false,
+      issue: {
+        field: 'week_start_date',
+        message: `expected ${expectedWeekStart} (from the file name), found "${plan.week_start_date}"`,
+      },
+    };
+  }
+
+  const weekEnd = isoDatePlus(expectedWeekStart, 6);
+  const seen = new Set<string>();
+  for (const [index, entry] of plan.daily_plans.entries()) {
+    const field = `daily_plans[${index}].date`;
+    if (entry.date < expectedWeekStart || entry.date > weekEnd) {
+      return {
+        ok: false,
+        issue: {
+          field,
+          message: `${entry.date} is outside the week ${expectedWeekStart} to ${weekEnd}`,
+        },
+      };
+    }
+    if (seen.has(entry.date)) {
+      return { ok: false, issue: { field, message: `${entry.date} appears more than once` } };
+    }
+    seen.add(entry.date);
+  }
+
+  return { ok: true, data: plan };
+}
 
 // ============================================================================
 // Macro Ratios

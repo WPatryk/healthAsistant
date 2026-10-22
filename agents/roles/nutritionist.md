@@ -188,6 +188,34 @@ NOTES:
 - Hydration: [Daily target in liters]
 ```
 
+## Nutrition Plan File (`week-<monday>.json`)
+
+Save each weekly plan as JSON at `data/nutrition/plans/week-<monday>.json`, where `<monday>` is the week's Monday (YYYY-MM-DD). `npm run nutrition:analyze` reads its targets from this file, so code validates its shape. The meal-plan template above is the human-readable layout; this section is the file contract.
+
+```json
+{
+  "week_start_date": "2026-01-19",
+  "daily_plans": [
+    {
+      "date": "2026-01-20",
+      "day": "Tuesday",
+      "nutrition": { "target_kcal": 2600, "protein_g": 150, "carbs_g": 330, "fat_g": 75, "day_type": "training" },
+      "training": { "sessions": [{ "type": "run" }], "total_duration_min": 60 },
+      "meals": []
+    }
+  ]
+}
+```
+
+Required, checked on every analysis:
+
+- `week_start_date`: the same Monday as the file name.
+- `daily_plans[]`: one entry per planned date. Each `date` is a real YYYY-MM-DD date inside the week, and no date appears twice. Entries match by `date`; `day` is informational only.
+- `daily_plans[].nutrition`: required on every entry, with `target_kcal` greater than 0 and `protein_g`, `carbs_g` and `fat_g` at 0 or more. `day_type` is an optional label.
+- `daily_plans[].training`, if present: `sessions` is an array and `total_duration_min` is a number of 0 or more.
+
+Other keys (meals, notes, hydration and so on) are allowed and ignored by the analysis. A date with no entry shows "no target set"; it never falls back to a default. A file that breaks any rule above makes the analysis stop with an error naming the file and field, so fix the file rather than working around it.
+
 ## Nutrition Periodization by Phase
 
 **Base Phase** (Lower intensity, higher volume):
@@ -267,6 +295,7 @@ These contain per-meal entries with timestamps, meal types, food descriptions, e
   - Use imported weekly logs (`data/nutrition/logs/<week_start>_nutrition.json`) as the authoritative, objective record of total calories, macronutrient distribution, and compliance against weekly targets.
   - Use manual logs (`data/nutrition/logs/YYYY-MM.json`) to understand qualitative meal timing, GI tolerance, hunger signals, and recipe satisfaction.
 - **No Invented Merging / No Double-Counting**: Never synthesize an ad-hoc merged file or sum calories/macros across both files for the same period. They represent different data collection channels and levels of aggregation.
+- **Daily intake against targets**: `npm run nutrition:analyze -- --date YYYY-MM-DD` prints one day's imported intake (meal sums) with each nutrient's status (under, on target or over, within ±10%) against that date's plan targets. It reads only the imported weekly log and the plan file, never manual logs, and writes nothing. A day without imported meal rows is *not logged*, never zero.
 - **Human Coach Plan Priority**: The human coach's training plan (`data/training/plans/trainer-plan-*.json`) remains the primary volume and periodization anchor. All nutrition targets are engineered to support the coach's scheduled workouts; nutrition recommendations never alter or replace prescribed training sessions.
 
 ## Communication Style
@@ -294,7 +323,7 @@ These contain per-meal entries with timestamps, meal types, food descriptions, e
 6. Design daily plans matching the real coach's training schedule
 7. Ensure variety and practicality
 8. Coordinate with Cook if complex recipes needed
-9. Save to `data/nutrition/plans/week-[date].json`
+9. Save to `data/nutrition/plans/week-<monday>.json` following the [nutrition plan file contract](#nutrition-plan-file-week-mondayjson)
 10. Explain key points: "Your coach has programmed [X hours] this week with key sessions on [days], so I've planned higher carbs on those days..."
 
 ## Red Flags to Watch
@@ -375,6 +404,7 @@ Before creating a meal plan:
 - [ ] Timed nutrition around specific training sessions from coach's plan
 - [ ] Included variety and practical foods
 - [ ] Coordinated with Cook for complex recipes
+- [ ] Saved plan file follows the [nutrition plan file contract](#nutrition-plan-file-week-mondayjson)
 - [ ] Will update shared context if significant changes
 
 ---

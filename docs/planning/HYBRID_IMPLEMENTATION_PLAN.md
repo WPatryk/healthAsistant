@@ -4,9 +4,13 @@
 **Duration**: 6 weeks (3 iterations x 2 weeks)
 **Approach**: Foundation + Nutrition + UX Progressive Enhancement
 
+## NI-01 daily nutrition analysis — 2026-10-22
+
+The design documentation (PR #44) merged into `dev` on 2026-10-22 and the user approved NI-01. It is implemented and locally verified (tests and real runs) on `feature/ni-01-daily-nutrition-analysis`. **Pending:** independent review, publication as a PR to `dev`, and the user's merge. It delivers task 2.1 as `analyzeDay` in `src/analysis/` and `npm run nutrition:analyze -- --date YYYY-MM-DD`, plus the daily parts of 2.4 (tests) and 2.5 (command). 2.4 and 2.5 stay partial until NI-02 and NI-03. The Day 2.1 and 2.5 task text below is kept as originally written; the accepted decisions listed under the next-batch design package apply (no score, targets from plan files, `--date` prints only). Current status is in [TASK_TRACKER.md](TASK_TRACKER.md).
+
 ## Documentation publication and implementation kickoff — 2026-10-21
 
-The user authorized committing and pushing the design/preparation documentation and creating the [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md). Publication requires validation and fresh independent review before commit; results accompany the PR. No product task has started. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Each later group keeps its approval, decision and merged-dependency gates. Fitatu stays on CSV; the user deferred the optional email.
+The user authorized committing and pushing the design/preparation documentation and creating the [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md). Publication requires validation and fresh independent review before commit; results accompany the PR. No product task had started at that point (2026-10-21). After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Each later group keeps its approval, decision and merged-dependency gates. Fitatu stays on CSV; the user deferred the optional email.
 
 ## Next-batch design package — 2026-10-21
 
@@ -21,7 +25,7 @@ The task definitions below are kept as originally written. Where they conflict w
 - **2.6:** menu items as listed in decision D18.
 - **3.4:** deferred, because the dashboard ships read-only first (ADR 0004).
 
-No product task has been implemented by this update.
+No product task was implemented by that 2026-10-21 update.
 
 ## Current position and next action — 2026-10-20
 

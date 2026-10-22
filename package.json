@@ -12,6 +12,7 @@
     "intervals:sync": "tsx src/intervals/sync/cli.ts",
     "tp:import-and-sync": "tsx src/intervals/sync/import-and-sync.ts",
     "fitatu:import": "tsx src/nutrition/import-cli.ts",
+    "nutrition:analyze": "tsx src/nutrition/analyze-cli.ts",
     "build": "tsc",
     "type-check": "npm run type-check:source && npm run type-check:tests",
     "type-check:source": "tsc --noEmit",

@@ -80,8 +80,8 @@ health-assistant/
 ## Documentation
 
 - **[Current roadmap and next queue](docs/planning/NEXT-BATCH-ROADMAP.md)** - Delivered work, remaining product tasks and the next batch
-- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; not yet implemented)
-- **[Implementation kickoff prompt](docs/planning/next-batch-design/ROADMAP-KICKOFF-PROMPT.md)** - Start NI-01 in a new conversation after these docs merge; later groups keep their approval gates
+- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; NI-01 daily analysis implemented and locally verified, with its independent review, PR and merge pending; later groups not started)
+- **[Implementation kickoff prompt](docs/planning/next-batch-design/ROADMAP-KICKOFF-PROMPT.md)** - Starts each Nutrition Insights group in a new conversation; each group keeps its approval and merge gates
 - **[GLOSSARY.md](GLOSSARY.md)** - Domain terms such as logged day, nutrition target and tolerance
 
 - **[docs/README.md](docs/README.md)** - Complete project documentation
@@ -98,6 +98,11 @@ health-assistant/
 - `npm run intervals:fetch` - Fetch data from intervals.icu
 - `npm run intervals:analyze` - Analyze weekly training data
 - `npm run scrape` - Scrape TrainingPeaks data
+
+**Nutrition:**
+
+- `npm run fitatu:import -- --file <export.csv>` - Import a Fitatu CSV export into weekly logs
+- `npm run nutrition:analyze -- --date YYYY-MM-DD` - Print one day's imported intake against the nutrition plan's targets (writes nothing; see [nutrition analysis](docs/README.md#daily-nutrition-analysis))
 
 **TrainingPeaks → intervals.icu Sync:**
 

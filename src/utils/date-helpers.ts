@@ -65,6 +65,41 @@ export function parseDate(dateStr: string): Date {
 }
 
 /**
+ * Check whether a value is a strict ISO calendar date: exactly YYYY-MM-DD and a real day.
+ * Unlike {@link parseDate}, timestamps are never accepted.
+ */
+export function isIsoDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+/**
+ * Parse a strict ISO calendar date (YYYY-MM-DD) to local midnight.
+ * Unlike {@link parseDate}, timestamps are rejected.
+ *
+ * @throws Error if the value is not a real YYYY-MM-DD date
+ *
+ * @example
+ * ```typescript
+ * parseIsoDate('2026-01-20')        // => local midnight on 2026-01-20
+ * parseIsoDate('2026-02-30')        // => throws
+ * parseIsoDate('2026-01-20T10:00Z') // => throws
+ * ```
+ */
+export function parseIsoDate(value: string): Date {
+  if (!isIsoDate(value)) {
+    throw new Error(`Invalid calendar date "${value}". Use a real YYYY-MM-DD date.`);
+  }
+  return parseDate(value);
+}
+
+/**
  * Get the Monday of the week for any given date
  * Training weeks run Monday-Sunday
  *
