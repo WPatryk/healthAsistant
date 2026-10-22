@@ -1,0 +1,38 @@
+{
+  "weekStart": "2026-02-02",
+  "weekEnd": "2026-02-08",
+  "importedAt": "2026-02-09T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-02-03",
+      "meals": [
+        {
+          "date": "2026-02-03",
+          "mealType": "breakfast",
+          "name": "Synthetic salad",
+          "calories": 450,
+          "protein_g": 25,
+          "carbs_g": 50,
+          "fat_g": 15
+        }
+      ],
+      "totals": {
+        "calories": 450,
+        "protein_g": 25,
+        "carbs_g": 50,
+        "fat_g": 15,
+        "fiber_g": 0
+      },
+      "mealCount": 1
+    }
+  ],
+  "averages": {
+    "calories": 450,
+    "protein_g": 25,
+    "carbs_g": 50,
+    "fat_g": 15,
+    "fiber_g": 0
+  },
+  "totalMeals": 1
+}

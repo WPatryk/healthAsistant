@@ -1,0 +1,38 @@
+{
+  "weekStart": "2026-03-16",
+  "weekEnd": "2026-03-22",
+  "importedAt": "2026-03-23T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-03-18",
+      "meals": [
+        {
+          "date": "2026-03-18",
+          "mealType": "breakfast",
+          "name": "Synthetic bowl",
+          "calories": 600,
+          "protein_g": 30,
+          "carbs_g": 70,
+          "fat_g": 20
+        }
+      ],
+      "totals": {
+        "calories": 600,
+        "protein_g": 30,
+        "carbs_g": 70,
+        "fat_g": 20,
+        "fiber_g": 0
+      },
+      "mealCount": 1
+    }
+  ],
+  "averages": {
+    "calories": 600,
+    "protein_g": 30,
+    "carbs_g": 70,
+    "fat_g": 20,
+    "fiber_g": 0
+  },
+  "totalMeals": 1
+}

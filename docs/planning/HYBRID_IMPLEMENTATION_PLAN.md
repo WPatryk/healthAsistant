@@ -4,6 +4,10 @@
 **Duration**: 6 weeks (3 iterations x 2 weeks)
 **Approach**: Foundation + Nutrition + UX Progressive Enhancement
 
+## NI-02 weekly nutrition analysis and saved report — 2026-10-22
+
+The user approved NI-02 on 2026-10-22 (after NI-01 [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) and the status followup [PR #46](https://github.com/WPatryk/healthAsistant/pull/46) merged). NI-02 (weekly analysis and saved report) is implemented on `feature/ni-02-weekly-nutrition-analysis` (base `origin/dev` `e7f2257`) with its checks and synthetic real runs recorded; independent review, publication and merge are **pending**, and it is not delivered until its pull request to `dev` merges. It delivers task 2.2 as `analyzeWeek` and `saveWeekReport` in `src/analysis/`, `render(…, 'markdown')`, `writeFileAtomic`, the strict week-reference resolver and `npm run nutrition:analyze -- --week <ref> [--no-save]` (saved report `reports/nutrition/<monday>_nutrition-week-report.md`), and removes the unused `DailyNutritionAnalysisSchema`, `WeeklyNutritionAnalysisSchema` and `NutritionVarianceSchema`. It also adds the weekly parts of 2.4 (tests) and 2.5 (command and report). 2.4 and 2.5 stay partial until NI-03. Task 2.2 is marked complete only after merge. The Day 2.2 and 2.5 task text below is kept as originally written (including its `<date>_nutrition-report.md` template and daily example, which the accepted decisions replaced with the weekly report). Current status is in [TASK_TRACKER.md](TASK_TRACKER.md).
+
 ## NI-01 daily nutrition analysis — 2026-10-22
 
 The design documentation (PR #44) merged into `dev` on 2026-10-22 and the user approved NI-01. It was implemented and verified (tests and real runs), its independent review was CLEAR (Codex gpt-6.1-sol), and **[PR #45](https://github.com/WPatryk/healthAsistant/pull/45) merged into `dev` on 2026-10-22 (merge commit `8d95bc5`)**. It delivers task 2.1 as `analyzeDay` in `src/analysis/` and `npm run nutrition:analyze -- --date YYYY-MM-DD`, plus the daily parts of 2.4 (tests) and 2.5 (command). 2.4 and 2.5 stay partial until NI-02 and NI-03. The Day 2.1 and 2.5 task text below is kept as originally written; the accepted decisions listed under the next-batch design package apply (no score, targets from plan files, `--date` prints only). Current status is in [TASK_TRACKER.md](TASK_TRACKER.md).
@@ -21,7 +25,7 @@ The task definitions below are kept as originally written. Where they conflict w
 - **2.1–2.2:** no 0–100 score and no generated recommendations. Results use per-nutrient status within a ±10% tolerance, plus factual observations (ADR 0003).
 - **Targets:** taken from the nutritionist weekly plan files rather than the "user profile" (ADR 0001).
 - **2.3:** shows planned against recorded training, with no energy, BMR or fueling-score estimates (ADR 0005).
-- **2.5:** `--date` prints to the terminal only. The saved report is weekly, at `reports/nutrition/<monday>_nutrition-week-report.md`.
+- **2.5:** `--date` prints to the terminal only. The saved report is weekly, at `reports/nutrition/<monday>_nutrition-week-report.md` (`--week`, NI-02; `--no-save` prints only).
 - **2.6:** menu items as listed in decision D18.
 - **3.4:** deferred, because the dashboard ships read-only first (ADR 0004).
 

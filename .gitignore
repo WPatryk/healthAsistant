@@ -88,3 +88,7 @@ reports/**/*
 
 # Local planning scratchpads and agent working files
 .planning/
+
+# Synthetic test fixtures are tracked even though they use the ignored logs/ layout
+!tests/fixtures/nutrition/**/logs/
+!tests/fixtures/nutrition/**/logs/*

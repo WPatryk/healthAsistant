@@ -1,0 +1,28 @@
+{
+  "weekStart": "2026-02-16",
+  "weekEnd": "2026-02-22",
+  "importedAt": "2026-02-23T08:00:00.000Z",
+  "source": "fitatu-csv",
+  "days": [
+    {
+      "date": "2026-02-17",
+      "meals": [],
+      "totals": {
+        "calories": 0,
+        "protein_g": 0,
+        "carbs_g": 0,
+        "fat_g": 0,
+        "fiber_g": 0
+      },
+      "mealCount": 0
+    }
+  ],
+  "averages": {
+    "calories": 0,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "fat_g": 0,
+    "fiber_g": 0
+  },
+  "totalMeals": 0
+}

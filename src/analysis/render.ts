@@ -1,74 +1,13 @@
 /**
- * Plain-text rendering of analysis results. Rounding happens here only (A1):
- * kcal as integers, grams to 1 decimal place, percentages as integers.
+ * Rendering of analysis results. Rounding happens here only (A1); see format.ts.
  * Statuses and observations are factual; no scores or advice (ADR 0003).
  */
 
 import { getDayName, parseIsoDate } from '../utils/date-helpers.js';
 import { nutritionLogPath, nutritionPlanPath } from './sources.js';
-import {
-  NUTRIENTS,
-  type DayAnalysis,
-  type Nutrient,
-  type NutrientComparison,
-  type Warning,
-} from './types.js';
-
-const LABEL: Record<Nutrient | 'fiber_g', string> = {
-  calories: 'Calories',
-  protein_g: 'Protein',
-  carbs_g: 'Carbs',
-  fat_g: 'Fat',
-  fiber_g: 'Fiber',
-};
-
-const STATUS: Record<NutrientComparison['status'], string> = {
-  under: 'under',
-  on_target: 'on target',
-  over: 'over',
-};
-
-/** Avoid printing "-0" after rounding. */
-const noNegativeZero = (value: number): number => (Object.is(value, -0) ? 0 : value);
-
-const integer = (value: number): string => String(noNegativeZero(Math.round(value)));
-
-function amount(field: Nutrient | 'fiber_g', value: number): string {
-  return field === 'calories'
-    ? `${integer(value)} kcal`
-    : `${noNegativeZero(Number(value.toFixed(1))).toFixed(1)} g`;
-}
-
-/** Prefix "+" to a positive value unless it rounds to zero for display. */
-const withSign = (value: number, text: string): string =>
-  value > 0 && !/^0(\.0)?( |$)/.test(text) ? `+${text}` : text;
-
-function difference(comparison: NutrientComparison): string {
-  const { nutrient, delta, deltaPct } = comparison;
-  const pct = deltaPct === null ? 'n/a' : `${withSign(deltaPct, integer(deltaPct))}%`;
-  return `${withSign(delta, amount(nutrient, delta))} (${pct})`;
-}
-
-function table(rows: string[][]): string[] {
-  const widths = rows[0].map((_, column) =>
-    Math.max(...rows.map((row) => (row[column] ?? '').length))
-  );
-  return rows.map(
-    (row) =>
-      '  ' +
-      row
-        .map((cell, column) => (column === row.length - 1 ? cell : cell.padEnd(widths[column])))
-        .join('  ')
-  );
-}
-
-function warningLine(warning: Warning): string {
-  if (warning.code === 'stored_count_mismatch') {
-    return `  ! Stored meal count ${warning.stored} differs from the ${warning.recomputed} meals; using ${warning.recomputed}`;
-  }
-  const label = LABEL[warning.field].toLowerCase();
-  return `  ! Stored ${label} ${amount(warning.field, warning.stored)} differs from the meal sum ${amount(warning.field, warning.recomputed)}; using the meal sum`;
-}
+import { LABEL, STATUS, amount, difference, integer, table, warningText } from './format.js';
+import { renderWeek } from './render-week.js';
+import { NUTRIENTS, type DayAnalysis, type WeekAnalysis } from './types.js';
 
 function renderDay(day: DayAnalysis): string {
   const heading = `Nutrition · ${getDayName(parseIsoDate(day.date)).slice(0, 3)} ${day.date}`;
@@ -131,19 +70,40 @@ function renderDay(day: DayAnalysis): string {
   }
 
   if (day.warnings.length > 0) {
-    lines.push('', 'Warnings:', ...day.warnings.map(warningLine));
+    lines.push('', 'Warnings:', ...day.warnings.map((warning) => `  ! ${warningText(warning)}`));
   }
 
   return `${lines.join('\n')}\n`;
 }
 
+export interface RenderOptions {
+  /** Timestamp in the markdown footer; defaults to now. */
+  generatedAt?: Date;
+}
+
 /**
- * Render an analysis result for a terminal. NI-01 supports day results in text;
- * weekly results and markdown arrive with NI-02.
+ * Render an analysis result: a day or a week as text for a terminal, or a week as the
+ * markdown report. A day has no markdown format.
  */
-export function render(result: DayAnalysis, format: 'text' = 'text'): string {
-  if (format !== 'text') {
+export function render(result: DayAnalysis, format?: 'text'): string;
+export function render(
+  result: WeekAnalysis,
+  format?: 'text' | 'markdown',
+  options?: RenderOptions
+): string;
+export function render(
+  result: DayAnalysis | WeekAnalysis,
+  format: 'text' | 'markdown' = 'text',
+  options: RenderOptions = {}
+): string {
+  if (format !== 'text' && format !== 'markdown') {
     throw new Error(`Unsupported render format: ${String(format)}`);
+  }
+  if ('days' in result) {
+    return renderWeek(result, format, options.generatedAt ?? new Date());
+  }
+  if (format !== 'text') {
+    throw new Error(`Unsupported render format for a day: ${String(format)}`);
   }
   return renderDay(result);
 }

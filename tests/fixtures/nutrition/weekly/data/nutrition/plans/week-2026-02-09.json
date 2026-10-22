@@ -1,0 +1,42 @@
+{
+  "week_start_date": "2026-02-09",
+  "notes": "Synthetic plan for weekly analysis tests",
+  "daily_plans": [
+    {
+      "date": "2026-02-09",
+      "nutrition": {
+        "target_kcal": 2000,
+        "protein_g": 150,
+        "carbs_g": 200,
+        "fat_g": 60
+      }
+    },
+    {
+      "date": "2026-02-10",
+      "nutrition": {
+        "target_kcal": 2000,
+        "protein_g": 150,
+        "carbs_g": 200,
+        "fat_g": 60
+      }
+    },
+    {
+      "date": "2026-02-11",
+      "nutrition": {
+        "target_kcal": 2000,
+        "protein_g": 150,
+        "carbs_g": 200,
+        "fat_g": 60
+      }
+    },
+    {
+      "date": "2026-02-13",
+      "nutrition": {
+        "target_kcal": 2000,
+        "protein_g": 150,
+        "carbs_g": 200,
+        "fat_g": 60
+      }
+    }
+  ]
+}

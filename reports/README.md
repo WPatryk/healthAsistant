@@ -65,7 +65,9 @@ Adherence analysis comparing planned vs actual training:
 
 ### Nutrition Reports (`nutrition/`)
 
-**Coming Soon**: Meal plan analysis, nutritional balance reviews, and dietary recommendations.
+Weekly nutrition reports are written by `npm run nutrition:analyze -- --week <ref>` to `nutrition/<monday>_nutrition-week-report.md` (replaced on a rerun; `--no-save` prints only). They give per-nutrient status, averages, the previous-week comparison and factual observations from the imported Fitatu log and the nutritionist plan. See [weekly nutrition analysis](../docs/README.md#weekly-nutrition-analysis-and-saved-report).
+
+**Coming Soon**: Meal plan analysis and nutritional balance reviews beyond the weekly report.
 
 ## Data Sources
 

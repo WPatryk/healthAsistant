@@ -96,7 +96,10 @@ function sumFiber(day: DailyNutrition): Fiber {
   return { kind: 'recorded', grams: recorded.reduce((sum, meal) => sum + (meal.fiber_g ?? 0), 0) };
 }
 
-function macroEnergyShare(intake: Record<Nutrient, number>): MacroEnergyShare {
+/** Share of 4P/4C/9F energy for gram totals: one day's, or pooled over a week (A7). */
+export function macroEnergyShare(
+  intake: Pick<Record<Nutrient, number>, 'protein_g' | 'carbs_g' | 'fat_g'>
+): MacroEnergyShare {
   // Scale by the largest macro first so 4P + 4C + 9F cannot overflow for large finite grams.
   const scale = Math.max(intake.protein_g, intake.carbs_g, intake.fat_g);
   if (scale === 0) {
