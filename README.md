@@ -80,7 +80,7 @@ health-assistant/
 ## Documentation
 
 - **[Current roadmap and next queue](docs/planning/NEXT-BATCH-ROADMAP.md)** - Delivered work, remaining product tasks and the next batch
-- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; NI-01 daily analysis merged into `dev` via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45); NI-02 weekly analysis and saved report implemented, awaiting merge; later groups not started)
+- **[Next-batch design package](docs/planning/next-batch-design/README.md)** - Agreed nutrition-analysis, terminal and dashboard design (independent review CLEAR; NI-01 daily analysis merged into `dev` via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45); NI-02 weekly analysis and saved report merged into `dev` via [PR #47](https://github.com/WPatryk/healthAsistant/pull/47); later groups not started)
 - **[Implementation kickoff prompt](docs/planning/next-batch-design/ROADMAP-KICKOFF-PROMPT.md)** - Starts each Nutrition Insights group in a new conversation; each group keeps its approval and merge gates
 - **[GLOSSARY.md](GLOSSARY.md)** - Domain terms such as logged day, nutrition target and tolerance
 
