@@ -5,12 +5,12 @@
 
 ## NI-01 daily nutrition analysis — 2026-10-22
 
-NI-01 is implemented on `feature/ni-01-daily-nutrition-analysis` (base `origin/dev` `2c0c2dd`, the PR #44 merge) and verified locally with tests and real runs. **Pending:** independent review, publication as a PR to `dev`, and the user's merge. Until that merge, nothing below counts as delivered.
+NI-01 is implemented on `feature/ni-01-daily-nutrition-analysis` (base `origin/dev` `2c0c2dd`, the PR #44 merge) and verified locally with tests and real runs. Independent review is CLEAR (Codex gpt-6.1-sol). [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` is **open, awaiting the user's merge**. Until that merge, nothing below counts as delivered.
 
 - Delivered scope: `npm run nutrition:analyze -- --date YYYY-MM-DD` and the `src/analysis/` core (`analyzeDay`, `render` text, `AnalysisError`, `exitCodeFor`, `httpStatusFor`), the nutrition plan schema and loader, validation on load in `FileSystemNutritionRepository.load`, and a strict ISO date parser. See [CONTRACTS](next-batch-design/CONTRACTS.md) and [docs/README.md](../README.md#daily-nutrition-analysis).
-- Tracker effect: task 2.1 is implemented, pending review, PR and merge. Tasks 2.4 and 2.5 are **partial**: the daily tests and the `--date` command exist; weekly, training-comparison and report parts remain for NI-02 and NI-03. Iteration 2 still counts 0/10 done until merge.
-- Evidence: facade, builder and CLI subprocess tests, real runs against synthetic data in a temporary directory and the documentation-impact record; the independent review result and these are to be listed in the PR test plan.
-- Next: independent review, then the NI-01 PR to `dev`, then the user's merge. NI-02 (weekly analysis and saved report) then needs its own explicit approval.
+- Tracker effect: task 2.1 is implemented, pending the merge of [PR #45](https://github.com/WPatryk/healthAsistant/pull/45). Tasks 2.4 and 2.5 are **partial**: the daily tests and the `--date` command exist; weekly, training-comparison and report parts remain for NI-02 and NI-03. Iteration 2 still counts 0/10 done until merge.
+- Evidence: facade, builder and CLI subprocess tests, real runs against synthetic data in a temporary directory, the documentation-impact record and the independent review rounds are listed in the [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) test plan.
+- Next: the user merges [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) into `dev`. NI-02 (weekly analysis and saved report) then needs its own explicit approval.
 
 ## Current queue — 2026-10-20
 
@@ -144,7 +144,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 | 2 - Nutrition + CLI     | In Progress | 0%       | 0/10       |
 | 3 - Dashboard           | Not Started | 0%       | 0/10       |
 
-**Overall Progress**: 10/30 tasks (33%). Iteration 2: task 2.1 implemented by NI-01 (review, PR and merge pending); 2.4 and 2.5 partial.
+**Overall Progress**: 10/30 tasks (33%). Iteration 2: task 2.1 implemented by NI-01 ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45), awaiting merge); 2.4 and 2.5 partial.
 
 
 ---
@@ -188,7 +188,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 | #   | Task                           | Status          | Date Started | Date Completed | Notes |
 | --- | ------------------------------ | --------------- | ------------ | -------------- | ----- |
-| 2.1 | Daily Nutrition Analyzer       | [~] Implemented, merge pending | 2026-10-22 |  | NI-01: `analyzeDay` + `nutrition:analyze --date`; review, PR and merge pending; complete once NI-01 merges into `dev` |
+| 2.1 | Daily Nutrition Analyzer       | [~] Implemented, merge pending | 2026-10-22 |  | NI-01: `analyzeDay` + `nutrition:analyze --date`; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) open; complete once it merges into `dev` |
 | 2.2 | Weekly Nutrition Analyzer      | [ ] Not Started |              |                |       |
 | 2.3 | Training-Nutrition Correlation | [ ] Not Started |              |                |       |
 | 2.4 | Nutrition Analysis Tests       | [~] Partial     | 2026-10-22   |                | NI-01 daily facade, builder and CLI tests (merge pending); weekly and training parts remain (NI-02, NI-03) |
@@ -215,7 +215,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
   - The training comparison makes no energy estimates (ADR 0005).
   - The menu items are those in D18.
 
-  As of 2026-10-22, NI-01 implements 2.1 and the daily parts of 2.4 and 2.5; its review, PR to `dev` and merge are pending. The other tasks have not started.
+  As of 2026-10-22, NI-01 implements 2.1 and the daily parts of 2.4 and 2.5; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) to `dev` awaits merge. The other tasks have not started.
 
 ---
 

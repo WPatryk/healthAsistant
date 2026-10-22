@@ -98,6 +98,12 @@ describe('buildDay tolerance boundaries (S2)', () => {
     expect(result.fat_g.status).toBe('on_target');
   });
 
+  it('keeps the tolerance proportional for a tiny target', () => {
+    // 0 g against 1e-10 g is 100% under; a fixed absolute allowance would call it on target.
+    const result = comparisons([{ calories: 2000 }], { ...baseTarget, fat_g: 1e-10 });
+    expect(result.fat_g).toMatchObject({ delta: -1e-10, deltaPct: -100, status: 'under' });
+  });
+
   it('reports the signed delta and percentage for an under-target nutrient', () => {
     const { calories } = comparisons([{ calories: 1500 }]);
     expect(calories).toEqual({

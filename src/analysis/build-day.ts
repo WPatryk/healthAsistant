@@ -20,10 +20,11 @@ import {
 } from './types.js';
 
 /**
- * Absorbs binary floating-point error (e.g. 19.8 − 18 = 1.8000000000000007) so that
- * values exactly on a boundary are treated as on it.
+ * Relative allowance that absorbs binary floating-point error (e.g. 19.8 − 18 =
+ * 1.8000000000000007 > 0.1 × 18) so values exactly on a boundary are treated as on it.
+ * It scales with the boundary, so tiny targets keep their tolerance.
  */
-const EPSILON = 1e-9;
+const RELATIVE_EPSILON = 1e-9;
 
 /** A stored total may differ from the meal sum by up to this much before a warning (D7). */
 const STORED_TOTAL_SLACK: Record<Nutrient | 'fiber_g', number> = {
@@ -147,7 +148,7 @@ function compare(nutrient: Nutrient, actual: number, target: number): NutrientCo
   if (target === 0) {
     // A zero macro target is met only by zero intake (A2).
     status = actual === 0 ? 'on_target' : 'over';
-  } else if (Math.abs(delta) <= tolerance * target + EPSILON) {
+  } else if (Math.abs(delta) <= tolerance * target * (1 + RELATIVE_EPSILON)) {
     status = 'on_target';
   } else {
     status = delta < 0 ? 'under' : 'over';
@@ -187,7 +188,7 @@ function storedValueWarnings(
     const stored = day.totals[field];
     const sum = recomputed[field];
     if (stored === undefined || sum === undefined) continue;
-    if (Math.abs(stored - sum) > STORED_TOTAL_SLACK[field] + EPSILON) {
+    if (Math.abs(stored - sum) > STORED_TOTAL_SLACK[field] * (1 + RELATIVE_EPSILON)) {
       warnings.push({
         code: 'stored_totals_mismatch',
         date: day.date,

@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-10-20. **Updated:** 2026-10-21 by the design session.
 
-**Next action (2026-10-22):** finish NI-01 delivery. NI-01 (daily nutrition analysis) is implemented and locally verified on `feature/ni-01-daily-nutrition-analysis`; independent review, publication as a PR to `dev` and the user's merge are pending. NI-02 then needs its own explicit approval.
+**Next action (2026-10-22):** the user merges [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) into `dev`. NI-01 (daily nutrition analysis) is implemented and locally verified on `feature/ni-01-daily-nutrition-analysis`, and its independent review is CLEAR. NI-02 then needs its own explicit approval.
 
 **Previous next action (2026-10-21, done: PR #44 merged on 2026-10-22):** publish the documentation and [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md), as authorized by the user on 2026-10-21. After the docs PR merges into `dev`, invoke the kickoff in a new implementation conversation to approve NI-01. Later groups keep their separate approval and merge gates. Research track R1 (Fitatu integration) is closed. The CSV export stays, with no automated access (D34–D36). The independent review is **CLEAR**. Codex gpt-6.1-sol ran four rounds on 2026-10-21. The last one, round 4, also covered the D31–D33 changes (manual logs dropped, research track R1 added, targets kept with the nutritionist plan). As of 2026-10-21, A1–A4, A6 and A7 are confirmed and A5 is withdrawn.
 
@@ -14,7 +14,7 @@ The design session ran from 2026-10-20 to 2026-10-21 and produced decisions D1�
 | --- | --- | --- |
 | Architecture repair batch | **All 18 groups / 25 tickets merged** | No repair implementation group remains. Saved evidence/review closure is tracked separately. |
 | Product iteration 1 | **Complete: 10/10 tracker tasks** | Foundation, logging, Fitatu import and test foundation exist; subsequent repair groups strengthened them. |
-| Product iteration 2 | **In progress: 0/10 tracker tasks done** | NI-01 implements 2.1 and the daily parts of 2.4 and 2.5; review, PR and merge are pending, so nothing is counted yet. Weekly analysis, reports, training comparison and the terminal menu remain. |
+| Product iteration 2 | **In progress: 0/10 tracker tasks done** | NI-01 implements 2.1 and the daily parts of 2.4 and 2.5; [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) awaits merge, so nothing is counted yet. Weekly analysis, reports, training comparison and the terminal menu remain. |
 | Product iteration 3 | **Implementation not started: 0/10 tracker tasks** | Local application API and web dashboard remain. The HTML project-progress dashboard is a tracking artifact. |
 
 These counts describe separate scopes. The 25 repair tickets are not the 30 product tasks. The 20 remaining product tasks vary in size; they are not 20 guaranteed implementation sessions. Historical January durations, test counts and unchecked iteration-1 plan templates are not current forecasts or evidence of missing features.
@@ -24,7 +24,7 @@ These counts describe separate scopes. The 25 repair tickets are not the 30 prod
 | Order | Outcome | Roadmap mapping | Start condition |
 | --- | --- | --- | --- |
 | Done | Publish the docs and kickoff prompt | Preparation for iteration 2 and the iteration-3 contract; not a new product milestone | PR #44 merged into `dev` on 2026-10-22 |
-| **Now** — 1 (NI-01) | Daily nutrition analysis plus `nutrition:analyze --date` | 2.1, part of 2.4 and 2.5 | Approved 2026-10-22; implemented and locally verified; **independent review, PR to `dev` and the user's merge pending** |
+| **Now** — 1 (NI-01) | Daily nutrition analysis plus `nutrition:analyze --date` | 2.1, part of 2.4 and 2.5 | Approved 2026-10-22; implemented, review CLEAR; **[PR #45](https://github.com/WPatryk/healthAsistant/pull/45) open, awaiting the user's merge** |
 | 2 (NI-02) | Weekly analysis plus a saved weekly report | 2.2, part of 2.4 and 2.5 | NI-01 merged |
 | 3 (NI-03) | Training comparison: planned against recorded training, with no energy estimates | 2.3, the rest of 2.4 and 2.5 | NI-02 merged; decisions O1 (how the comparison is shown) and O5 (missing values and alignment) |
 | 4 (NI-04) | Terminal menu and iteration-2 release | 2.6–2.10 | Menu: NI-02 merged. Release (2.10): NI-03 also merged. Decisions O2 and O3 |
