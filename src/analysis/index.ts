@@ -8,7 +8,9 @@
 
 export { analyzeDay } from './analyze-day.js';
 export { analyzeWeek } from './analyze-week.js';
+export { compareTraining } from './compare-training.js';
 export { saveWeekReport } from './save-week-report.js';
+export { saveTrainingWeekReport } from './save-training-report.js';
 export { render } from './render.js';
 export { AnalysisError, exitCodeFor, httpStatusFor } from './errors.js';
 
@@ -21,11 +23,18 @@ export type {
   MacroEnergyShare,
   Nutrient,
   NutrientComparison,
+  Coverage,
   Observation,
+  PlannedTraining,
   PreviousWeek,
+  RecordedTraining,
   SavedReport,
+  SavedTrainingReport,
   StatusCount,
   TargetState,
+  TrainingComparison,
+  TrainingDay,
+  TrainingMismatch,
   Warning,
   WeekAnalysis,
 } from './types.js';

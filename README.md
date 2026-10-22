@@ -207,3 +207,9 @@ MIT
 ---
 
 **Note**: This is a personal health management system. All health data is stored locally for privacy.
+
+### Training comparison
+
+Run `npm run nutrition:analyze -- --week last --training` to print and save planned sessions/minutes beside recorded activities, moving minutes and training load in the weekly nutrition report. Add `--no-save` to prevent all writes. Without `--training`, activities are not read. The flag requires `--week` (usage errors exit 2).
+
+Missing planned duration is unknown; recorded sums say how many activities supplied a value. Missing activities means "no training data"; an empty valid file means known zero. A plan entry without sessions is unknown and gets no presence mismatch. Malformed activities, wrong week, duplicate ids or incomplete publication exit 1 and preserve an existing report. No logged nutrition days means nothing saved. Existing dietary calorie lines remain; the comparison adds no energy estimates, scores or advice. See [the contract](docs/planning/next-batch-design/CONTRACTS.md).

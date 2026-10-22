@@ -1,8 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'fs';
+import { createHash } from 'crypto';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import {
+  assertWeekPublication,
   getWeekDataPaths,
   hasWeekData,
   loadActivitiesData,
@@ -132,5 +142,71 @@ describe('weekly storage reads', () => {
       await expect(load(file)).rejects.toThrow(`Invalid weekly data: ${file}`);
       expect(readFileSync(file, 'utf8')).toBe(content);
     });
+  });
+});
+
+describe('weekly storage root option (NI-03)', () => {
+  let root: string;
+  const week = '2026-01-12';
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'weekly-storage-root-'));
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('splits the default layout under the root', () => {
+    expect(getWeekDataPaths(week, undefined, { root })).toEqual({
+      wellness: join(root, 'data/health/wellness', `${week}_wellness.json`),
+      activities: join(root, 'data/training/analysis', `${week}_activities.json`),
+      events: join(root, 'data/training/analysis', `${week}_events.json`),
+    });
+  });
+
+  it('ignores the root when an output directory is given', () => {
+    expect(getWeekDataPaths(week, 'custom', { root })).toEqual(getWeekDataPaths(week, 'custom'));
+  });
+
+  it('keeps calls without the option unchanged', () => {
+    expect(getWeekDataPaths(week, undefined, {})).toEqual(getWeekDataPaths(week));
+  });
+
+  it('finds the publication marker beside the activities under the root', () => {
+    const paths = getWeekDataPaths(week, undefined, { root });
+    for (const file of Object.values(paths)) {
+      mkdirSync(join(file, '..'), { recursive: true });
+      writeFileSync(file, '{}');
+    }
+    const marker = join(root, 'data/training/analysis', `${week}_publication.json`);
+
+    writeFileSync(marker, JSON.stringify({ state: 'pending' }));
+    expect(() => assertWeekPublication(week, undefined, { root })).toThrow(
+      `Incomplete weekly publication: ${marker}`
+    );
+
+    writeFileSync(
+      marker,
+      JSON.stringify({
+        state: 'complete',
+        sha256: Object.fromEntries(
+          Object.entries(paths).map(([kind, file]) => [
+            kind,
+            createHash('sha256').update(readFileSync(file)).digest('hex'),
+          ])
+        ),
+      })
+    );
+    expect(() => assertWeekPublication(week, undefined, { root })).not.toThrow();
+
+    writeFileSync(paths.activities, '{"changed":true}');
+    expect(() => assertWeekPublication(week, undefined, { root })).toThrow(
+      `Incomplete weekly publication: ${marker}`
+    );
+  });
+
+  it('treats a week without a marker under the root as legacy', () => {
+    expect(() => assertWeekPublication(week, undefined, { root })).not.toThrow();
   });
 });

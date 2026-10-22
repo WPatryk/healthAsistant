@@ -3,13 +3,21 @@
 **Started**: January 26, 2026
 **Status**: Iteration 1 Complete; Iteration 2 in progress (2/10)
 
+## NI-03 training comparison — 2026-10-22 (pending PR/merge; not merged)
+
+The user approved NI-03 on 2026-10-22 and confirmed O1 (a `--training` flag on `nutrition:analyze --week`), report persistence (`--training` prints and saves the comparison in the weekly report; `--no-save` writes nothing), O5 (unknown planned duration; recorded sums with "N of M activities"; out-of-week activities, a wrong envelope week or duplicate ids reject the file) and G1 (a plan entry without `training`/`sessions` has unknown sessions and no mismatch flag). It is implemented on `feature/ni-03-training-comparison` (base `origin/dev` `398709b`) and pending PR/merge; verification and independent review evidence accompany delivery to `dev`, then **the user's merge**; no merge permission was given to the agent. No PR is claimed before publication; this work is not merged.
+
+- Implementation scope (pending publication): `compareTraining`, `saveTrainingWeekReport`, `buildTraining`, the activities loader and its subset schema, the training section of `render`, `--training` on `npm run nutrition:analyze -- --week <ref> [--training] [--no-save]`, an additive `root` option for `getWeekDataPaths` and `assertWeekPublication`, and removal of the unused `TrainingNutritionCorrelationSchema`. No energy-expenditure, net-energy, BMR, fueling-score, score or advice output (ADR 0003, ADR 0005). See [CONTRACTS](next-batch-design/CONTRACTS.md) and [docs/README.md](../README.md#training-comparison).
+- Tracker effect: task 2.3 is **in review** (pending PR/merge; not merged); it is not complete until merged. Tasks 2.4 and 2.5 stay **partial**. Counts are unchanged until merge: iteration 2 is 2/10, overall 12/30 (18 remaining). After merge and verified acceptance, a reviewed docs-only follow-up may mark 2.3, 2.4 and 2.5 complete and recount.
+- Next: the user merges the PR; NI-04 to NI-06 remain unapproved and not started.
+
 ## NI-02 weekly nutrition analysis and saved report — 2026-10-22
 
 NI-02 was approved on 2026-10-22 and implemented on `feature/ni-02-weekly-nutrition-analysis` (base `origin/dev` `e7f2257`, the PR #46 merge). Tests, type-check, lint and synthetic real runs are recorded. Independent review was CLEAR in round 5 on commit `97f3c6a` (rounds 1–3 were NOT CLEAR and repaired). **[PR #47](https://github.com/WPatryk/healthAsistant/pull/47) merged into `dev` on 2026-10-22 (merge commit `10258ed`).**
 
 - Delivered scope: `analyzeWeek`, `saveWeekReport`, `render(…, 'markdown')`, `buildWeek`, `writeFileAtomic` (`src/utils/atomic-write.ts`), the strict week-reference resolver `resolveWeekReference` (`src/utils/cli-helpers.ts`) and `npm run nutrition:analyze -- --week <ref> [--no-save]` with the saved report `reports/nutrition/<monday>_nutrition-week-report.md`. The unused `DailyNutritionAnalysisSchema`, `WeeklyNutritionAnalysisSchema` and `NutritionVarianceSchema` are removed. See [CONTRACTS](next-batch-design/CONTRACTS.md) and [docs/README.md](../README.md#weekly-nutrition-analysis-and-saved-report).
 - Tracker effect: task 2.2 is **done**. Tasks 2.4 and 2.5 stay **partial** (the weekly tests, command and report are merged; training comparison remains for NI-03). Iteration 2 counts 2/10 done. Task 3.4 stays deferred.
-- Next: NI-03 (training comparison) needs its own explicit approval and decisions O1 and O5; it is not approved and not started.
+- Next: NI-03 is approved (2026-10-22), with O1, O5 and G1 confirmed; implementation is pending PR/merge. NI-04 to NI-06 remain unapproved and not started.
 
 ## NI-01 daily nutrition analysis — 2026-10-22
 
@@ -22,13 +30,14 @@ NI-01 is implemented on `feature/ni-01-daily-nutrition-analysis` (base `origin/d
 
 ## Current queue — 2026-10-20
 
-Architecture-repair batch delivered: all 18 groups / 25 tickets merged. Product task counts remain iteration 1: 10/10, iteration 2: 0/10, iteration 3: 0/10. Existing nutrition schemas and aggregation helpers are groundwork, not completed analyzer tasks. Dated “pending review/publication/merge” entries below retain their historical meaning; they are not the current remote delivery state.
+Architecture-repair batch delivered: all 18 groups / 25 tickets merged. Product task counts remain iteration 1: 10/10, iteration 2: 0/10, iteration 3: 0/10. Existing nutrition schemas and aggregation helpers are groundwork, not completed analyzer tasks. Dated “pending PR/merge/merge” entries below retain their historical meaning; they are not the current remote delivery state.
 
 **Superseded 2026-10-22:** the documentation PR #44 merged into `dev` and NI-01 started; see the NI-01 section above.
 
 **Next action (updated 2026-10-21): publish the completed design documentation and [roadmap kickoff prompt](next-batch-design/ROADMAP-KICKOFF-PROMPT.md).** The user authorized documentation commit/push; fresh publication validation and independent review are required before commit; results accompany the PR. After the docs PR merges into `dev`, explicitly invoke the kickoff in a new implementation conversation to start NI-01. Later groups retain their separate approval and merge gates. The optional Fitatu email is deferred. No implementation had started at that point (2026-10-21).
 
 As of 2026-10-21, the design session has run. The user has confirmed decisions D1–D30. The [design package](next-batch-design/README.md) contains:
+
 - [contracts](next-batch-design/CONTRACTS.md)
 - the [Nutrition Insights queue NI-01 to NI-06](next-batch-design/IMPLEMENTATION-QUEUE.md)
 - the root `GLOSSARY.md`
@@ -36,6 +45,7 @@ As of 2026-10-21, the design session has run. The user has confirmed decisions D
 - an **inactive** [NI-01 prompt](next-batch-design/FIRST-IMPLEMENTATION-PROMPT.md)
 
 Status:
+
 - The independent review is **CLEAR**: round 4, Codex gpt-6.1-sol, 2026-10-21. It includes D31–D33.
 - Assumptions A1–A4, A6 and A7 are confirmed. A5 was withdrawn on 2026-10-21 (D31: manual logs are not read).
 - Decisions D31–D33 (manual logs dropped, research track R1 on Fitatu integration, targets stay with the nutritionist plan) were made after review round 2 and were reviewed CLEAR in round 4.
@@ -154,7 +164,6 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 **Overall Progress**: 12/30 tasks (40%; 18 remaining). Iteration 2: task 2.1 done by NI-01 ([PR #45](https://github.com/WPatryk/healthAsistant/pull/45), merged 2026-10-22); 2.2 done by NI-02 ([PR #47](https://github.com/WPatryk/healthAsistant/pull/47), merged 2026-10-22); 2.4 and 2.5 partial.
 
-
 ---
 
 ## Iteration 1: Foundation + Fitatu CSV MVP
@@ -194,13 +203,13 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ### Week 3: Nutrition Analysis
 
-| #   | Task                           | Status          | Date Started | Date Completed | Notes |
-| --- | ------------------------------ | --------------- | ------------ | -------------- | ----- |
-| 2.1 | Daily Nutrition Analyzer       | [x] Complete    | 2026-10-22   | 2026-10-22     | NI-01: `analyzeDay` + `nutrition:analyze --date`; merged via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45) |
-| 2.2 | Weekly Nutrition Analyzer      | [x] Complete    | 2026-10-22   | 2026-10-22     | NI-02: `analyzeWeek` + `saveWeekReport` + `nutrition:analyze --week`; merged via [PR #47](https://github.com/WPatryk/healthAsistant/pull/47) |
-| 2.3 | Training-Nutrition Correlation | [ ] Not Started |              |                |       |
-| 2.4 | Nutrition Analysis Tests       | [~] Partial     | 2026-10-22   |                | NI-01 daily facade, builder and CLI tests (merged, PR #45); NI-02 weekly facade, builder, atomic-write, resolver and CLI tests (merged, PR #47); training part remains (NI-03) |
-| 2.5 | Nutrition CLI & Reports        | [~] Partial     | 2026-10-22   |                | NI-01 `--date` command (merged, PR #45); NI-02 `--week`, `--no-save` and the saved weekly report (merged, PR #47); training comparison remains (NI-03) |
+| #   | Task                           | Status        | Date Started | Date Completed | Notes                                                                                                                                                                                                                                                        |
+| --- | ------------------------------ | ------------- | ------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.1 | Daily Nutrition Analyzer       | [x] Complete  | 2026-10-22   | 2026-10-22     | NI-01: `analyzeDay` + `nutrition:analyze --date`; merged via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45)                                                                                                                                     |
+| 2.2 | Weekly Nutrition Analyzer      | [x] Complete  | 2026-10-22   | 2026-10-22     | NI-02: `analyzeWeek` + `saveWeekReport` + `nutrition:analyze --week`; merged via [PR #47](https://github.com/WPatryk/healthAsistant/pull/47)                                                                                                                 |
+| 2.3 | Training-Nutrition Correlation | [~] In review | 2026-10-22   |                | NI-03: `compareTraining` + `saveTrainingWeekReport` + `nutrition:analyze --training`; pending PR/merge; not merged (not complete until merged)                                                                                                               |
+| 2.4 | Nutrition Analysis Tests       | [~] Partial   | 2026-10-22   |                | NI-01 daily facade, builder and CLI tests (merged, PR #45); NI-02 weekly facade, builder, atomic-write, resolver and CLI tests (merged, PR #47); training facade, builder, rendering and CLI tests are in NI-03 pending PR/merge; stays partial until merged |
+| 2.5 | Nutrition CLI & Reports        | [~] Partial   | 2026-10-22   |                | NI-01 `--date` command (merged, PR #45); NI-02 `--week`, `--no-save` and the saved weekly report (merged, PR #47); `--training` is in NI-03 pending PR/merge; stays partial until merged                                                                     |
 
 ### Week 4: Enhanced CLI
 
@@ -223,7 +232,7 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
   - The training comparison makes no energy estimates (ADR 0005).
   - The menu items are those in D18.
 
-  As of 2026-10-22, NI-01 delivered 2.1 and the daily parts of 2.4 and 2.5 (merged via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45)). NI-02 delivered 2.2 and the weekly parts of 2.4 and 2.5 (merged via [PR #47](https://github.com/WPatryk/healthAsistant/pull/47)). The other tasks have not started.
+  As of 2026-10-22, NI-01 delivered 2.1 and the daily parts of 2.4 and 2.5 (merged via [PR #45](https://github.com/WPatryk/healthAsistant/pull/45)). NI-02 delivered 2.2 and the weekly parts of 2.4 and 2.5 (merged via [PR #47](https://github.com/WPatryk/healthAsistant/pull/47)). NI-03 (task 2.3 and the training parts of 2.4 and 2.5) is pending PR/merge and is not counted. The other tasks have not started.
 
 ---
 
@@ -231,13 +240,13 @@ Both tickets passed fresh independent review (CLEAR), 131 focused offline tests,
 
 ### Week 5: Backend & API
 
-| #   | Task                 | Status          | Date Started | Date Completed | Notes |
-| --- | -------------------- | --------------- | ------------ | -------------- | ----- |
-| 3.1 | Express Server Setup | [ ] Not Started |              |                |       |
-| 3.2 | Data API Endpoints   | [ ] Not Started |              |                |       |
-| 3.3 | API Tests            | [ ] Not Started |              |                |       |
+| #   | Task                 | Status          | Date Started | Date Completed | Notes                                                                                                                                                   |
+| --- | -------------------- | --------------- | ------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.1 | Express Server Setup | [ ] Not Started |              |                |                                                                                                                                                         |
+| 3.2 | Data API Endpoints   | [ ] Not Started |              |                |                                                                                                                                                         |
+| 3.3 | API Tests            | [ ] Not Started |              |                |                                                                                                                                                         |
 | 3.4 | Action Endpoints     | [ ] Deferred    |              |                | Deferred 2026-10-20: dashboard ships read-only first (ADR 0004); revisit once the read-only dashboard is in use and imports are wanted from the browser |
-| 3.5 | Static File Serving  | [ ] Not Started |              |                |       |
+| 3.5 | Static File Serving  | [ ] Not Started |              |                |                                                                                                                                                         |
 
 ### Week 6: Frontend Dashboard
 

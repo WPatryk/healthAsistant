@@ -3,9 +3,19 @@ import { createHash } from 'crypto';
 import { dirname, join } from 'path';
 import type { ActivityData, EventData, WellnessData } from '../types/intervals-types.js';
 
-export function getWeekDataPaths(weekStart: string, outputDir?: string) {
-  const wellnessDir = outputDir || 'data/health/wellness';
-  const trainingDir = outputDir || 'data/training/analysis';
+/**
+ * Without `outputDir`, the split default layout (`data/health/wellness`,
+ * `data/training/analysis`) is relative to the working directory, or to `options.root`.
+ * `options.root` is ignored when `outputDir` is given.
+ */
+export function getWeekDataPaths(
+  weekStart: string,
+  outputDir?: string,
+  options?: { root?: string }
+) {
+  const root = outputDir === undefined ? (options?.root ?? '') : '';
+  const wellnessDir = outputDir || join(root, 'data/health/wellness');
+  const trainingDir = outputDir || join(root, 'data/training/analysis');
   return {
     wellness: join(wellnessDir, `${weekStart}_wellness.json`),
     activities: join(trainingDir, `${weekStart}_activities.json`),
@@ -26,8 +36,12 @@ export function hasWeekData(weekStart: string, outputDir?: string): boolean {
   }
 }
 
-export function assertWeekPublication(weekStart: string, outputDir?: string): void {
-  const paths = getWeekDataPaths(weekStart, outputDir);
+export function assertWeekPublication(
+  weekStart: string,
+  outputDir?: string,
+  options?: { root?: string }
+): void {
+  const paths = getWeekDataPaths(weekStart, outputDir, options);
   const marker = join(dirname(paths.activities), `${weekStart}_publication.json`);
   // Unmarked legacy inputs retain optional-plan and best-effort history reads.
   if (!existsSync(marker)) return;
